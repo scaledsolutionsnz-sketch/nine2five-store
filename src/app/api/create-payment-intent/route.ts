@@ -87,6 +87,7 @@ export async function PATCH(req: NextRequest) {
       affiliate_code?: string | null;
       session_id?: string | null;
       accepts_marketing?: boolean;
+      gift_wrap?: boolean;
     };
 
     const piId = body.clientSecret.split("_secret_")[0];
@@ -120,6 +121,9 @@ export async function PATCH(req: NextRequest) {
       affiliate_code: readRefCookie(req) || (body.affiliate_code ?? ""),
       session_id: body.session_id || "",
       accepts_marketing: body.accepts_marketing ? "1" : "0",
+      // Christmas gift wrap (free, 3+ pairs). The webhook writes it onto the order
+      // so it shows in admin and in the confirmation email.
+      gift_wrap: body.gift_wrap ? "1" : "0",
     };
     // Compact line items (variant/qty/price). Stripe caps EACH metadata value at 500
     // chars — a verbose items list overflowed it and made this whole update FAIL, which

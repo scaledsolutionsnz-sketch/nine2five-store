@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Trash2, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Trash2, Minus, Plus, ShoppingBag, Gift } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { calculateShippingByPairs } from "@/lib/shipping";
+import { GIFT_WRAP_MIN_PAIRS, giftWrapAvailable } from "@/lib/shipping-notice";
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, total, count, bundleDiscount } = useCart();
@@ -130,6 +131,16 @@ export default function CartPage() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 20, marginTop: 20, borderTop: "1px solid rgba(255,255,255,0.12)", fontSize: 24, fontWeight: 900, color: "#fff" }}>
                 <span>Total</span>
                 <span>${((total + shipping - bundleDiscount) / 100).toFixed(2)} <span style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.5)" }}>NZD</span></span>
+              </div>
+            )}
+            {!isBulk && giftWrapAvailable() && (
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 18, padding: "12px 14px", borderRadius: 12, background: count >= GIFT_WRAP_MIN_PAIRS ? "rgba(47,155,47,0.10)" : "rgba(255,255,255,0.04)", border: `1px solid ${count >= GIFT_WRAP_MIN_PAIRS ? "rgba(47,155,47,0.4)" : "rgba(255,255,255,0.10)"}` }}>
+                <Gift style={{ width: 16, height: 16, color: count >= GIFT_WRAP_MIN_PAIRS ? "#4ade80" : "rgba(255,255,255,0.4)", flexShrink: 0 }} />
+                <p style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", lineHeight: 1.5, margin: 0 }}>
+                  {count >= GIFT_WRAP_MIN_PAIRS
+                    ? <><strong style={{ color: "#fff" }}>Free Christmas gift wrap</strong> is available for this order. Choose it at checkout.</>
+                    : <>Add {GIFT_WRAP_MIN_PAIRS - count} more pair{GIFT_WRAP_MIN_PAIRS - count === 1 ? "" : "s"} to unlock <strong style={{ color: "#fff" }}>free Christmas gift wrap</strong>.</>}
+                </p>
               </div>
             )}
             {isBulk ? (

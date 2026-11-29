@@ -7,6 +7,8 @@ import { NzPostLabel } from "./nz-post-label";
 import { EShipButton } from "./eship-button";
 import { PrintButton } from "./print-button";
 import type { OrderWithItems, ShippingAddress } from "@/types/database";
+import { isGiftWrapOrder } from "@/lib/shipping-notice";
+import { Gift } from "lucide-react";
 import Link from "next/link";
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -34,6 +36,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   };
 
   const badgeStyle = STATUS_BADGE[o.status] ?? STATUS_BADGE.pending;
+  const giftWrap = isGiftWrapOrder(o.notes);
 
   const DARK_CARD: React.CSSProperties = {
     background: "rgba(8,28,16,0.92)",
@@ -135,6 +138,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <p>{new Date(o.created_at).toLocaleDateString("en-NZ", { dateStyle: "long" })}</p>
             <p style={{ marginTop: 6 }}>
               <span className="print-status-pill">{o.status.charAt(0).toUpperCase() + o.status.slice(1)}</span>
+              {giftWrap && <span className="print-status-pill" style={{ marginLeft: 6, borderColor: "#111", fontWeight: 900 }}>GIFT WRAP</span>}
             </p>
           </div>
         </div>
@@ -238,6 +242,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             }}>
               {o.status.charAt(0).toUpperCase() + o.status.slice(1)}
             </span>
+            {giftWrap && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "3px 12px", borderRadius: 999, fontSize: 12, fontWeight: 800, background: "#b91c1c", color: "#fff" }}>
+                <Gift style={{ width: 13, height: 13 }} /> Gift wrap
+              </span>
+            )}
             <span style={{ fontSize: 14, color: "rgba(255,255,255,0.5)" }}>
               {new Date(o.created_at).toLocaleDateString("en-NZ", { dateStyle: "long" })}
             </span>
@@ -257,6 +266,15 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 24 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          {giftWrap && (
+            <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 20px", borderRadius: 16, background: "rgba(185,28,28,0.14)", border: "1px solid rgba(248,113,113,0.45)" }}>
+              <Gift style={{ width: 22, height: 22, color: "#fca5a5", flexShrink: 0 }} />
+              <div>
+                <p style={{ fontWeight: 900, fontSize: 14, color: "#fff", margin: 0 }}>Gift wrap this order</p>
+                <p style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", margin: "3px 0 0" }}>Customer chose gift wrap at checkout. Wrap all pairs in Nine2Five paper before packing.</p>
+              </div>
+            </div>
+          )}
           {/* Items card */}
           <div style={{ background: "#f7f8f4", borderRadius: 18, border: "1px solid rgba(0,0,0,0.08)", overflow: "hidden", boxShadow: "0 4px 16px rgba(0,0,0,0.10)" }}>
             <div style={{ padding: "18px 22px", borderBottom: "1px solid rgba(0,0,0,0.08)" }}>

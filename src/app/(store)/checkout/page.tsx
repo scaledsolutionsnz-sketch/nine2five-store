@@ -10,9 +10,10 @@ import {
 } from "@stripe/react-stripe-js";
 import { useCart } from "@/lib/cart-context";
 import { NZ_REGIONS, calculateShippingByPairs } from "@/lib/shipping";
+import { GIFT_WRAP_MIN_PAIRS, giftWrapAvailable } from "@/lib/shipping-notice";
 import { getCookie } from "@/components/storefront/affiliate-tracker";
 import type { ShippingAddress } from "@/types/database";
-import { ChevronLeft, Loader2, Tag, X, Check, Package, MapPin } from "lucide-react";
+import { ChevronLeft, Loader2, Tag, X, Check, Package, MapPin, Gift } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,8 @@ export default function CheckoutPage() {
 
   const [email, setEmail] = useState("");
   const [acceptsMarketing, setAcceptsMarketing] = useState(false);
+  const [giftWrap, setGiftWrap] = useState(false);
+  const wrapSeason = giftWrapAvailable();
   const [suburb, setSuburb] = useState("");
   const [address, setAddress] = useState<Partial<ShippingAddress>>({
     first_name: "", last_name: "", line1: "", line2: "",
@@ -182,11 +185,12 @@ export default function CheckoutPage() {
           affiliate_code: getCookie("n2f_ref"),
           session_id: sessionIdRef.current,
           accepts_marketing: acceptsMarketing,
+          gift_wrap: giftWrap,
         }),
       }).catch(() => {});
     }, 700);
     return () => clearTimeout(t);
-  }, [clientSecret, isBulk, email, address, items, country, discounts, bundleDiscount, shippingCost, acceptsMarketing]);
+  }, [clientSecret, isBulk, email, address, items, country, discounts, bundleDiscount, shippingCost, acceptsMarketing, giftWrap]);
 
   const syncCart = useCallback(() => {
     const sessionId = sessionIdRef.current;
@@ -215,6 +219,8 @@ export default function CheckoutPage() {
   const orderTotal = total + effectiveShipping - totalDiscountAmount;
   const totalPairs = items.reduce((s, i) => s + i.quantity, 0);
   const shippingInfo = calculateShippingByPairs(totalPairs, country);
+  const wrapUnlocked = totalPairs >= GIFT_WRAP_MIN_PAIRS;
+  const wrapSelected = wrapSeason && wrapUnlocked && giftWrap;
 
   const step1Valid =
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
@@ -436,6 +442,40 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
+                {/* Christmas gift wrap (free, 3+ pairs) */}
+                {wrapSeason && (
+                  <div style={CS.formCard}>
+                    <p style={{ ...CS.sectionTitle, marginTop: 0 }}>Christmas Gift Wrap</p>
+                    <button
+                      type="button"
+                      onClick={() => { if (wrapUnlocked) setGiftWrap((g) => !g); }}
+                      aria-pressed={wrapSelected}
+                      disabled={!wrapUnlocked}
+                      style={{
+                        width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 14,
+                        background: wrapSelected ? "rgba(47,155,47,0.10)" : "rgba(255,255,255,0.03)",
+                        border: `1px solid ${wrapSelected ? "rgba(47,155,47,0.6)" : "rgba(255,255,255,0.12)"}`,
+                        cursor: wrapUnlocked ? "pointer" : "not-allowed", opacity: wrapUnlocked ? 1 : 0.6,
+                        transition: "all 0.2s", fontFamily: "inherit",
+                      }}
+                    >
+                      <div style={{ width: 18, height: 18, borderRadius: 5, border: `2px solid ${wrapSelected ? "#2f9b2f" : "rgba(255,255,255,0.35)"}`, background: wrapSelected ? "#2f9b2f" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                        {wrapSelected && <Check style={{ width: 12, height: 12, color: "#fff" }} />}
+                      </div>
+                      <Gift style={{ width: 18, height: 18, color: wrapSelected ? "#4ade80" : "rgba(255,255,255,0.4)", flexShrink: 0 }} />
+                      <div style={{ flex: 1 }}>
+                        <p style={{ fontSize: 14, fontWeight: 700, color: "#fff" }}>Wrapped, ready for under the tree</p>
+                        <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 2 }}>
+                          {wrapUnlocked
+                            ? "Your whole order comes gift-wrapped in Nine2Five wrapping paper."
+                            : `Add ${GIFT_WRAP_MIN_PAIRS - totalPairs} more pair${GIFT_WRAP_MIN_PAIRS - totalPairs === 1 ? "" : "s"} to unlock gift wrap (minimum ${GIFT_WRAP_MIN_PAIRS} pairs).`}
+                        </p>
+                      </div>
+                      <p style={{ fontSize: 14, fontWeight: 700, color: "#2f9b2f" }}>Free</p>
+                    </button>
+                  </div>
+                )}
+
                 <div style={{ display: "flex", gap: 12, marginTop: 4 }}>
                   <button type="button" onClick={() => setStep(1)} style={{ padding: "14px 28px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.18)", color: "#fff", fontWeight: 700, fontSize: 13, textTransform: "uppercase", letterSpacing: "0.1em", background: "none", cursor: "pointer" }}>Back</button>
                   <button type="button" onClick={() => setStep(3)} style={{ flex: 1, height: 52, borderRadius: 999, background: "#2f9b2f", color: "#fff", fontWeight: 900, fontSize: 14, textTransform: "uppercase", letterSpacing: "0.12em", border: "none", cursor: "pointer" }}>Continue to Payment</button>
@@ -532,7 +572,7 @@ export default function CheckoutPage() {
                       },
                     },
                   } }}>
-                    <PaymentStep items={items} clientSecret={clientSecret} shippingCost={effectiveShipping} discounts={discounts} bundleDiscount={bundleDiscount} email={email} address={{ ...address, country } as ShippingAddress} sessionId={sessionIdRef.current} acceptsMarketing={acceptsMarketing} onBack={() => setStep(2)} />
+                    <PaymentStep items={items} clientSecret={clientSecret} shippingCost={effectiveShipping} discounts={discounts} bundleDiscount={bundleDiscount} email={email} address={{ ...address, country } as ShippingAddress} sessionId={sessionIdRef.current} acceptsMarketing={acceptsMarketing} giftWrap={wrapSelected} onBack={() => setStep(2)} />
                   </Elements>
                 )}
               </>
@@ -581,6 +621,12 @@ export default function CheckoutPage() {
                 <span style={{ fontSize: 14, color: "#2f9b2f" }}>{d.amount > 0 ? `−$${(d.amount / 100).toFixed(2)}` : "Free ship"}</span>
               </div>
             ))}
+            {wrapSelected && (
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
+                <span style={{ fontSize: 14, color: "#2f9b2f", display: "flex", alignItems: "center", gap: 6 }}><Gift style={{ width: 13, height: 13 }} />Gift wrap</span>
+                <span style={{ fontSize: 14, color: "#2f9b2f" }}>Free</span>
+              </div>
+            )}
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
               <span style={{ fontSize: 14, color: "rgba(255,255,255,0.6)" }}>Shipping</span>
               <span style={{ fontSize: 14, color: isBulk ? "#f87171" : effectiveShipping === 0 ? "#2f9b2f" : "#fff" }}>
@@ -734,6 +780,7 @@ function PaymentStep({
   address,
   sessionId,
   acceptsMarketing,
+  giftWrap,
   onBack,
 }: {
   items: ReturnType<typeof useCart>["items"];
@@ -745,6 +792,7 @@ function PaymentStep({
   address: ShippingAddress;
   sessionId: string;
   acceptsMarketing: boolean;
+  giftWrap: boolean;
   onBack: () => void;
 }) {
   const stripe = useStripe();
@@ -776,13 +824,14 @@ function PaymentStep({
           affiliate_code: affiliateCode,
           session_id: sessionId,
           accepts_marketing: acceptsMarketing,
+          gift_wrap: giftWrap,
         }),
       });
       return res.ok;
     } catch {
       return false;
     }
-  }, [clientSecret, email, address, items, shippingCost, discounts, bundleDiscount, sessionId, acceptsMarketing]);
+  }, [clientSecret, email, address, items, shippingCost, discounts, bundleDiscount, sessionId, acceptsMarketing, giftWrap]);
 
   // On entering the payment step, attach the address to the PI, then reveal the form.
   // Best-effort with a short retry, but it ALWAYS reveals within a moment even if the
@@ -873,6 +922,12 @@ function PaymentStep({
           Change
         </button>
       </div>
+      {giftWrap && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 18px", borderRadius: 14, background: "rgba(47,155,47,0.08)", border: "1px solid rgba(47,155,47,0.3)", fontSize: 13, color: "#fff" }}>
+          <Gift style={{ width: 16, height: 16, color: "#4ade80", flexShrink: 0 }} />
+          <span><strong>Gift wrap added.</strong> Your order will arrive wrapped and ready to give.</span>
+        </div>
+      )}
 
       {/* Payment card */}
       <div style={{ padding: 24, borderRadius: 18, background: "rgba(7,24,14,0.82)", border: "1px solid rgba(255,255,255,0.08)" }}>

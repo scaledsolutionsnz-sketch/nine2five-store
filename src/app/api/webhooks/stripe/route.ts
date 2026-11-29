@@ -5,6 +5,7 @@ import { createClient } from "@supabase/supabase-js";
 import { getResend, FROM_EMAIL, REPLY_TO } from "@/lib/email";
 import { orderConfirmationHtml, orderConfirmationText } from "@/lib/emails/order-confirmation";
 import { createEShipShipment } from "@/lib/eship";
+import { GIFT_WRAP_MIN_PAIRS, GIFT_WRAP_NOTE } from "@/lib/shipping-notice";
 import type { ShippingAddress } from "@/types/database";
 
 function getServiceClient() {
@@ -223,6 +224,10 @@ export async function POST(req: NextRequest) {
     const metaDiscount = parseInt(meta.discount_amount || "0");
     const affiliateCode = meta.affiliate_code || null;
     const discountCode = meta.discount_code || null;
+    // Gift wrap is opt-in at checkout and only offered on 3+ pairs; re-check the
+    // pair count here so a stale flag can't request wrapping on a 1-pair order.
+    const totalPairsOrdered = items.reduce((s, i) => s + i.quantity, 0);
+    const giftWrap = meta.gift_wrap === "1" && totalPairsOrdered >= GIFT_WRAP_MIN_PAIRS;
 
     // The authoritative total is what Stripe actually charged. On express/Link orders
     // the discount metadata can be missing, so subtotal+shipping-metaDiscount overstates
@@ -274,6 +279,7 @@ export async function POST(req: NextRequest) {
           affiliate_code: affiliateCode,
           shipping_address: shippingAddress,
           stripe_payment_intent_id: pi.id,
+          notes: giftWrap ? GIFT_WRAP_NOTE : null,
         })
         .select("id, order_number, created_at")
         .single();
@@ -369,7 +375,13 @@ export async function POST(req: NextRequest) {
           orderNumber: order.order_number,
           shippingAddress,
           totalPairs,
-          items: items.map((i) => ({ sku: i.variantId, description: `${i.productName} – ${i.size}`, quantity: i.quantity, unit_price: i.price })),
+          items: items.map((i, idx) => ({
+            sku: i.variantId,
+            // Flag the wrap on the first line so it shows on the eShip pick list too.
+            description: `${giftWrap && idx === 0 ? "GIFT WRAP · " : ""}${i.productName} – ${i.size}`,
+            quantity: i.quantity,
+            unit_price: i.price,
+          })),
         });
       }
     } catch (e) { console.error("[webhook] eShip auto-create failed for order", order.order_number, e); }
@@ -387,6 +399,7 @@ export async function POST(req: NextRequest) {
           discount_amount_cents: discountAmount,
           total: orderTotal,
           shipping_address: shippingAddress,
+          gift_wrap: giftWrap,
         };
         await getResend().emails.send({
           from: FROM_EMAIL,
