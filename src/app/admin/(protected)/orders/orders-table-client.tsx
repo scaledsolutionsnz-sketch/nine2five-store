@@ -3,8 +3,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Printer, Loader2, ChevronDown, PackageCheck, Gift } from "lucide-react";
-import { isGiftWrapOrder } from "@/lib/shipping-notice";
+import { Printer, Loader2, ChevronDown, PackageCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { Order, OrderWithItems, ShippingAddress, OrderItem } from "@/types/database";
 
@@ -378,11 +377,6 @@ export function OrdersTableClient({ orders, now }: { orders: OrderRow[]; now: nu
                       {isNew && (
                         <span style={{ display: "inline-flex", padding: "1px 6px", background: "rgba(47,155,47,0.25)", color: "#4ade80", borderRadius: 4, fontSize: 9, fontWeight: 900, border: "1px solid rgba(47,155,47,0.3)" }}>
                           NEW
-                        </span>
-                      )}
-                      {isGiftWrapOrder(order.notes) && (
-                        <span title="Customer chose gift wrap" style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "1px 6px", background: "rgba(185,28,28,0.3)", color: "#fca5a5", borderRadius: 4, fontSize: 9, fontWeight: 900, border: "1px solid rgba(248,113,113,0.4)" }}>
-                          <Gift style={{ width: 9, height: 9 }} /> WRAP
                         </span>
                       )}
                     </div>

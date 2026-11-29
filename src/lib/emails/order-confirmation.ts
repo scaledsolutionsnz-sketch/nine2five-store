@@ -20,7 +20,6 @@ interface OrderConfirmationData {
   total: number;
   shipping_address: ShippingAddress;
   estimated_delivery?: string;
-  gift_wrap?: boolean;
 }
 
 export function orderConfirmationHtml(data: OrderConfirmationData): string {
@@ -35,7 +34,6 @@ export function orderConfirmationHtml(data: OrderConfirmationData): string {
     discount_amount_cents = 0,
     total,
     shipping_address: addr,
-    gift_wrap,
   } = data;
 
   const GST_NUMBER = "143-838-005";
@@ -110,7 +108,6 @@ export function orderConfirmationHtml(data: OrderConfirmationData): string {
               <p style="margin:12px 0 0;font-size:14px;color:#737373;line-height:1.6;">
                 Your order is confirmed and we&apos;re getting it ready to send. We&apos;ll email you again with tracking once it ships.
               </p>
-              ${gift_wrap ? `<p style="margin:16px 0 0;padding:12px 14px;font-size:14px;color:#ffffff;line-height:1.6;background:#0f2a17;border-left:3px solid #2E8B28;border-radius:6px;"><strong>Gift wrapped.</strong> You chose gift wrap, so your socks will arrive wrapped and ready to give.</p>` : ""}
               ${shippingNotice() ? `<p style="margin:16px 0 0;padding:12px 14px;font-size:14px;color:#ffffff;line-height:1.6;background:#0f2a17;border-left:3px solid #2E8B28;border-radius:6px;">${shippingNotice()}</p>` : ""}
             </td>
           </tr>
@@ -210,7 +207,6 @@ export function orderConfirmationText(data: OrderConfirmationData): string {
     ``,
     `Your order is confirmed. We'll email you with tracking once it ships.`,
     ``,
-    ...(data.gift_wrap ? [`Gift wrapped: you chose gift wrap, so your socks will arrive wrapped and ready to give.`, ``] : []),
     ...(shippingNotice() ? [shippingNotice()!, ``] : []),
     `ITEMS`,
     ...data.items.map((i) => `- ${i.product_name} (Size ${i.size} × ${i.quantity}) — ${fmt(i.unit_price * i.quantity)}`),
