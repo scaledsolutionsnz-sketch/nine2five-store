@@ -224,7 +224,7 @@ export async function POST(req: NextRequest) {
     const metaDiscount = parseInt(meta.discount_amount || "0");
     const affiliateCode = meta.affiliate_code || null;
     const discountCode = meta.discount_code || null;
-    // Gift wrap is opt-in at checkout and only offered on 3+ pairs; re-check the
+    // Gift wrap is opt-in at checkout and only offered on 4+ pairs; re-check the
     // pair count here so a stale flag can't request wrapping on a 1-pair order.
     const totalPairsOrdered = items.reduce((s, i) => s + i.quantity, 0);
     const giftWrap = meta.gift_wrap === "1" && totalPairsOrdered >= GIFT_WRAP_MIN_PAIRS;

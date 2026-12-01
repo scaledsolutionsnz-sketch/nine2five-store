@@ -121,7 +121,7 @@ export async function PATCH(req: NextRequest) {
       affiliate_code: readRefCookie(req) || (body.affiliate_code ?? ""),
       session_id: body.session_id || "",
       accepts_marketing: body.accepts_marketing ? "1" : "0",
-      // Christmas gift wrap (free, 3+ pairs). The webhook writes it onto the order
+      // Christmas gift wrap (free, 4+ pairs). The webhook writes it onto the order
       // so it shows in admin and in the confirmation email.
       gift_wrap: body.gift_wrap ? "1" : "0",
     };

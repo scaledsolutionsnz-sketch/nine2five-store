@@ -442,7 +442,7 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                {/* Christmas gift wrap (free, 3+ pairs) */}
+                {/* Christmas gift wrap (free, 4+ pairs) */}
                 {wrapSeason && (
                   <div style={CS.formCard}>
                     <p style={{ ...CS.sectionTitle, marginTop: 0 }}>Christmas Gift Wrap</p>
@@ -638,6 +638,31 @@ export default function CheckoutPage() {
                 <span>Total</span>
                 <span style={{ color: "#fff" }}>${(orderTotal / 100).toFixed(2)} <span style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.5)", letterSpacing: 0 }}>NZD</span></span>
               </div>
+            )}
+
+            {/* Wrap socks button (free, 4+ pairs). Same state as the card on the Shipping step. */}
+            {wrapSeason && (
+              <button
+                type="button"
+                onClick={() => { if (wrapUnlocked) setGiftWrap((g) => !g); }}
+                aria-pressed={wrapSelected}
+                disabled={!wrapUnlocked}
+                style={{
+                  width: "100%", marginTop: 20, display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, textAlign: "left", fontFamily: "inherit",
+                  background: wrapSelected ? "rgba(47,155,47,0.14)" : "rgba(255,255,255,0.04)",
+                  border: `1px solid ${wrapSelected ? "rgba(47,155,47,0.6)" : "rgba(255,255,255,0.14)"}`,
+                  cursor: wrapUnlocked ? "pointer" : "not-allowed", opacity: wrapUnlocked ? 1 : 0.65, transition: "all 0.2s",
+                }}
+              >
+                <Gift style={{ width: 18, height: 18, color: wrapSelected ? "#4ade80" : "rgba(255,255,255,0.5)", flexShrink: 0 }} />
+                <div style={{ flex: 1 }}>
+                  <p style={{ fontSize: 13, fontWeight: 800, color: "#fff", margin: 0 }}>{wrapSelected ? "Socks will be wrapped" : "Wrap socks"}</p>
+                  <p style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", margin: "2px 0 0" }}>
+                    {wrapUnlocked ? "Free gift wrap on your whole order." : `Add ${GIFT_WRAP_MIN_PAIRS - totalPairs} more pair${GIFT_WRAP_MIN_PAIRS - totalPairs === 1 ? "" : "s"} (minimum ${GIFT_WRAP_MIN_PAIRS} pairs).`}
+                  </p>
+                </div>
+                <span style={{ fontSize: 12, fontWeight: 700, color: "#2f9b2f" }}>{wrapSelected ? "On" : "Free"}</span>
+              </button>
             )}
 
             {/* Discount code */}
