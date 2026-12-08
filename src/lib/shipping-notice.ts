@@ -5,8 +5,8 @@
  *
  * Christmas 2026:
  *  - until Fri 11 Dec : gift wrap at checkout (4+ pairs); NZ and AU order-by dates
- *  - 12 Dec – 18 Dec  : same, NZ order-by date only (AU has passed)
- *  - 19 Dec – 25 Dec  : festive banner stays up, orders arrive after Christmas;
+ *  - 12 Dec – 15 Dec  : same, NZ order-by date only (AU has passed)
+ *  - 16 Dec – 25 Dec  : festive banner stays up, orders arrive after Christmas;
  *                       gift wrap no longer offered
  *  - from 26 Dec      : nothing
  */
@@ -28,17 +28,17 @@ export function isGiftWrapOrder(notes: string | null | undefined): boolean {
 /** True while the gift-wrap option should be offered at checkout. */
 export function giftWrapAvailable(now: Date = new Date()): boolean {
   const key = nzKey(now);
-  return key >= 2026112800 && key < 2026121900;
+  return key >= 2026112800 && key < 2026121600;
 }
 
 export function shippingNotice(now: Date = new Date()): string | null {
   const key = nzKey(now);
   if (key < 2026112800) return null;
   if (key < 2026121200) {
-    return `Christmas at Nine2Five: order ${GIFT_WRAP_MIN_PAIRS} or more pairs and choose Gift Wrap at checkout. Aotearoa, order by Friday 18 December. Australia, order by Friday 11 December.`;
+    return `Christmas at Nine2Five: order ${GIFT_WRAP_MIN_PAIRS} or more pairs and choose Gift Wrap at checkout. Aotearoa, order by Tuesday 15 December. Australia, order by Friday 11 December.`;
   }
-  if (key < 2026121900) {
-    return `Christmas at Nine2Five: order ${GIFT_WRAP_MIN_PAIRS} or more pairs and choose Gift Wrap at checkout. Aotearoa, order by Friday 18 December for delivery before Christmas.`;
+  if (key < 2026121600) {
+    return `Christmas at Nine2Five: order ${GIFT_WRAP_MIN_PAIRS} or more pairs and choose Gift Wrap at checkout. Aotearoa, order by Tuesday 15 December for delivery before Christmas.`;
   }
   if (key < 2026122600) {
     return "Meri Kirihimete from the Nine2Five whānau. Orders placed now will arrive after Christmas Day.";
