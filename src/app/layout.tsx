@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     default: "Nine2Five — Māori Grip Socks",
     template: "%s | Nine2Five",
   },
-  description: "Premium Māori inspired grip socks built for rugby, sport, and training. New Zealand made.",
+  description: "Premium Māori inspired grip socks built for rugby, sport, and training.",
   keywords: ["grip socks", "Māori", "rugby socks", "New Zealand", "sport socks", "grip socks NZ", "nine2five"],
   authors: [{ name: "Nine2Five" }],
   creator: "Nine2Five",

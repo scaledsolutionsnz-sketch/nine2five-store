@@ -80,7 +80,7 @@ export default async function ShopPage() {
               "✦  Returns on Unwashed Pairs",
               "⚡  Ships in 24 Hours",
               "🛡  Secure Checkout",
-              "✦  NZ-Owned & Made",
+              "✦  NZ-Owned",
             ].map((item) => (
               <span key={item} style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", fontWeight: 600, whiteSpace: "nowrap" }}>{item}</span>
             ))}
