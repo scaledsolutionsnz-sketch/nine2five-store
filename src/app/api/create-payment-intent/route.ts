@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import type { CartItem } from "@/types/database";
 import { calculateShippingByPairs } from "@/lib/shipping";
+import { STORE_CLOSED, STORE_CLOSED_MESSAGE } from "@/lib/shipping-notice";
 
 // Read the affiliate referral cookie server-side, so attribution does not depend
 // on the client PATCH running (express/Stripe Link can confirm without it).
@@ -22,6 +23,8 @@ function colourTag(name?: string): "black" | "white" | undefined {
 }
 
 export async function POST(req: NextRequest) {
+  // Store is closed: never create a PaymentIntent, so nothing can be paid for.
+  if (STORE_CLOSED) return NextResponse.json({ closed: true, error: STORE_CLOSED_MESSAGE }, { status: 503 });
   try {
     const { items, country } = await req.json() as { items: CartItem[]; country: string };
     if (!items?.length) return NextResponse.json({ error: "No items" }, { status: 400 });

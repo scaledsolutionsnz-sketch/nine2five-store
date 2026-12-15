@@ -17,6 +17,7 @@ import { ChevronLeft, Loader2, Tag, X, Check, Package, MapPin, Gift } from "luci
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { STORE_CLOSED_MESSAGE } from "@/lib/shipping-notice";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
@@ -37,6 +38,7 @@ export default function CheckoutPage() {
   const [clientSecret, setClientSecret] = useState("");
   const [shippingCost, setShippingCost] = useState(0);
   const [isBulk, setIsBulk] = useState(false);
+  const [closed, setClosed] = useState(false);
   const [country, setCountry] = useState("NZ");
   const [loading, setLoading] = useState(false);
   const [discounts, setDiscounts] = useState<Array<{ code: string; amount: number; free_shipping: boolean }>>([]);
@@ -130,8 +132,10 @@ export default function CheckoutPage() {
       body: JSON.stringify({ items, country }),
     })
       .then((r) => r.json())
-      .then((data: { clientSecret?: string; shipping?: number; isBulk?: boolean }) => {
-        if (data.isBulk) {
+      .then((data: { clientSecret?: string; shipping?: number; isBulk?: boolean; closed?: boolean }) => {
+        if (data.closed) {
+          setClosed(true);
+        } else if (data.isBulk) {
           setIsBulk(true);
         } else {
           setClientSecret(data.clientSecret!);
@@ -317,7 +321,15 @@ export default function CheckoutPage() {
               <div>
                 {loading && <div style={{ display: "flex", justifyContent: "center", padding: "48px 0" }}><Loader2 style={{ width: 24, height: 24, color: "#2f9b2f" }} className="animate-spin" /></div>}
 
-                {isBulk && !loading && (
+                {closed && !loading && (
+                  <div style={{ ...CS.formCard, textAlign: "center" }}>
+                    <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 15, lineHeight: 1.7, margin: 0 }}>
+                      {STORE_CLOSED_MESSAGE}
+                    </p>
+                  </div>
+                )}
+
+                {isBulk && !closed && !loading && (
                   <div style={{ ...CS.formCard, textAlign: "center" }}>
                     <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
                       Your order contains more than 30 pairs.<br />Please contact us directly for bulk shipping rates.
@@ -328,7 +340,7 @@ export default function CheckoutPage() {
                   </div>
                 )}
 
-                {!isBulk && !loading && (
+                {!isBulk && !closed && !loading && (
                   <div style={CS.formCard}>
                     {/* Contact section */}
                     <p style={CS.sectionTitle}>Contact</p>

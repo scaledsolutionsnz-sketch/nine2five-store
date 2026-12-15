@@ -11,6 +11,14 @@
  *  - from 26 Dec      : nothing
  */
 
+/**
+ * Master switch: while true the store takes no new orders (checkout is blocked
+ * server-side and the banner says so). Set to false and redeploy to reopen.
+ */
+export const STORE_CLOSED = true;
+export const STORE_CLOSED_MESSAGE =
+  "We've stopped taking orders for now. Thank you for all your support. Meri Kirihimete from the Nine2Five whānau.";
+
 /** NZ wall-clock as a comparable number: YYYYMMDDHH */
 function nzKey(now: Date): number {
   const nz = new Date(now.toLocaleString("en-US", { timeZone: "Pacific/Auckland" }));
@@ -32,6 +40,7 @@ export function giftWrapAvailable(now: Date = new Date()): boolean {
 }
 
 export function shippingNotice(now: Date = new Date()): string | null {
+  if (STORE_CLOSED) return STORE_CLOSED_MESSAGE;
   const key = nzKey(now);
   if (key < 2026112800) return null;
   if (key < 2026121200) {
