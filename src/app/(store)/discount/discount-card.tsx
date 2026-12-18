@@ -70,22 +70,22 @@ export default function DiscountCard({ code }: { code: string }) {
 
   return (
     <div>
-      <div className="bg-white rounded-3xl px-4 py-6 text-[#06150C]">
+      <div className="bg-white rounded-3xl text-[#06150C]" style={{ padding: "24px 16px" }}>
         <p className="font-display font-bold text-xs tracking-[0.25em] text-[#0a5c1d]">YOUR CODE</p>
-        <p className="font-display font-black text-5xl tracking-[0.08em] mt-1 select-all">{code}</p>
+        <p className="font-display font-black text-5xl tracking-[0.08em] select-all" style={{ marginTop: 4 }}>{code}</p>
       </div>
-      <div className="grid gap-3 mt-4">
-        <button onClick={share} className="font-display font-extrabold text-lg py-4 rounded-2xl bg-[#2f9b2f] text-[#06150C]">
+      <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
+        <button onClick={share} className="font-display font-extrabold text-lg rounded-2xl bg-[#2f9b2f] text-[#06150C]" style={{ padding: "16px 0" }}>
           Share code
         </button>
-        <button onClick={download} className="font-display font-extrabold text-lg py-4 rounded-2xl border-2 border-[#2f9b2f] text-white">
+        <button onClick={download} className="font-display font-extrabold text-lg rounded-2xl border-2 border-[#2f9b2f] text-white" style={{ padding: "16px 0" }}>
           Download code
         </button>
-        <button onClick={copy} className="font-display font-extrabold text-lg py-4 rounded-2xl border-2 border-[#2f9b2f] text-white">
+        <button onClick={copy} className="font-display font-extrabold text-lg rounded-2xl border-2 border-[#2f9b2f] text-white" style={{ padding: "16px 0" }}>
           Copy code
         </button>
       </div>
-      <p className="h-5 mt-3 text-sm text-[#4fd04f]">{msg}</p>
+      <p className="text-sm text-[#4fd04f]" style={{ height: 20, marginTop: 12 }}>{msg}</p>
     </div>
   );
 }
