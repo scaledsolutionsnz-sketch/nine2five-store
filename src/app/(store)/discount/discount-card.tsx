@@ -10,7 +10,7 @@ export default function DiscountCard({ code }: { code: string }) {
     setMsg(t);
     setTimeout(() => setMsg(""), 2500);
   };
-  const text = `Nine2Five player parents discount code: ${code}. Use it at checkout on ${SITE}`;
+  const text = `Nine2Five player parents discount code: ${code}. Show it at the Nine2Five stall at the Global Youth Sevens, Dilworth School, Epsom.`;
 
   async function share() {
     if (navigator.share) {
@@ -57,7 +57,7 @@ export default function DiscountCard({ code }: { code: string }) {
     x.fillText(code, 540, 560);
     x.fillStyle = "#fff";
     x.font = "700 46px Arial";
-    x.fillText("Use it at checkout on nine2five.nz", 540, 790);
+    x.fillText("Show this at the Nine2Five stall", 540, 790);
     x.fillStyle = "#9fd29f";
     x.font = "600 36px Arial";
     x.fillText("NINE2FIVE", 540, 960);

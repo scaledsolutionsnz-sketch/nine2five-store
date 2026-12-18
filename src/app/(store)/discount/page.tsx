@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
-import { STORE_CLOSED, STORE_CLOSED_MESSAGE } from "@/lib/shipping-notice";
 import DiscountCard from "./discount-card";
 
 export const metadata = {
@@ -57,32 +56,22 @@ export default async function DiscountPage() {
         {live ? (
           <>
             <p className="text-[#b9e5b9] text-[15px] leading-relaxed" style={{ margin: "16px 0 24px" }}>
-              Thanks for supporting the team. Use this code at checkout on nine2five.nz.
+              Thanks for supporting the team. Show this code at the Nine2Five stall to get your discount.
             </p>
             <DiscountCard code={CODE} />
-            {STORE_CLOSED && (
-              <p className="text-sm text-white/70 bg-white/5 rounded-xl" style={{ marginTop: 20, padding: "12px 16px" }}>
-                {STORE_CLOSED_MESSAGE}
-              </p>
-            )}
             <div className="text-left bg-white/5 rounded-2xl text-sm leading-7 text-white/70" style={{ marginTop: 24, padding: "16px 20px" }}>
-              <p className="text-white font-bold">How to use it</p>
-              <p>1. Add your socks to the cart.</p>
-              <p>2. Enter the code at checkout.</p>
+              <p className="text-white font-bold">How to use it at our stall</p>
+              <p>1. Pick your socks at the Nine2Five stall.</p>
+              <p>2. Show us this code on your phone.</p>
               <p>3. The discount comes off your total.</p>
             </div>
-            <Link href="/shop" className="inline-block text-[#4fd04f] font-display font-extrabold" style={{ marginTop: 24 }}>
-              Shop socks →
-            </Link>
           </>
         ) : (
           <>
             <p className="text-[#b9e5b9] text-[15px] leading-relaxed" style={{ margin: "16px 0 24px" }}>
               This discount has ended. Thanks for supporting the team.
             </p>
-            <Link href="/shop" className="inline-block text-[#4fd04f] font-display font-extrabold">
-              Shop socks →
-            </Link>
+            <span className="text-white/50 text-sm">See you at the next tournament.</span>
           </>
         )}
       </div>
