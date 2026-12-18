@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import DiscountCard from "./discount-card";
 
 export const metadata = {
-  title: "Player parents discount code — Nine2Five",
-  description: "Player parents discount code for Nine2Five grip socks.",
+  title: "Player parents discount code",
+  description: "Player parents discount code for grip socks.",
+  robots: { index: false, follow: false },
 };
 
 // Re-check the code every minute so the page stops showing it once it expires.
@@ -34,29 +34,21 @@ export default async function DiscountPage() {
 
   return (
     <div className="bg-[#06150C] min-h-screen">
-      <div className="text-center" style={{ maxWidth: 440, margin: "0 auto", padding: "48px 24px 64px" }}>
-        <Link
-          href="/"
-          className="text-xs text-white/40 hover:text-white/70 transition-colors uppercase tracking-widest"
-          style={{ display: "block" }}
-        >
-          ← Back to Nine2Five
-        </Link>
+      <div className="text-center" style={{ maxWidth: 440, margin: "0 auto", padding: "40px 24px 64px" }}>
 
-        <span className="inline-block bg-[#2f9b2f] text-[#06150C] font-display font-extrabold text-xs tracking-[0.2em] rounded-full" style={{ marginTop: 32, padding: "6px 14px" }}>
+        <span className="inline-block bg-[#2f9b2f] text-[#06150C] font-display font-extrabold text-xs tracking-[0.2em] rounded-full" style={{ marginTop: 0, padding: "6px 14px" }}>
           GLOBAL YOUTH SEVENS
         </span>
 
         <h1 className="font-display font-black text-4xl uppercase leading-none text-white" style={{ marginTop: 20 }}>
-          Player parents
-          <br />
-          <span className="text-[#4fd04f]">discount code</span>
+          <span className="text-[#4fd04f]" style={{ fontSize: 64, display: "block", lineHeight: 0.95 }}>15% off</span>
+          grip socks
         </h1>
 
         {live ? (
           <>
             <p className="text-[#b9e5b9] text-[15px] leading-relaxed" style={{ margin: "16px 0 24px" }}>
-              Thanks for supporting the team. Show this code at the Nine2Five stall to get your discount.
+              Player parents discount code. Show this code at the Nine2Five stall to get your discount.
             </p>
             <DiscountCard code={CODE} />
             <div className="text-left bg-white/5 rounded-2xl text-sm leading-7 text-white/70" style={{ marginTop: 24, padding: "16px 20px" }}>
