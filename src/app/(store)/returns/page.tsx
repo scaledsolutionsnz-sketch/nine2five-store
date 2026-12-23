@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Returns & Refunds | Nine2Five",
+  title: "Returns & Refunds",
   description: "Nine2Five returns and refund policy.",
 };
 

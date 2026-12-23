@@ -5,7 +5,7 @@ import { BundleBuilder, type BundleEntry } from "./bundle-builder";
 export const revalidate = 0;
 
 export const metadata = {
-  title: "Build your bundle | Nine2Five",
+  title: "Build your bundle",
   description: "Pick your pairs. 1 pair for $25, any 3 pairs for $50.",
 };
 

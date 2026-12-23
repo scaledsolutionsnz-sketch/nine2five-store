@@ -6,7 +6,7 @@ import ComingSoonBanner from "./ComingSoonBanner";
 import FundraisingCalculator from "./FundraisingCalculator";
 
 export const metadata: Metadata = {
-  title: "Clubs & Teams | Nine2Five",
+  title: "Clubs & Teams",
   description: "Custom grip socks for your club. Your logo, your colours. Free design. MOQ 50 pairs. Your club keeps the margin.",
 };
 

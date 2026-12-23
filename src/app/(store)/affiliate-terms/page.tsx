@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Affiliate Terms & Conditions | Nine2Five",
+  title: "Affiliate Terms & Conditions",
   description: "Nine2Five Ambassador Programme terms and conditions.",
 };
 

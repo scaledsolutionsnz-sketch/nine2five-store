@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import DiscountCard from "./discount-card";
 
 export const metadata = {
-  title: "Player parents discount code",
+  title: { absolute: "Player parents discount code" },
   description: "Player parents discount code for grip socks.",
   robots: { index: false, follow: false },
 };

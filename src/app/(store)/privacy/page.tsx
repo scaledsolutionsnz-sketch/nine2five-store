@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy | Nine2Five",
+  title: "Privacy Policy",
   description: "How Nine2Five collects, uses, and protects your personal information.",
 };
 
