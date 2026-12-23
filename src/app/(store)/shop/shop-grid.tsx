@@ -7,7 +7,7 @@ import { Plus, Check, Loader2, Minus } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import type { Product, ProductVariant } from "@/types/database";
 
-export function ShopGrid({ products }: { products: Product[] }) {
+export function ShopGrid({ products, soldOutIds = [] }: { products: Product[]; soldOutIds?: string[] }) {
   if (products.length === 0) {
     return (
       <div className="text-center py-20">
@@ -23,13 +23,13 @@ export function ShopGrid({ products }: { products: Product[] }) {
         @media (max-width: 640px)  { .product-grid { grid-template-columns: 1fr !important; gap: 22px !important; } }
       `}</style>
       {products.map((p, i) => (
-        <InteractiveCard key={p.id} product={p} priority={i < 4} />
+        <InteractiveCard key={p.id} product={p} priority={i < 4} soldOut={soldOutIds.includes(p.id)} />
       ))}
     </div>
   );
 }
 
-function InteractiveCard({ product, priority }: { product: Product; priority?: boolean }) {
+function InteractiveCard({ product, priority, soldOut = false }: { product: Product; priority?: boolean; soldOut?: boolean }) {
   const { addItem } = useCart();
   const [mode, setMode] = useState<"idle" | "colour" | "loading" | "picking" | "done">("idle");
   const [colour, setColour] = useState<"black" | "white" | null>(null);
@@ -131,6 +131,11 @@ function InteractiveCard({ product, priority }: { product: Product; priority?: b
             </div>
           )}
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-all duration-300" />
+          {soldOut && (
+            <div className="absolute inset-0 z-10" style={{ background: "rgba(6,21,12,0.6)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <span style={{ background: "#fff", color: "#06150C", fontWeight: 900, fontSize: 15, letterSpacing: "0.18em", padding: "9px 18px", borderRadius: 8 }}>SOLD OUT</span>
+            </div>
+          )}
           {isOnSale && (
             <span
               className="absolute top-2.5 left-2.5 font-black uppercase z-10"
@@ -163,7 +168,9 @@ function InteractiveCard({ product, priority }: { product: Product; priority?: b
           </div>
 
           {/* + / Done button */}
-          {mode === "done" ? (
+          {soldOut ? (
+            <span style={{ fontWeight: 900, fontSize: 11, letterSpacing: "0.14em", color: "#fff" }}>SOLD OUT</span>
+          ) : mode === "done" ? (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "#2E8B28", color: "#fff", fontSize: 10, fontWeight: 700, letterSpacing: "0.06em", padding: "5px 10px", borderRadius: 999 }}>
               <Check style={{ width: 11, height: 11 }} /> Added
             </span>
@@ -239,7 +246,7 @@ function InteractiveCard({ product, priority }: { product: Product; priority?: b
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); if (!outOfStock) setSelectedSize(v.size); }}
                     disabled={outOfStock}
                     style={{
-                      height: 32, minWidth: 52, padding: "0 10px",
+                      minHeight: 32, minWidth: 52, padding: outOfStock ? "4px 10px" : "0 10px",
                       borderRadius: 8, fontSize: 12, fontWeight: 700,
                       border: `1px solid ${selected ? "#2E8B28" : outOfStock ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.16)"}`,
                       background: selected ? "#2E8B28" : "transparent",
@@ -249,6 +256,9 @@ function InteractiveCard({ product, priority }: { product: Product; priority?: b
                     }}
                   >
                     {v.size}
+                    {outOfStock && (
+                      <span style={{ display: "block", fontSize: 8, fontWeight: 900, letterSpacing: "0.1em", color: "rgba(255,255,255,0.6)", marginTop: 1 }}>SOLD OUT</span>
+                    )}
                   </button>
                 );
               })}

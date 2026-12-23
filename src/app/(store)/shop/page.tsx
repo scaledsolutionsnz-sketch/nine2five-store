@@ -43,6 +43,27 @@ export default async function ShopPage() {
     ];
   }
 
+  // Work out which products are completely sold out (every size at 0) and list them last.
+  let soldOutIds: string[] = [];
+  try {
+    const supabase = await createClient();
+    const { data: vs } = await supabase
+      .from("product_variants")
+      .select("product_id, stock_quantity")
+      .in("product_id", products.map((x) => x.id));
+    const rows = (vs ?? []) as Array<{ product_id: string; stock_quantity: number }>;
+    soldOutIds = products
+      .filter((x) => {
+        const mine = rows.filter((r) => r.product_id === x.id);
+        return mine.length > 0 && mine.every((r) => r.stock_quantity <= 0);
+      })
+      .map((x) => x.id);
+  } catch { /* ignore */ }
+  products = [
+    ...products.filter((x) => !soldOutIds.includes(x.id)),
+    ...products.filter((x) => soldOutIds.includes(x.id)),
+  ];
+
   return (
     <>
       <style>{`
@@ -67,7 +88,13 @@ export default async function ShopPage() {
           <div className="shop-header">
             <p className="shop-label">Collection</p>
             <h1 className="shop-title">All Products</h1>
-            <p className="shop-count">{products.length} designs available · returns on unwashed pairs</p>
+            <p className="shop-count">{products.length - soldOutIds.length} designs available · returns on unwashed pairs</p>
+            <Link
+              href="/bundle"
+              style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 20, background: "#2E8B28", color: "#fff", fontWeight: 800, fontSize: 13, letterSpacing: "0.1em", textTransform: "uppercase", padding: "14px 22px", borderRadius: 12, textDecoration: "none" }}
+            >
+              Build your bundle: 3 pairs for $50
+            </Link>
           </div>
 
           {/* Guarantee bar */}
@@ -88,7 +115,7 @@ export default async function ShopPage() {
 
           {/* All products */}
           <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.3em", color: "#2E8B28", textTransform: "uppercase", marginBottom: 20 }}>All Designs, $25 each</p>
-          <ShopGrid products={products} />
+          <ShopGrid products={products} soldOutIds={soldOutIds} />
 
           {/* Club CTA */}
           <div style={{

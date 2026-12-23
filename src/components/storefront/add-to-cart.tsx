@@ -20,6 +20,7 @@ export function AddToCart({ product, variants }: { product: Product; variants: P
 
   const selectedVariant = selectedSize ? getVariant(selectedSize) : null;
   const selectedOutOfStock = selectedVariant ? selectedVariant.stock_quantity < 1 : false;
+  const allSoldOut = variants.length > 0 && variants.every((v) => v.stock_quantity < 1);
 
   function handleAdd() {
     if (!selectedSize) { toast.error("Please select a size"); return; }
@@ -47,6 +48,13 @@ export function AddToCart({ product, variants }: { product: Product; variants: P
         }
       `}</style>
 
+      {allSoldOut && (
+        <div style={{ background: "#fff", color: "#06150C", borderRadius: 10, padding: "14px 16px" }}>
+          <p style={{ fontWeight: 900, fontSize: 18, letterSpacing: "0.14em", margin: 0 }}>SOLD OUT</p>
+          <p style={{ fontSize: 13, margin: "4px 0 0", color: "#35503a" }}>Pick a size below and we will email you when it is back.</p>
+        </div>
+      )}
+
       {/* Size selector */}
       <div>
         <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.2em", color: "rgba(255,255,255,0.4)", marginBottom: 12 }}>
@@ -62,7 +70,7 @@ export function AddToCart({ product, variants }: { product: Product; variants: P
                 key={size}
                 onClick={() => setSelectedSize(size)}
                 style={{
-                  flex: 1, height: 48, borderRadius: 10,
+                  flex: 1, minHeight: 48, borderRadius: 10,
                   border: `1px solid ${selected ? "#2E8B28" : outOfStock ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.16)"}`,
                   background: selected ? "rgba(46,139,40,0.12)" : "transparent",
                   color: outOfStock ? "rgba(255,255,255,0.22)" : selected ? "#2E8B28" : "#F7F7F2",
@@ -73,8 +81,8 @@ export function AddToCart({ product, variants }: { product: Product; variants: P
               >
                 {size}
                 {outOfStock && (
-                  <span style={{ position: "absolute", top: -8, right: 4, fontSize: 9, fontWeight: 700, color: "rgba(255,255,255,0.3)", textTransform: "uppercase", letterSpacing: "0.1em" }}>
-                    Out
+                  <span style={{ display: "block", fontSize: 9, fontWeight: 900, color: "rgba(255,255,255,0.7)", letterSpacing: "0.12em", marginTop: 1 }}>
+                    SOLD OUT
                   </span>
                 )}
               </button>
