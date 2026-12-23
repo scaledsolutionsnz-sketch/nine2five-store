@@ -115,7 +115,7 @@ export default function CartPage() {
             </div>
             {bundleDiscount > 0 && (
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 14 }}>
-                <span style={{ fontSize: 14, color: "#2f9b2f" }}>Bundle discount</span>
+                <span style={{ fontSize: 14, color: "#2f9b2f" }}>3 for $50 deal</span>
                 <span style={{ fontSize: 14, color: "#2f9b2f", fontWeight: 700 }}>−${(bundleDiscount / 100).toFixed(2)}</span>
               </div>
             )}

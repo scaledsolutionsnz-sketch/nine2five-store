@@ -14,11 +14,15 @@ interface CartContextValue {
   bundleDiscount: number;
 }
 
-// Bundle deals removed pre-launch — every pair is full price ($25). The
-// bundleDiscount value is kept (always 0) so cart/checkout plumbing stays intact;
-// the "Bundle discount" summary lines are guarded by `> 0` and won't render.
-function calcBundleDiscount(_pairs: number): number {
-  return 0;
+// Multi-buy deal: 1 pair $25, any 3 pairs $50 (every extra group of 3 is another
+// $50, left-over pairs are $25 each). Applied as a discount against the cart total,
+// and never more than the cart total, so cheaper pairs are never pushed up in price.
+// The value flows through cart, checkout and the Stripe amount as `bundleDiscount`.
+export const DEAL_SINGLE_CENTS = 2500;
+export const DEAL_TRIPLE_CENTS = 5000;
+function calcBundleDiscount(pairs: number, total: number): number {
+  const dealTotal = Math.floor(pairs / 3) * DEAL_TRIPLE_CENTS + (pairs % 3) * DEAL_SINGLE_CENTS;
+  return Math.max(0, total - dealTotal);
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -73,7 +77,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
   const count = items.reduce((sum, i) => sum + i.quantity, 0);
-  const bundleDiscount = calcBundleDiscount(count);
+  const bundleDiscount = calcBundleDiscount(count, total);
 
   return (
     <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, total, count, bundleDiscount }}>

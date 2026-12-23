@@ -8,14 +8,14 @@
  *  - 12 Dec – 15 Dec  : same, NZ order-by date only (AU has passed)
  *  - 16 Dec – 25 Dec  : festive banner stays up, orders arrive after Christmas;
  *                       gift wrap no longer offered
- *  - from 26 Dec      : nothing
+ *  - from 26 Dec      : the sock deal notice only
  */
 
 /**
  * Master switch: while true the store takes no new orders (checkout is blocked
  * server-side and the banner says so). Set to false and redeploy to reopen.
  */
-export const STORE_CLOSED = true;
+export const STORE_CLOSED = false;
 export const STORE_CLOSED_MESSAGE =
   "We've stopped taking orders for now. Thank you for all your support. Meri Kirihimete from the Nine2Five whānau.";
 
@@ -39,6 +39,9 @@ export function giftWrapAvailable(now: Date = new Date()): boolean {
   return key >= 2026112800 && key < 2026121600;
 }
 
+/** Sock deal shown in the banner (the deal itself lives in cart-context.tsx). */
+export const DEAL_NOTICE = "Grip sock deal: 1 pair for $25, any 3 pairs for $50.";
+
 export function shippingNotice(now: Date = new Date()): string | null {
   if (STORE_CLOSED) return STORE_CLOSED_MESSAGE;
   const key = nzKey(now);
@@ -50,7 +53,7 @@ export function shippingNotice(now: Date = new Date()): string | null {
     return `Christmas at Nine2Five: order ${GIFT_WRAP_MIN_PAIRS} or more pairs and choose Gift Wrap at checkout. Aotearoa, order by Tuesday 15 December for delivery before Christmas.`;
   }
   if (key < 2026122600) {
-    return "Meri Kirihimete from the Nine2Five whānau. Orders placed now will arrive after Christmas Day.";
+    return `Meri Kirihimete from the Nine2Five whānau. ${DEAL_NOTICE} Orders placed now will arrive after Christmas Day.`;
   }
-  return null;
+  return DEAL_NOTICE;
 }

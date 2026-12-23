@@ -623,7 +623,7 @@ export default function CheckoutPage() {
             </div>
             {bundleDiscount > 0 && (
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-                <span style={{ fontSize: 14, color: "#2f9b2f" }}>Bundle discount</span>
+                <span style={{ fontSize: 14, color: "#2f9b2f" }}>3 for $50 deal</span>
                 <span style={{ fontSize: 14, color: "#2f9b2f" }}>−${(bundleDiscount / 100).toFixed(2)}</span>
               </div>
             )}
