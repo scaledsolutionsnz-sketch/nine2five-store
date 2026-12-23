@@ -33,7 +33,7 @@ export default function ClubsForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, subject: `Club/Team Enquiry — ${clubName}`, message }),
+        body: JSON.stringify({ name, email, subject: `Club/Team Enquiry: ${clubName}`, message }),
       });
       if (res.ok) setSubmitted(true);
     } finally {
@@ -54,7 +54,7 @@ export default function ClubsForm() {
         </div>
         <p style={{ fontWeight: 800, fontSize: 18, color: "#ffffff", letterSpacing: "-0.02em" }}>Enquiry received.</p>
         <p style={{ fontSize: 14, color: "rgba(255,255,255,0.45)", lineHeight: 1.7, maxWidth: 320 }}>
-          We&apos;ll send your free mockup within 48 hours. Check your inbox — we might reply sooner.
+          We&apos;ll send your free mockup within 48 hours. Check your inbox, we might reply sooner.
         </p>
       </div>
     );
@@ -98,7 +98,7 @@ export default function ClubsForm() {
       </div>
 
       <button type="submit" disabled={loading} className="btn-green" style={{ width: "100%", justifyContent: "center" }}>
-        {loading ? "Sending..." : "Send Enquiry — Get Free Mockup"} {!loading && <ArrowUpRight style={{ width: 16, height: 16 }} />}
+        {loading ? "Sending..." : "Send Enquiry: Get Free Mockup"} {!loading && <ArrowUpRight style={{ width: 16, height: 16 }} />}
       </button>
 
       <p style={{ fontSize: 11, color: "rgba(255,255,255,0.25)", textAlign: "center", marginTop: 14, lineHeight: 1.6 }}>

@@ -6,7 +6,7 @@ import ComingSoonBanner from "./ComingSoonBanner";
 import FundraisingCalculator from "./FundraisingCalculator";
 
 export const metadata: Metadata = {
-  title: "Clubs & Teams — Nine2Five",
+  title: "Clubs & Teams | Nine2Five",
   description: "Custom grip socks for your club. Your logo, your colours. Free design. MOQ 50 pairs. Your club keeps the margin.",
 };
 
@@ -14,7 +14,7 @@ const STEPS = [
   { num: "01", title: "Fill in the form below", desc: "Tell us your club name, sport, colours, and rough size split. Takes 2 minutes." },
   { num: "02", title: "We send a free mockup", desc: "Within 48 hours we'll send a design preview with your logo and colours. No cost, no obligation." },
   { num: "03", title: "Approve and place your order", desc: "Happy with the design? Pay a deposit and we lock in production. Balance on delivery." },
-  { num: "04", title: "Sell. Keep the margin.", desc: "Sell through your club at whatever price works for you. Your club keeps the full margin — no volunteers, no weekend stalls." },
+  { num: "04", title: "Sell. Keep the margin.", desc: "Sell through your club at whatever price works for you. Your club keeps the full margin, no volunteers, no weekend stalls." },
 ];
 
 const NUMBERS = [
@@ -28,7 +28,7 @@ const FAQS = [
   { q: "What's the minimum order?", a: "50 pairs. Custom sizing and colour split available. Contact us for pricing." },
   { q: "How much does the design cost?", a: "Nothing. Design and mockups are completely free. You only pay when you're ready to order." },
   { q: "How long does production take?", a: "Once you approve the design and pay a deposit, production is approximately 3–5 weeks. We'll confirm the exact lead time when you enquire." },
-  { q: "Can we sell them as a fundraiser?", a: "Yes — that's the most common use. Buy at wholesale, sell at retail, keep the difference. Contact us and we'll work out the numbers together." },
+  { q: "Can we sell them as a fundraiser?", a: "Yes, that's the most common use. Buy at wholesale, sell at retail, keep the difference. Contact us and we'll work out the numbers together." },
   { q: "Do you ship to Australia?", a: "Yes. NZ shipping is 2–4 business days. Australia is 5–10 business days." },
   { q: "Can we see a sample before committing?", a: "Yes. DM or email us and we'll send you a sample pair so you can check the quality before placing a bulk order." },
 ];
@@ -70,7 +70,7 @@ export default function ClubsPage() {
           Custom grip socks for clubs, schools, gyms, and teams across New Zealand and Australia.
         </p>
         <p style={{ color: "rgba(255,255,255,0.32)", fontSize: 15, lineHeight: 1.7, maxWidth: 520, marginBottom: 40 }}>
-          Free design. Free mockup. MOQ 50 pairs. Your club keeps the margin — no volunteers, no weekend stalls required.
+          Free design. Free mockup. MOQ 50 pairs. Your club keeps the margin, no volunteers, no weekend stalls required.
         </p>
         <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
           <a href="#enquire" className="btn-green">
@@ -126,10 +126,10 @@ export default function ClubsPage() {
               <h2 className="font-display font-black section-title" style={{ marginBottom: 32 }}>EVERYTHING<br />YOU NEED</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                 {[
-                  "Custom design with your logo and club colours — free",
+                  "Custom design with your logo and club colours, free",
                   "Free mockup before you commit to anything",
                   "Grip sole pattern, compression support, cushion comfort",
-                  "Your choice of sizes — we handle the split",
+                  "Your choice of sizes, we handle the split",
                   "Nine2Five posts your club on Instagram",
                   "Fundraising guide included with every order",
                   "Sample pair available before bulk order",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy — Nine2Five",
+  title: "Privacy Policy | Nine2Five",
   description: "How Nine2Five collects, uses, and protects your personal information.",
 };
 
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
             <ul className="list-disc list-inside space-y-1.5">
               <li>Name, email address, and shipping address when you place an order</li>
               <li>Phone number (optional, for delivery queries)</li>
-              <li>Payment details — processed securely by Stripe; we do not store card numbers</li>
+              <li>Payment details, processed securely by Stripe; we do not store card numbers</li>
               <li>Email address if you sign up for back-in-stock alerts or marketing emails</li>
               <li>Cart and browsing data to recover abandoned carts (with your consent)</li>
               <li>IP address and browser information for security and fraud prevention</li>
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
             <ul className="list-disc list-inside space-y-1.5">
               <li>To process and fulfil your order</li>
               <li>To send your order confirmation and tracking information</li>
-              <li>To send marketing emails — only if you opt in at checkout or via your account settings</li>
+              <li>To send marketing emails, only if you opt in at checkout or via your account settings</li>
               <li>To notify you when a product is back in stock (if you signed up for alerts)</li>
               <li>To improve our website and detect fraud</li>
               <li>To comply with our legal obligations as a GST-registered business</li>
@@ -72,10 +72,10 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-white font-bold text-base mb-3">5. Who we share your information with</h2>
             <ul className="list-disc list-inside space-y-1.5">
-              <li><strong className="text-white">Stripe</strong> — payment processing (stripe.com/privacy)</li>
-              <li><strong className="text-white">eShip / CourierPost</strong> — to arrange delivery of your order</li>
-              <li><strong className="text-white">Resend</strong> — email delivery service</li>
-              <li><strong className="text-white">Supabase</strong> — secure database hosting</li>
+              <li><strong className="text-white">Stripe</strong>, payment processing (stripe.com/privacy)</li>
+              <li><strong className="text-white">eShip / CourierPost</strong>, to arrange delivery of your order</li>
+              <li><strong className="text-white">Resend</strong>, email delivery service</li>
+              <li><strong className="text-white">Supabase</strong>, secure database hosting</li>
             </ul>
             <p className="mt-3">
               We do not sell your personal information to any third party.

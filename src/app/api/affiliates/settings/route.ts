@@ -83,7 +83,7 @@ export async function PATCH(req: NextRequest) {
     // schema migration hasn't been applied yet).
     const missingCol = error.code === "42703";
     return NextResponse.json(
-      { error: missingCol ? "Payout fields not available yet — migration pending" : "Failed to save" },
+      { error: missingCol ? "Payout fields not available yet, migration pending" : "Failed to save" },
       { status: 500 }
     );
   }

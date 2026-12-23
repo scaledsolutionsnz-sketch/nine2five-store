@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       .slice(0, 20);
 
     if (code.length < 3) {
-      return NextResponse.json({ error: "Could not generate a valid referral code — try providing one manually" }, { status: 400 });
+      return NextResponse.json({ error: "Could not generate a valid referral code, try providing one manually" }, { status: 400 });
     }
 
     // Check if referral code or email already taken
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
       if (existing.email === body.email.toLowerCase()) {
         return NextResponse.json({ error: "An account with this email already exists" }, { status: 409 });
       }
-      return NextResponse.json({ error: `Referral code "${code}" is already taken — choose a different one` }, { status: 409 });
+      return NextResponse.json({ error: `Referral code "${code}" is already taken, choose a different one` }, { status: 409 });
     }
 
     // Create Supabase auth user

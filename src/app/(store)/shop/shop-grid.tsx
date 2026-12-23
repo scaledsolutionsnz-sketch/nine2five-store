@@ -11,7 +11,7 @@ export function ShopGrid({ products }: { products: Product[] }) {
   if (products.length === 0) {
     return (
       <div className="text-center py-20">
-        <p className="font-display text-white/30 text-lg">No products yet — check back soon.</p>
+        <p className="font-display text-white/30 text-lg">No products yet. Check back soon.</p>
       </div>
     );
   }

@@ -6,18 +6,18 @@ const REVIEWS: Record<string, { quote: string; name: string; context: string; in
   ],
   "grey-kahotea": [
     { quote: "I train six days a week and these are the only grip socks I've stuck with. No slipping, no bunching. Worth every cent.", name: "Marcus P.", context: "CrossFit · Hamilton", initials: "MP" },
-    { quote: "Clean colourway that goes with everything. Grip holds perfectly rep after rep — exactly what I needed for box training.", name: "Daniel R.", context: "Football · Dunedin", initials: "DR" },
+    { quote: "Clean colourway that goes with everything. Grip holds perfectly rep after rep, exactly what I needed for box training.", name: "Daniel R.", context: "Football · Dunedin", initials: "DR" },
   ],
   "white-kahotea": [
-    { quote: "Best pilates socks I've ever worn — no joke. The grip panel placement is spot on and they don't lose shape after washing.", name: "Sarah M.", context: "Pilates · Christchurch", initials: "SM" },
+    { quote: "Best pilates socks I've ever worn, no joke. The grip panel placement is spot on and they don't lose shape after washing.", name: "Sarah M.", context: "Pilates · Christchurch", initials: "SM" },
     { quote: "Wore them to my first senior club match and got asked about them three times. Quality is legit.", name: "Aroha W.", context: "Touch Rugby · Auckland", initials: "AW" },
   ],
   "pink-kahotea": [
     { quote: "The gym sock people actually notice. Held grip through a full hour of pilates and still looked clean after.", name: "Sarah M.", context: "Pilates · Christchurch", initials: "SM" },
-    { quote: "My favourite pair. Bold design and the grip is just as solid as the black ones — no compromise.", name: "Aroha W.", context: "Touch Rugby · Auckland", initials: "AW" },
+    { quote: "My favourite pair. Bold design and the grip is just as solid as the black ones, no compromise.", name: "Aroha W.", context: "Touch Rugby · Auckland", initials: "AW" },
   ],
   "toa-whenua": [
-    { quote: "Wore them at regionals. People kept asking where I got them. The design is sick and they actually perform — not just a fashion thing.", name: "Daniel R.", context: "Football · Dunedin", initials: "DR" },
+    { quote: "Wore them at regionals. People kept asking where I got them. The design is sick and they actually perform, not just a fashion thing.", name: "Daniel R.", context: "Football · Dunedin", initials: "DR" },
     { quote: "The meaning behind the design makes it hit different. Grip is tight, compression feels great on long runs.", name: "James T.", context: "Rugby · Wellington", initials: "JT" },
   ],
   "pasifika": [
@@ -26,14 +26,14 @@ const REVIEWS: Record<string, { quote: string; name: string; context: string; in
   ],
   "basic-black": [
     { quote: "No fuss, just works. Grip is exactly the same as the premium range and the price point is great for buying multiple pairs.", name: "Marcus P.", context: "CrossFit · Hamilton", initials: "MP" },
-    { quote: "My son plays for his school team and absolutely loves them. Fast delivery too — arrived next day.", name: "Lisa H.", context: "School Sport · Tauranga", initials: "LH" },
+    { quote: "My son plays for his school team and absolutely loves them. Fast delivery too, arrived next day.", name: "Lisa H.", context: "School Sport · Tauranga", initials: "LH" },
   ],
   "basic-white": [
     { quote: "Clean, reliable, does the job perfectly. Best everyday training sock I've found.", name: "Marcus P.", context: "CrossFit · Hamilton", initials: "MP" },
     { quote: "Bought these for pilates and they've been perfect. Simple, grippy, comfortable all session.", name: "Sarah M.", context: "Pilates · Christchurch", initials: "SM" },
   ],
   "tino-rangatiratanga": [
-    { quote: "Third pair now. The design carries something real — people always ask about it. Proud to wear these every day.", name: "Wiremu B.", context: "Rugby League · Masterton", initials: "WB" },
+    { quote: "Third pair now. The design carries something real, people always ask about it. Proud to wear these every day.", name: "Wiremu B.", context: "Rugby League · Masterton", initials: "WB" },
   ],
 };
 

@@ -378,7 +378,7 @@ export async function POST(req: NextRequest) {
           items: items.map((i, idx) => ({
             sku: i.variantId,
             // Flag the wrap on the first line so it shows on the eShip pick list too.
-            description: `${giftWrap && idx === 0 ? "GIFT WRAP · " : ""}${i.productName} – ${i.size}`,
+            description: `${giftWrap && idx === 0 ? "GIFT WRAP · " : ""}${i.productName}, ${i.size}`,
             quantity: i.quantity,
             unit_price: i.price,
           })),
@@ -406,7 +406,7 @@ export async function POST(req: NextRequest) {
           replyTo: REPLY_TO,
           to: email,
           bcc: "nine2five.co.nz@gmail.com",
-          subject: `Order #${order.order_number} confirmed — Nine2Five`,
+          subject: `Order #${order.order_number} confirmed | Nine2Five`,
           html: orderConfirmationHtml({ ...common, order_date: order.created_at }),
           text: orderConfirmationText(common),
         });

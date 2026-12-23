@@ -74,5 +74,5 @@ export function campaignText(opts: {
   body: string;
 }): string {
   const greeting = opts.firstName ? `Kia ora ${opts.firstName},` : "Kia ora,";
-  return `${greeting}\n\n${opts.body}\n\nShop: https://nine2five.nz/shop\n\n— Nine2Five\nhttps://nine2five.nz`;
+  return `${greeting}\n\n${opts.body}\n\nShop: https://nine2five.nz/shop\n\nNine2Five\nhttps://nine2five.nz`;
 }

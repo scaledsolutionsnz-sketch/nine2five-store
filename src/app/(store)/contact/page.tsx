@@ -101,7 +101,7 @@ export default function ContactPage() {
             Let&apos;s Talk
           </h2>
           <p style={{ color: "rgba(255,255,255,0.45)", fontSize: 15, lineHeight: 1.7, marginBottom: 40, maxWidth: 420 }}>
-            Whether you&apos;re after teamwear, custom orders, a stockist inquiry, or just want to say kia ora — we&apos;d love to hear from you.
+            Whether you&apos;re after teamwear, custom orders, a stockist inquiry, or just want to say kia ora, we&apos;d love to hear from you.
           </p>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 20, marginBottom: 40 }}>
@@ -142,7 +142,7 @@ export default function ContactPage() {
               Club &amp; Team Orders
             </p>
             <p style={{ color: "rgba(255,255,255,0.45)", fontSize: 14, lineHeight: 1.6, marginBottom: 16 }}>
-              Custom design free. MOQ 50 pairs. Buy at $12, sell at $25 — your club keeps $650. We send a free mockup before you commit.
+              Custom design free. MOQ 50 pairs. Buy at $12, sell at $25, your club keeps $650. We send a free mockup before you commit.
             </p>
             <a href="/clubs" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 800, color: "#2E8B28", textDecoration: "none", letterSpacing: "0.08em", textTransform: "uppercase" }}>
               See the Club Offer →

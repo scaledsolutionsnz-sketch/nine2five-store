@@ -204,7 +204,7 @@ export function orderConfirmationHtml(data: OrderConfirmationData): string {
 export function orderConfirmationText(data: OrderConfirmationData): string {
   const fmt = (c: number) => `$${(c / 100).toFixed(2)}`;
   const lines = [
-    `Order #${data.order_number} confirmed — Nine2Five`,
+    `Order #${data.order_number} confirmed | Nine2Five`,
     ``,
     `Kia ora ${data.customer_name},`,
     ``,
@@ -213,7 +213,7 @@ export function orderConfirmationText(data: OrderConfirmationData): string {
     ...(data.gift_wrap ? [`Gift wrapped: you chose gift wrap, so your socks will arrive wrapped and ready to give.`, ``] : []),
     ...(shippingNotice() ? [shippingNotice()!, ``] : []),
     `ITEMS`,
-    ...data.items.map((i) => `- ${i.product_name} (Size ${i.size} × ${i.quantity}) — ${fmt(i.unit_price * i.quantity)}`),
+    ...data.items.map((i) => `- ${i.product_name} (Size ${i.size} × ${i.quantity}), ${fmt(i.unit_price * i.quantity)}`),
     ``,
     `Subtotal: ${fmt(data.subtotal)}`,
     data.discount_code ? `Discount (${data.discount_code}): -${fmt(data.discount_amount_cents ?? 0)}` : null,

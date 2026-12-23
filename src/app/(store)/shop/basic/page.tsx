@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Basic Grip Sock",
-  description: "No frills. Pure performance. The Basic grip sock — available in Black and White. Reliable traction, compression fit, built to last.",
+  description: "No frills. Pure performance. The Basic grip sock, available in Black and White. Reliable traction, compression fit, built to last.",
 };
 
 async function getBasicProducts() {

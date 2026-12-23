@@ -77,5 +77,5 @@ export function lowStockHtml(items: LowStockItem[]): string {
 
 export function lowStockText(items: LowStockItem[]): string {
   const lines = items.map((i) => `- ${i.product_name} (Size ${i.size}): ${i.stock_quantity === 0 ? "OUT OF STOCK" : `${i.stock_quantity} left`}`).join("\n");
-  return `LOW STOCK ALERT — Nine2Five\n\n${items.length} variant${items.length !== 1 ? "s" : ""} need restocking:\n\n${lines}\n\nManage inventory: https://nine2five.nz/admin/inventory`;
+  return `LOW STOCK ALERT | Nine2Five\n\n${items.length} variant${items.length !== 1 ? "s" : ""} need restocking:\n\n${lines}\n\nManage inventory: https://nine2five.nz/admin/inventory`;
 }

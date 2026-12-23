@@ -112,7 +112,7 @@ export function BasicProductClient({ black, white }: Props) {
             {/* Colour picker */}
             <div style={{ marginBottom: 28 }}>
               <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.2em", color: "rgba(255,255,255,0.4)", marginBottom: 14 }}>
-                Colour — <span style={{ color: "#fff", textTransform: "capitalize" }}>{colour === "black" ? "Black" : "White"}</span>
+                Colour: <span style={{ color: "#fff", textTransform: "capitalize" }}>{colour === "black" ? "Black" : "White"}</span>
               </p>
               <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
                 {/* Black swatch */}
@@ -144,7 +144,7 @@ export function BasicProductClient({ black, white }: Props) {
               <div style={{ flex: 1 }}>
                 {/* Bake the chosen colour into the name so the order records Black vs
                     White (the underlying product can just be named "Basic"). */}
-                <AddToCart product={{ ...p, name: `Basic — ${colour === "black" ? "Black" : "White"}` }} variants={v} />
+                <AddToCart product={{ ...p, name: `Basic (${colour === "black" ? "Black" : "White"})` }} variants={v} />
               </div>
               <WishlistButton productId={p.id} />
             </div>

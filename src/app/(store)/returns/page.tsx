@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Returns & Refunds — Nine2Five",
+  title: "Returns & Refunds | Nine2Five",
   description: "Nine2Five returns and refund policy.",
 };
 
@@ -65,7 +65,7 @@ export default function ReturnsPage() {
               If you receive a faulty or incorrect item, email us at{" "}
               <a href="mailto:nine2five.co.nz@gmail.com" className="text-[#3a7722] hover:underline">nine2five.co.nz@gmail.com</a>{" "}
               with a photo and your order number. We'll cover return shipping and send a replacement or
-              issue a full refund — your choice.
+              issue a full refund, your choice.
             </p>
           </section>
 

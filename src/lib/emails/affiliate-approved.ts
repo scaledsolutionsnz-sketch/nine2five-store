@@ -4,7 +4,7 @@ export function affiliateApprovedHtml(name: string, referralCode: string, dashbo
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>You're approved — Nine2Five</title>
+<title>You're approved | Nine2Five</title>
 </head>
 <body style="margin:0;padding:0;background:#06150C;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#06150C;padding:40px 20px;">
@@ -60,7 +60,7 @@ export function affiliateApprovedHtml(name: string, referralCode: string, dashbo
             <td style="font-size:13px;color:rgba(255,255,255,0.35);line-height:1.7;">
               <strong style="color:rgba(255,255,255,0.7);">Getting started:</strong><br/>
               1. Copy your referral link from the dashboard<br/>
-              2. Share on TikTok, Instagram, YouTube — anywhere your audience is<br/>
+              2. Share on TikTok, Instagram, YouTube, anywhere your audience is<br/>
               3. Remember to disclose paid partnerships as required by NZ law<br/>
               4. Add your bank account in dashboard settings to receive payouts
             </td>
@@ -102,5 +102,5 @@ Getting started:
 
 Questions? info@nine2five.nz
 
-— Nine2Five`;
+Nine2Five`;
 }

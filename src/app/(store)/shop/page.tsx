@@ -87,7 +87,7 @@ export default async function ShopPage() {
           </div>
 
           {/* All products */}
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.3em", color: "#2E8B28", textTransform: "uppercase", marginBottom: 20 }}>All Designs — $25 each</p>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.3em", color: "#2E8B28", textTransform: "uppercase", marginBottom: 20 }}>All Designs, $25 each</p>
           <ShopGrid products={products} />
 
           {/* Club CTA */}
@@ -101,7 +101,7 @@ export default async function ShopPage() {
               <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.3em", color: "#2E8B28", textTransform: "uppercase", marginBottom: 10 }}>Clubs &amp; Teams</p>
               <p style={{ fontSize: 20, fontWeight: 800, color: "#ffffff", marginBottom: 8 }}>Ordering for a team or club?</p>
               <p style={{ fontSize: 14, color: "rgba(255,255,255,0.45)", lineHeight: 1.6, maxWidth: 440 }}>
-                Custom design free. MOQ 50 pairs. Your club keeps the margin — we send a free mockup first, no commitment required.
+                Custom design free. MOQ 50 pairs. Your club keeps the margin, we send a free mockup first, no commitment required.
               </p>
             </div>
             <Link

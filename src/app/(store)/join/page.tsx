@@ -63,12 +63,12 @@ export default function JoinPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Something went wrong — please try again");
+        setError(data.error ?? "Something went wrong, please try again");
       } else {
         setDone(true);
       }
     } catch {
-      setError("Network error — please try again");
+      setError("Network error, please try again");
     } finally {
       setLoading(false);
     }
@@ -104,7 +104,7 @@ export default function JoinPage() {
               Application received!
             </h1>
             <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.7, marginBottom: 32, maxWidth: 380, margin: "0 auto 32px" }}>
-              Your application is now pending approval. We&apos;ll review it within 24 hours and email you as soon as you&apos;re approved — then you can sign in to access your dashboard and ambassador link.
+              Your application is now pending approval. We&apos;ll review it within 24 hours and email you as soon as you&apos;re approved, then you can sign in to access your dashboard and ambassador link.
             </p>
             <Link
               href="/affiliate/login"
@@ -192,7 +192,7 @@ export default function JoinPage() {
 
               <div>
                 <label style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: MUTED, marginBottom: 8 }}>
-                  Referral Code <span style={{ color: "rgba(255,255,255,0.2)", fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>— optional</span>
+                  Referral Code <span style={{ color: "rgba(255,255,255,0.2)", fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -211,7 +211,7 @@ export default function JoinPage() {
 
               <div>
                 <label style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: MUTED, marginBottom: 8 }}>
-                  How will you promote? <span style={{ color: "rgba(255,255,255,0.2)", fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>— optional</span>
+                  How will you promote? <span style={{ color: "rgba(255,255,255,0.2)", fontWeight: 400, textTransform: "none", letterSpacing: 0 }}>(optional)</span>
                 </label>
                 <textarea
                   placeholder="e.g. TikTok fitness content, YouTube vlogs, Instagram lifestyle..."

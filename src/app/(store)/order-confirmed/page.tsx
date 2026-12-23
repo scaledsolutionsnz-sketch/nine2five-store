@@ -47,7 +47,7 @@ export default function OrderConfirmedPage() {
 
       {/* Kaupapa line */}
       <p style={{ fontSize: 14, color: "rgba(255,255,255,0.35)", lineHeight: 1.6, maxWidth: 380, marginBottom: 40, fontStyle: "italic" }}>
-        Thank you for supporting the kaupapa — every pair helps us back the next generation of NZ athletes.
+        Thank you for supporting the kaupapa, every pair helps us back the next generation of NZ athletes.
       </p>
 
       {/* Divider */}

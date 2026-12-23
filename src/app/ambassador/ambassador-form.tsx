@@ -365,7 +365,7 @@ export default function AmbassadorForm() {
           Thank You for Applying
         </h1>
         <p style={{ fontSize: 16, color: "rgba(255,255,255,0.6)", maxWidth: 400, lineHeight: 1.7, marginBottom: 32 }}>
-          We appreciate it — we&apos;ll be in touch within a week or so.
+          We appreciate it, we&apos;ll be in touch within a week or so.
         </p>
         <p style={{ fontSize: 22, fontWeight: 900, letterSpacing: "0.18em", color: "#2E8B28", fontFamily: "var(--font-outfit)" }}>
           NINE2FIVE
@@ -431,12 +431,12 @@ export default function AmbassadorForm() {
               placeholder="e.g. I'm a student-athlete, I work 9–5 in hospitality, I'm a full-time creator..."
               value={story}
               onChange={setStory}
-              hint="One sentence — just a vibe check so we know who you are."
+              hint="One sentence, just a vibe check so we know who you are."
             />
           </Section>
 
           {/* 2 – Platforms */}
-          <Section step={2} title="Your Platforms" subtitle="Select every platform you actively post on — we'll ask for your stats for each one.">
+          <Section step={2} title="Your Platforms" subtitle="Select every platform you actively post on, we'll ask for your stats for each one.">
             <MultiChoice options={PLATFORMS} selected={platforms} onChange={setPlatforms} />
 
             {platforms.map(p => {
@@ -527,7 +527,7 @@ export default function AmbassadorForm() {
           </Section>
 
           {/* 5 – Athlete */}
-          <Section step={5} title="Are You an Athlete?" subtitle="We actively support athletes at every level — from local clubs to international competitors.">
+          <Section step={5} title="Are You an Athlete?" subtitle="We actively support athletes at every level, from local clubs to international competitors.">
             <Toggle label="Yes, I compete in sport" value={isAthlete} onChange={setIsAthlete} />
 
             {isAthlete && (
@@ -556,14 +556,14 @@ export default function AmbassadorForm() {
                   placeholder="e.g. NZ U20 rep, National champion 2024, played 1st XV at Nationals, competed at World Juniors..."
                   value={highestAchievement}
                   onChange={setHighestAchievement}
-                  hint="Tell us your proudest sporting moment — no achievement is too big or small."
+                  hint="Tell us your proudest sporting moment, no achievement is too big or small."
                 />
               </>
             )}
           </Section>
 
           {/* 6 – Commitment */}
-          <Section step={6} title="Commitment" subtitle="Be honest — we'd rather know what's realistic for you.">
+          <Section step={6} title="Commitment" subtitle="Be honest, we'd rather know what's realistic for you.">
             <Slider
               label="Posts per month featuring Nine2Five"
               min={1} max={20} value={postsPerMonth}
@@ -594,13 +594,13 @@ export default function AmbassadorForm() {
             <Toggle label="I've worn or purchased Nine2Five before" value={wornBefore} onChange={setWornBefore} />
             <FieldInput
               label="Any current brand deals or sponsorships?"
-              placeholder="e.g. Nike ambassador, local café sponsor — or leave blank if none"
+              placeholder="e.g. Nike ambassador, local café sponsor, or leave blank if none"
               value={currentBrands}
               onChange={setCurrentBrands}
             />
             <FieldTextarea
               label="Anything else you want us to know?"
-              placeholder="Open floor — tell us something that doesn't fit anywhere above."
+              placeholder="Open floor, tell us something that doesn't fit anywhere above."
               value={anythingElse}
               onChange={setAnythingElse}
             />
@@ -609,7 +609,7 @@ export default function AmbassadorForm() {
           {/* Submit */}
           {submitError && (
             <p style={{ textAlign: "center", fontSize: 13, color: "#f87171", padding: "8px 0" }}>
-              {submitError} — please try again.
+              {submitError}, please try again.
             </p>
           )}
 

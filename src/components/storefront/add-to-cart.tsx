@@ -84,7 +84,7 @@ export function AddToCart({ product, variants }: { product: Product; variants: P
         <div style={{ marginTop: 10 }}>
           <p style={{ fontSize: 12, color: "rgba(255,255,255,0.35)", marginBottom: 4 }}>Shoe sizes US</p>
           <p style={{ fontSize: 11, color: "rgba(255,255,255,0.22)", lineHeight: 1.5 }}>
-            Size 6–9 fits US 6 – 10.5 &nbsp;·&nbsp; Size 10–13 fits US 11 – 14
+            Size 6–9 fits US 6, 10.5 &nbsp;·&nbsp; Size 10–13 fits US 11, 14
           </p>
         </div>
       </div>
@@ -150,7 +150,7 @@ export function AddToCart({ product, variants }: { product: Product; variants: P
           >
             <ShoppingBag style={{ width: 18, height: 18 }} />
             {selectedSize
-              ? `Add to Cart — $${((product.price * quantity) / 100).toFixed(2)} NZD`
+              ? `Add to Cart: $${((product.price * quantity) / 100).toFixed(2)} NZD`
               : "Select a Size"}
           </button>
         </>

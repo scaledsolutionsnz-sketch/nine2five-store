@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Affiliate Terms & Conditions — Nine2Five",
+  title: "Affiliate Terms & Conditions | Nine2Five",
   description: "Nine2Five Ambassador Programme terms and conditions.",
 };
 
@@ -57,18 +57,18 @@ export default function AffiliateTermsPage() {
 
           <Section title="3. How It Works">
             <P>When approved, you receive a unique referral link (<code style={{ fontFamily: "monospace", color: ACCENT }}>nine2five.nz?ref=yourcode</code>). When a customer clicks your link and places an order within 30 days, the sale is attributed to you using last-click attribution.</P>
-            <P>You earn a commission on each qualifying order. Your current commission rate is shown in your dashboard. Commission is calculated on the product subtotal minus any discount codes — shipping costs are excluded.</P>
+            <P>You earn a commission on each qualifying order. Your current commission rate is shown in your dashboard. Commission is calculated on the product subtotal minus any discount codes, shipping costs are excluded.</P>
           </Section>
 
           <Section title="4. Commission & Payouts">
             <P>Commission is paid monthly via NZ bank transfer, typically within the first 5 business days of the following month. You must add your bank account details in your dashboard settings to receive payment.</P>
             <P>There is no minimum payout threshold. Commissions are held as pending until paid out. Commission may be reversed if the corresponding order is refunded or a chargeback is successfully raised by the customer.</P>
-            <P>You are responsible for declaring commission income to Inland Revenue (IRD) as business income. Nine2Five does not deduct PAYE — you are treated as an independent contractor, not an employee.</P>
+            <P>You are responsible for declaring commission income to Inland Revenue (IRD) as business income. Nine2Five does not deduct PAYE, you are treated as an independent contractor, not an employee.</P>
           </Section>
 
           <Section title="5. Disclosure Requirements">
             <P><strong style={{ color: "#ffffff" }}>You must clearly disclose the commercial relationship</strong> whenever you promote Nine2Five products using your referral link. This is required under the New Zealand Fair Trading Act 1986 and standard advertising ethics.</P>
-            <P>Acceptable disclosures include: #ad, #sponsored, #affiliate, "I earn a commission if you buy through this link", or equivalent plain-language disclosure. The disclosure must be prominent — not buried in hashtags or small print.</P>
+            <P>Acceptable disclosures include: #ad, #sponsored, #affiliate, "I earn a commission if you buy through this link", or equivalent plain-language disclosure. The disclosure must be prominent, not buried in hashtags or small print.</P>
             <P>Failure to disclose is grounds for immediate suspension and forfeiture of unpaid commissions.</P>
           </Section>
 
@@ -76,7 +76,7 @@ export default function AffiliateTermsPage() {
             <P>You may not:</P>
             <ul style={{ margin: "8px 0 0 20px", padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
               {[
-                "Purchase products through your own referral link (self-referral) — this is detected automatically and your account may be terminated",
+                "Purchase products through your own referral link (self-referral), this is detected automatically and your account may be terminated",
                 "Place orders on behalf of others using your own link",
                 "Use cookie stuffing, forced clicks, or any automated traffic generation",
                 "Bid on branded keywords (Nine2Five, nine2five.nz) in paid search advertising",

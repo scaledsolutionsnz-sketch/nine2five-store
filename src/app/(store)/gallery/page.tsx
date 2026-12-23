@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { GalleryGrid } from "./gallery-grid";
 
 export const metadata: Metadata = {
-  title: "Gallery — Nine2Five",
+  title: "Gallery | Nine2Five",
   description: "Māori grip socks in action. Rugby, gym, pilates, touch, and everyday movement.",
 };
 

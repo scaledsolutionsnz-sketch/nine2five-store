@@ -24,7 +24,7 @@ const COLLECTIONS = [
   {
     name: "Kahotea Collection",
     tag: "Signature",
-    desc: "Our original. The grip pattern that holds through scrums, sprints, and sessions. Built from deep cultural roots — worn by athletes who carry their identity into every space they enter.",
+    desc: "Our original. The grip pattern that holds through scrums, sprints, and sessions. Built from deep cultural roots, worn by athletes who carry their identity into every space they enter.",
     href: "/shop?collection=kahotea",
     image: "/products/black-kahotea/2.avif",
   },
@@ -38,14 +38,14 @@ const COLLECTIONS = [
   {
     name: "Performance Range",
     tag: "Training",
-    desc: "No frills. Pure grip. Built for the gym, the box, the track, and the field. The grip pattern placement is engineered for the movements that matter — not just for show.",
+    desc: "No frills. Pure grip. Built for the gym, the box, the track, and the field. The grip pattern placement is engineered for the movements that matter, not just for show.",
     href: "/shop?collection=performance",
     image: "/gallery/3.webp",
   },
   {
     name: "Clubs & Teams",
     tag: "Custom",
-    desc: "Your logo. Your colours. Your club's identity on every pair. MOQ 50. Free design and free mockup — you only pay when you're happy. Your club keeps the margin.",
+    desc: "Your logo. Your colours. Your club's identity on every pair. MOQ 50. Free design and free mockup, you only pay when you're happy. Your club keeps the margin.",
     href: "/clubs",
     image: "/gallery/7.webp",
   },
@@ -57,9 +57,9 @@ const TESTIMONIALS = [
   { quote: "Finally a brand that gets it. Wore them to my first senior club match and got asked about them three times. Quality is legit.", name: "Aroha W.", sport: "Touch Rugby · Auckland", date: "2 May 2025", initials: "AW", color: "#0f2d1a" },
   { quote: "I train six days a week and these are the only grip socks I've stuck with. No slipping, no bunching. Worth every cent.", name: "Marcus P.", sport: "CrossFit · Hamilton", date: "29 Mar 2025", initials: "MP", color: "#1d3a14" },
   { quote: "Got matching sets for the whole squad. Coach actually commented on them. Looks fire and the grip held up through a full tournament.", name: "Tama K.", sport: "Club Rugby · Palmerston North", date: "18 Apr 2025", initials: "TK", color: "#142d0e" },
-  { quote: "Best pilates socks I've ever worn — no joke. The grip panel placement is spot on and they don't lose shape after washing.", name: "Sarah M.", sport: "Pilates · Christchurch", date: "7 May 2025", initials: "SM", color: "#0e2a18" },
-  { quote: "My son plays for his school team and absolutely loves them. Fast delivery too — arrived next day. Will be back for more.", name: "Lisa H.", sport: "School Sport · Tauranga", date: "22 Apr 2025", initials: "LH", color: "#1a3010" },
-  { quote: "Wore them at regionals. People kept asking where I got them. The design is sick and they actually perform — not just a fashion thing.", name: "Daniel R.", sport: "Football · Dunedin", date: "11 May 2025", initials: "DR", color: "#162d0d" },
+  { quote: "Best pilates socks I've ever worn, no joke. The grip panel placement is spot on and they don't lose shape after washing.", name: "Sarah M.", sport: "Pilates · Christchurch", date: "7 May 2025", initials: "SM", color: "#0e2a18" },
+  { quote: "My son plays for his school team and absolutely loves them. Fast delivery too, arrived next day. Will be back for more.", name: "Lisa H.", sport: "School Sport · Tauranga", date: "22 Apr 2025", initials: "LH", color: "#1a3010" },
+  { quote: "Wore them at regionals. People kept asking where I got them. The design is sick and they actually perform, not just a fashion thing.", name: "Daniel R.", sport: "Football · Dunedin", date: "11 May 2025", initials: "DR", color: "#162d0d" },
   { quote: "Third pair now. Gifted one to a mate and he's already ordered his own. The Kahotea design is genuinely beautiful. Stoked to support a local brand.", name: "Wiremu B.", sport: "Rugby League · Masterton", date: "5 May 2025", initials: "WB", color: "#1e3a1a" },
 ];
 
@@ -434,7 +434,7 @@ export default async function HomePage() {
                     marginTop: "1.25rem",
                   }}
                 >
-                  Stop slipping. Start performing. Grip socks forged from Māori identity — worn by athletes who play hard and stand proud.
+                  Stop slipping. Start performing. Grip socks forged from Māori identity, worn by athletes who play hard and stand proud.
                 </p>
 
                 {/* Social proof strip */}
@@ -610,7 +610,7 @@ export default async function HomePage() {
         </section>
 
         {/* ════════════════════════════════════════════
-            BRAND STORY — split layout
+            BRAND STORY, split layout
         ════════════════════════════════════════════ */}
         <section id="vision" style={{ backgroundColor: "#06150C" }}>
           <div className="grid grid-cols-1 md:grid-cols-2">
@@ -681,7 +681,7 @@ export default async function HomePage() {
                   marginBottom: 16,
                 }}
               >
-                Nine2Five was built in Masterton, NZ — by a Māori founder who was tired of sportswear that ignored where we come from. Every design is drawn from whakapapa, tikanga, and the movements our tūpuna made. Not a collaboration. Not a collection. A statement.
+                Nine2Five was built in Masterton, NZ, by a Māori founder who was tired of sportswear that ignored where we come from. Every design is drawn from whakapapa, tikanga, and the movements our tūpuna made. Not a collaboration. Not a collection. A statement.
               </p>
               <p
                 style={{
@@ -714,10 +714,10 @@ export default async function HomePage() {
                   YOUR CLUB.<br />YOUR COLOURS.<br /><span style={{ color: "#2E8B28" }}>YOUR SOCKS.</span>
                 </h2>
                 <p style={{ color: "rgba(255,255,255,0.55)", lineHeight: 1.7, maxWidth: 420, marginBottom: 12 }}>
-                  Custom grip socks with your club logo and colours. Free design. MOQ 50 pairs. We build it — you sell it, keep the margin.
+                  Custom grip socks with your club logo and colours. Free design. MOQ 50 pairs. We build it, you sell it, keep the margin.
                 </p>
                 <p style={{ color: "rgba(255,255,255,0.32)", lineHeight: 1.7, maxWidth: 420, marginBottom: 32, fontSize: 14 }}>
-                  One order. Your logo. Your colours. Your club keeps the margin — no sausage sizzle required.
+                  One order. Your logo. Your colours. Your club keeps the margin, no sausage sizzle required.
                 </p>
                 <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                   <Link href="/clubs" className="btn-green-sm">
@@ -826,7 +826,7 @@ export default async function HomePage() {
                   <span style={{ background: "rgba(46,139,40,0.15)", color: "#2E8B28", fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", padding: "4px 10px", borderRadius: 999, whiteSpace: "nowrap", flexShrink: 0 }}>2025</span>
                 </div>
                 <p style={{ fontSize: 13, color: "rgba(255,255,255,0.45)", lineHeight: 1.6, marginBottom: 16 }}>
-                  Rams &amp; Wethers squads — Canterbury, NZ. Official grip sock for both Lincoln University Rugby teams in the 2025 season.
+                  Rams &amp; Wethers squads, Canterbury, NZ. Official grip sock for both Lincoln University Rugby teams in the 2025 season.
                 </p>
                 <div style={{ display: "flex", gap: 24 }}>
                   {[{ num: "55+", label: "Players" }, { num: "2", label: "Squads" }, { num: "Uni", label: "Rugby" }].map(({ num, label }) => (
@@ -1052,7 +1052,7 @@ export default async function HomePage() {
                 {
                   icon: <Paintbrush style={{ width: 24, height: 24, color: "#2E8B28" }} />,
                   title: "Free Club Mockups",
-                  desc: "Your logo. Your colours. We design it for free — you only pay when you're happy.",
+                  desc: "Your logo. Your colours. We design it for free, you only pay when you're happy.",
                 },
                 {
                   icon: <Zap style={{ width: 24, height: 24, color: "#2E8B28" }} />,

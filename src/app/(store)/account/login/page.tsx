@@ -41,7 +41,7 @@ function LoginForm() {
     });
     setLoading(false);
     if (authError) { setError(authError.message); return; }
-    toast.success("Magic link sent — check your email");
+    toast.success("Magic link sent. Check your email");
   }
 
   const inputClass = "w-full h-12 px-4 rounded-xl bg-[#192d1e] border border-white/[0.1] text-white text-sm placeholder-white/25 focus:outline-none focus:border-[#3a7722]/50 transition-colors";

@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   await resend.emails.send({
     from: FROM,
     to: ADMIN_EMAIL,
-    subject: `⚠️ Low Stock Alert — ${items.length} variant${items.length !== 1 ? "s" : ""} need restocking`,
+    subject: `⚠️ Low Stock Alert, ${items.length} variant${items.length !== 1 ? "s" : ""} need restocking`,
     html: lowStockHtml(items),
     text: lowStockText(items),
   });

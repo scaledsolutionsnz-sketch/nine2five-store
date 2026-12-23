@@ -23,7 +23,7 @@ const BASE_URL = "https://nine2five.nz";
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Nine2Five — Māori Grip Socks",
+    default: "Nine2Five | Māori Grip Socks",
     template: "%s | Nine2Five",
   },
   description: "Premium Māori inspired grip socks built for rugby, sport, and training.",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     locale: "en_NZ",
     url: BASE_URL,
     siteName: "Nine2Five",
-    title: "Nine2Five — Māori Grip Socks",
+    title: "Nine2Five | Māori Grip Socks",
     description: "Premium Māori inspired grip socks built for rugby, sport, and training.",
     images: [
       {
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nine2Five — Māori Grip Socks",
+    title: "Nine2Five | Māori Grip Socks",
     description: "Premium Māori inspired grip socks built for rugby, sport, and training.",
     images: ["https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=1200&q=80"],
   },

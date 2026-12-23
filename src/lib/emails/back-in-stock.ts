@@ -4,7 +4,7 @@ export function backInStockHtml(productName: string, productUrl: string, size: s
   const unsub = unsubscribeUrl(email);
   return `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"/><title>Back in stock — ${productName}</title></head>
+<head><meta charset="UTF-8"/><title>Back in stock: ${productName}</title></head>
 <body style="margin:0;padding:0;background:#0a0a0a;font-family:Inter,-apple-system,sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#0a0a0a;">
     <tr>

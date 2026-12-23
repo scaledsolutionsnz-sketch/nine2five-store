@@ -272,7 +272,7 @@ export async function pushMissingToEShip({ sinceDays = 21, dryRun = false } = {}
         orderNumber: o.order_number,
         shippingAddress: addr,
         totalPairs,
-        items: items.map((i) => ({ sku: i.variant_id, description: `${i.product_name} – ${i.size}`, quantity: i.quantity, unit_price: i.unit_price })),
+        items: items.map((i) => ({ sku: i.variant_id, description: `${i.product_name}, ${i.size}`, quantity: i.quantity, unit_price: i.unit_price })),
       });
       pushed.push(o.order_number);
     } catch (e) {

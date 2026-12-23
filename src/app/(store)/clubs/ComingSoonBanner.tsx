@@ -22,7 +22,7 @@ export default function ComingSoonBanner() {
         fontSize: 11, fontWeight: 800, letterSpacing: "0.22em",
         color: "#ffffff", textTransform: "uppercase", textAlign: "center",
       }}>
-        Coming Soon — Club orders launching shortly. Register your interest below.
+        Coming Soon: Club orders launching shortly. Register your interest below.
       </span>
       <button
         onClick={() => setDismissed(true)}

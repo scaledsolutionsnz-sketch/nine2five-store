@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
       await resend.emails.send({
         from: FROM,
         to: cart.email,
-        subject: "You left something behind — Nine2Five",
+        subject: "You left something behind | Nine2Five",
         html: abandonedCartHtml({
           firstName: customer?.first_name ?? null,
           items,

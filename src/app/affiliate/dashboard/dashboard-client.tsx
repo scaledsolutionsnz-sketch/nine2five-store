@@ -162,7 +162,7 @@ export function AffiliateDashboardClient({ affiliate, conversions, discountCode 
             <div>
               <p style={{ fontSize: 14, fontWeight: 600, color: "#EAB308" }}>Application pending review</p>
               <p style={{ fontSize: 14, marginTop: 4, color: "rgba(234,179,8,0.7)" }}>
-                We&apos;ll approve your account within 24 hours. Your link is ready below — start preparing your content.
+                We&apos;ll approve your account within 24 hours. Your link is ready below, start preparing your content.
               </p>
             </div>
           </div>
@@ -246,7 +246,7 @@ export function AffiliateDashboardClient({ affiliate, conversions, discountCode 
           <div style={card}>
             <h2 className="font-display font-bold" style={{ fontSize: 18, color: "#ffffff", marginBottom: 6 }}>Your Discount Code</h2>
             <p style={{ fontSize: 14, color: MUTED, marginBottom: 18 }}>
-              Your followers enter this at checkout for <span style={{ color: "#ffffff", fontWeight: 600 }}>{discountLabel(discountCode)}</span> — and you still earn your {affiliate.commission_rate}%, even if they never clicked your link.
+              Your followers enter this at checkout for <span style={{ color: "#ffffff", fontWeight: 600 }}>{discountLabel(discountCode)}</span>, and you still earn your {affiliate.commission_rate}%, even if they never clicked your link.
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <div style={{ flex: 1, minWidth: 0, height: 46, padding: "0 16px", borderRadius: 12, display: "flex", alignItems: "center", background: "rgba(255,255,255,0.04)", border: `1px solid ${BORDER}` }}>
@@ -267,7 +267,7 @@ export function AffiliateDashboardClient({ affiliate, conversions, discountCode 
           <h2 className="font-display font-bold" style={{ fontSize: 18, color: "#ffffff", marginBottom: 22 }}>How it works</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}>
             {[
-              { n: "1", title: "Share your link or code", body: "Post your link or code on TikTok, Instagram, YouTube — wherever your audience is." },
+              { n: "1", title: "Share your link or code", body: "Post your link or code on TikTok, Instagram, YouTube, wherever your audience is." },
               { n: "2", title: "They buy socks",  body: "When someone clicks your link OR uses your code at checkout, the sale is tracked to you automatically." },
               { n: "3", title: `You earn ${affiliate.commission_rate}%`, body: "We pay out monthly to your chosen payout method. No minimums, no fuss." },
             ].map(({ n, title, body }) => (
@@ -367,7 +367,7 @@ export function AffiliateDashboardClient({ affiliate, conversions, discountCode 
                 <input type="email" placeholder="you@example.com" value={wiseEmail} onChange={e => setWiseEmail(e.target.value)} style={INPUT_STYLE} />
               </div>
               <div>
-                <label style={LABEL_SM}>Wise account ref <span style={{ textTransform: "none", color: "rgba(255,255,255,0.25)", fontWeight: 400 }}>— optional</span></label>
+                <label style={LABEL_SM}>Wise account ref <span style={{ textTransform: "none", color: "rgba(255,255,255,0.25)", fontWeight: 400 }}>(optional)</span></label>
                 <input type="text" placeholder="Account number / tag" value={wiseRef} onChange={e => setWiseRef(e.target.value)} style={INPUT_STYLE} />
               </div>
             </div>
@@ -398,7 +398,7 @@ export function AffiliateDashboardClient({ affiliate, conversions, discountCode 
           </div>
           {conversions.length === 0 ? (
             <div style={{ padding: "56px 28px", textAlign: "center" }}>
-              <p style={{ fontSize: 14, color: MUTED }}>No sales yet — share your link to start earning.</p>
+              <p style={{ fontSize: 14, color: MUTED }}>No sales yet, share your link to start earning.</p>
             </div>
           ) : (
             <div style={{ overflowX: "auto" }}>
@@ -421,7 +421,7 @@ export function AffiliateDashboardClient({ affiliate, conversions, discountCode 
                     <tr key={c.id} style={{ borderBottom: i < conversions.length - 1 ? `1px solid ${BORDER}` : undefined }}>
                       <td style={{ padding: "16px 28px", fontSize: 14, color: MUTED }}>{fmtDate(c.created_at)}</td>
                       <td style={{ padding: "16px 28px", fontSize: 14, fontFamily: "monospace", color: "#ffffff" }}>
-                        {c.orders ? `#${c.orders.order_number}` : "—"}
+                        {c.orders ? `#${c.orders.order_number}` : "-"}
                       </td>
                       <td style={{ padding: "16px 28px" }}>
                         <span style={{

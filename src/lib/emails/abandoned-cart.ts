@@ -59,7 +59,7 @@ export function abandonedCartHtml(opts: {
       <tr><td style="padding:40px;">
         <p style="margin:0 0 8px;font-size:16px;color:#d4d4d4;">${greeting}</p>
         <p style="margin:0 0 28px;font-size:15px;color:#a3a3a3;line-height:1.6;">
-          You left something in your cart. Your gear is still available — grab it before it sells out.
+          You left something in your cart. Your gear is still available, grab it before it sells out.
         </p>
 
         <!-- Items -->
@@ -105,6 +105,6 @@ export function abandonedCartText(opts: {
   recoveryUrl: string;
 }): string {
   const greeting = opts.firstName ? `Kia ora ${opts.firstName},` : "Kia ora,";
-  const lines = opts.items.map((i) => `- ${i.productName} (Size ${i.size}, Qty ${i.quantity}) — $${((i.price * i.quantity) / 100).toFixed(2)}`);
-  return `${greeting}\n\nYou left something in your cart:\n\n${lines.join("\n")}\n\nComplete your order: ${opts.recoveryUrl}\n\n— Nine2Five\nhttps://nine2five.nz`;
+  const lines = opts.items.map((i) => `- ${i.productName} (Size ${i.size}, Qty ${i.quantity}), $${((i.price * i.quantity) / 100).toFixed(2)}`);
+  return `${greeting}\n\nYou left something in your cart:\n\n${lines.join("\n")}\n\nComplete your order: ${opts.recoveryUrl}\n\nNine2Five\nhttps://nine2five.nz`;
 }

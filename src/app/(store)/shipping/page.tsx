@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Shipping — Nine2Five",
+  title: "Shipping | Nine2Five",
   description: "Shipping rates and delivery times for Nine2Five orders to New Zealand and Australia.",
 };
 

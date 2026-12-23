@@ -53,9 +53,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const img = product.image_urls?.[0];
   return {
     title: product.name,
-    description: product.description ?? `${product.name} — Māori inspired grip sock. ${price}.`,
+    description: product.description ?? `${product.name}, Māori inspired grip sock. ${price}.`,
     openGraph: {
-      title: `${product.name} — Nine2Five`,
+      title: `${product.name} | Nine2Five`,
       description: product.description ?? `Māori inspired grip sock. ${price}.`,
       images: img ? [{ url: img, width: 800, height: 800, alt: product.name }] : [],
     },
@@ -289,12 +289,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               `}</style>
               <div className="pdp-faq">
                 {[
-                  { q: "Will the grip last after washing?", a: "Machine wash cold, tumble dry low — the silicone grip sole holds up well with proper care." },
+                  { q: "Will the grip last after washing?", a: "Machine wash cold, tumble dry low, the silicone grip sole holds up well with proper care." },
                   { q: "How do I choose the right size?", a: "We offer two sizes: 6–9 and 10–13. If you're between sizes, go up. The compression fit adjusts to your foot." },
-                  { q: "Are they machine washable?", a: "Yes — machine wash cold, tumble dry low. Don't iron the grip sole and avoid bleach. That's it." },
-                  { q: "Do they work on turf, gym, and mats?", a: "Yes. The grip pattern is tested on all three — astro turf, rubber gym floors, and pilates/yoga mats." },
+                  { q: "Are they machine washable?", a: "Yes, machine wash cold, tumble dry low. Don't iron the grip sole and avoid bleach. That's it." },
+                  { q: "Do they work on turf, gym, and mats?", a: "Yes. The grip pattern is tested on all three, astro turf, rubber gym floors, and pilates/yoga mats." },
                   { q: "What's the compression like?", a: "Moderate compression around the arch with a relaxed fit through the toe box. Snug enough to stay put, comfortable enough for long sessions." },
-                  { q: "Can I return or exchange them?", a: "Yes — as long as they haven't been washed. Once washed, we can't accept returns. If you ordered the wrong size and they're unworn and unwashed, contact us and we'll sort it." },
+                  { q: "Can I return or exchange them?", a: "Yes, as long as they haven't been washed. Once washed, we can't accept returns. If you ordered the wrong size and they're unworn and unwashed, contact us and we'll sort it." },
                 ].map(({ q, a }) => (
                   <details key={q}>
                     <summary>{q}</summary>
