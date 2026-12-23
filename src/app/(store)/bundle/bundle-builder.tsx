@@ -16,7 +16,7 @@ export interface BundleEntry {
 }
 
 const GREEN = "#2E8B28";
-const SIZES = [3, 6, 9] as const;
+const SIZES = [1, 3, 9] as const;
 const money = (c: number) => `$${(c / 100).toFixed(2).replace(/\.00$/, "")}`;
 
 export function BundleBuilder({ entries }: { entries: BundleEntry[] }) {
@@ -132,7 +132,7 @@ export function BundleBuilder({ entries }: { entries: BundleEntry[] }) {
                   background: active ? "rgba(46,139,40,0.16)" : "transparent", color: "#fff",
                 }}
               >
-                <span style={{ display: "block", fontSize: 12, fontWeight: 800, letterSpacing: "0.14em", color: active ? "#6fdc6a" : "rgba(255,255,255,0.45)" }}>BUNDLE OF {n}</span>
+                <span style={{ display: "block", fontSize: 12, fontWeight: 800, letterSpacing: "0.14em", color: active ? "#6fdc6a" : "rgba(255,255,255,0.45)" }}>{n === 1 ? "SINGLE PAIR" : `BUNDLE OF ${n}`}</span>
                 <span style={{ display: "block", fontFamily: "Outfit, sans-serif", fontWeight: 900, fontSize: 28, marginTop: 2 }}>{money(dealTotalCents(n))}</span>
                 <span style={{ display: "block", fontSize: 12, color: "rgba(255,255,255,0.5)" }}>{money(dealTotalCents(n) / n)} a pair</span>
               </button>
@@ -216,7 +216,7 @@ export function BundleBuilder({ entries }: { entries: BundleEntry[] }) {
           <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
             <div style={{ flex: "1 1 200px" }}>
               <p style={{ color: "#fff", fontWeight: 800, fontSize: 16, margin: 0 }}>
-                {full ? `Your bundle of ${target} is ready` : `${picked} of ${target} pairs picked`}
+                {full ? (target === 1 ? "Your pair is ready" : `Your bundle of ${target} is ready`) : `${picked} of ${target} pair${target === 1 ? "" : "s"} picked`}
               </p>
               <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 13, margin: "2px 0 0" }}>
                 {full
@@ -233,7 +233,7 @@ export function BundleBuilder({ entries }: { entries: BundleEntry[] }) {
               disabled={!full}
               style={{ flex: "1 1 180px", height: 52, borderRadius: 12, border: "none", cursor: full ? "pointer" : "not-allowed", background: full ? GREEN : "rgba(255,255,255,0.08)", color: full ? "#fff" : "rgba(255,255,255,0.4)", fontWeight: 800, fontSize: 14, letterSpacing: "0.08em", textTransform: "uppercase" }}
             >
-              {full ? "Add bundle to cart" : `Pick ${remaining} more`}
+              {full ? (target === 1 ? "Add to cart" : "Add bundle to cart") : `Pick ${remaining} more`}
             </button>
           </div>
         </div>
