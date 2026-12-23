@@ -40,7 +40,7 @@ export function giftWrapAvailable(now: Date = new Date()): boolean {
 }
 
 /** Sock deal shown in the banner (the deal itself lives in cart-context.tsx). */
-export const DEAL_NOTICE = "Grip sock deal: 1 pair for $25, any 3 pairs for $50.";
+export const DEAL_NOTICE = "Grip sock deal: 1 pair for $25, any 3 pairs for $50, any 9 pairs for $135.";
 
 export function shippingNotice(now: Date = new Date()): string | null {
   if (STORE_CLOSED) return STORE_CLOSED_MESSAGE;

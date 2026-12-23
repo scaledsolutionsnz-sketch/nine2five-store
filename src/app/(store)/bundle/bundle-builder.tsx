@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, X } from "lucide-react";
-import { useCart, DEAL_SINGLE_CENTS, DEAL_TRIPLE_CENTS } from "@/lib/cart-context";
+import { useCart, dealTotalCents, DEAL_SINGLE_CENTS, DEAL_TRIPLE_CENTS, DEAL_NINE_CENTS } from "@/lib/cart-context";
 
 export interface BundleEntry {
   key: string;
@@ -40,7 +40,7 @@ export function BundleBuilder({ entries }: { entries: BundleEntry[] }) {
   const picked = picks.reduce((n, p) => n + p.qty, 0);
   const remaining = target - picked;
   const list = picks.reduce((n, p) => n + p.qty * p.entry.price, 0);
-  const dealTotal = (target / 3) * DEAL_TRIPLE_CENTS;
+  const dealTotal = dealTotalCents(target);
   const pay = Math.min(list, dealTotal);
   const saving = list - pay;
   const full = picked === target;
@@ -115,7 +115,7 @@ export function BundleBuilder({ entries }: { entries: BundleEntry[] }) {
           Build your bundle
         </h1>
         <p style={{ color: "rgba(255,255,255,0.65)", fontSize: 17, margin: "0 0 28px" }}>
-          1 pair {money(DEAL_SINGLE_CENTS)}. Any 3 pairs {money(DEAL_TRIPLE_CENTS)}. Mix designs and sizes however you like.
+          1 pair {money(DEAL_SINGLE_CENTS)}. Any 3 pairs {money(DEAL_TRIPLE_CENTS)}. Any 9 pairs {money(DEAL_NINE_CENTS)}. Mix designs and sizes however you like.
         </p>
 
         {/* Bundle size */}
@@ -133,8 +133,8 @@ export function BundleBuilder({ entries }: { entries: BundleEntry[] }) {
                 }}
               >
                 <span style={{ display: "block", fontSize: 12, fontWeight: 800, letterSpacing: "0.14em", color: active ? "#6fdc6a" : "rgba(255,255,255,0.45)" }}>BUNDLE OF {n}</span>
-                <span style={{ display: "block", fontFamily: "Outfit, sans-serif", fontWeight: 900, fontSize: 28, marginTop: 2 }}>{money((n / 3) * DEAL_TRIPLE_CENTS)}</span>
-                <span style={{ display: "block", fontSize: 12, color: "rgba(255,255,255,0.5)" }}>{money(((n / 3) * DEAL_TRIPLE_CENTS) / n)} a pair</span>
+                <span style={{ display: "block", fontFamily: "Outfit, sans-serif", fontWeight: 900, fontSize: 28, marginTop: 2 }}>{money(dealTotalCents(n))}</span>
+                <span style={{ display: "block", fontSize: 12, color: "rgba(255,255,255,0.5)" }}>{money(dealTotalCents(n) / n)} a pair</span>
               </button>
             );
           })}

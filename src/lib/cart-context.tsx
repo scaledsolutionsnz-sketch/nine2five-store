@@ -14,15 +14,20 @@ interface CartContextValue {
   bundleDiscount: number;
 }
 
-// Multi-buy deal: 1 pair $25, any 3 pairs $50 (every extra group of 3 is another
-// $50, left-over pairs are $25 each). Applied as a discount against the cart total,
-// and never more than the cart total, so cheaper pairs are never pushed up in price.
-// The value flows through cart, checkout and the Stripe amount as `bundleDiscount`.
+// Multi-buy deal: 1 pair $25, any 3 pairs $50, any 9 pairs $135 ($15 a pair).
+// Biggest groups are priced first (9s, then 3s, then single pairs at $25). Applied as a
+// discount against the cart total and never more than the cart total, so cheaper pairs
+// are never pushed up in price. Flows through cart, checkout and Stripe as `bundleDiscount`.
 export const DEAL_SINGLE_CENTS = 2500;
 export const DEAL_TRIPLE_CENTS = 5000;
+export const DEAL_NINE_CENTS = 13500;
+export function dealTotalCents(pairs: number): number {
+  const nines = Math.floor(pairs / 9);
+  const rest = pairs % 9;
+  return nines * DEAL_NINE_CENTS + Math.floor(rest / 3) * DEAL_TRIPLE_CENTS + (rest % 3) * DEAL_SINGLE_CENTS;
+}
 function calcBundleDiscount(pairs: number, total: number): number {
-  const dealTotal = Math.floor(pairs / 3) * DEAL_TRIPLE_CENTS + (pairs % 3) * DEAL_SINGLE_CENTS;
-  return Math.max(0, total - dealTotal);
+  return Math.max(0, total - dealTotalCents(pairs));
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
