@@ -1,3 +1,4 @@
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 import { Suspense } from "react";
 import { AffiliateTracker } from "@/components/storefront/affiliate-tracker";
 import { VisitorTracker } from "@/components/storefront/visitor-tracker";
@@ -8,7 +9,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
   return (
     <>
       <Pixels
-        metaPixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID ?? null}
+        metaPixelId={META_PIXEL_ID}
         ga4Id={process.env.NEXT_PUBLIC_GA4_ID ?? null}
         tiktokPixelId={process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID ?? null}
       />

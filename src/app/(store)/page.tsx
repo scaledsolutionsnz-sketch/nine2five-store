@@ -6,6 +6,7 @@ import type { Product } from "@/types/database";
 import { getStaticProducts } from "@/lib/products";
 import { HeroVideo } from "@/components/storefront/hero-video";
 import { HomepageCard } from "@/components/storefront/homepage-card";
+import { CLUB_TIERS } from "@/lib/club-pricing";
 import { boxingDayOn } from "@/lib/shipping-notice";
 
 export const revalidate = 0;
@@ -486,8 +487,8 @@ export default async function HomePage() {
               {boxingDay ? (
                 <Link href="/bundle" className="bd-three h-a5" aria-label="Boxing Day: any 3 pairs for $50">
                   <Image
-                    src="/boxing-day-three-pairs-3d.webp"
-                    alt="Black, white and pink Kahotea grip socks, one pair plus one pair plus one pair"
+                    src="/boxing-day-three-pairs.webp"
+                    alt="Black, white and pink Kahotea grip socks being worn with trainers and rugby boots"
                     width={1800}
                     height={709}
                     priority
@@ -758,26 +759,24 @@ export default async function HomePage() {
                   One order. Your logo. Your colours. Your club keeps the margin, no sausage sizzle required.
                 </p>
                 <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                  <Link href="/clubs" className="btn-green-sm">
-                    Get a Free Mockup <ArrowUpRight className="h-4 w-4" />
+                  <Link href="/clubs#design" className="btn-green-sm">
+                    Design your socks <ArrowUpRight className="h-4 w-4" />
                   </Link>
                   <Link href="/clubs" style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 52, padding: "0 1.5rem", borderRadius: 9999, border: "1px solid rgba(255,255,255,0.18)", color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: 600, textDecoration: "none", transition: "border-color 0.2s" }}>
                     Learn more
                   </Link>
                 </div>
               </div>
-              <div style={{ background: "#0d1f12", borderRadius: 20, border: "1px solid rgba(46,139,40,0.2)", padding: "3rem 2rem", textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14 }}>
-                <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(46,139,40,0.1)", border: "1px solid rgba(46,139,40,0.25)", borderRadius: 999, padding: "6px 16px" }}>
-                  <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#2E8B28", display: "inline-block" }} />
-                  <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.25em", textTransform: "uppercase", color: "#2E8B28" }}>Coming Soon</span>
-                </div>
-                <p className="font-display font-black" style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "#ffffff", lineHeight: 0.95, letterSpacing: "-0.02em", margin: 0 }}>
-                  CLUB ORDERS<br /><span style={{ color: "#2E8B28" }}>OPENING SOON</span>
-                </p>
-                <p style={{ fontSize: 13, color: "rgba(255,255,255,0.35)", lineHeight: 1.6, maxWidth: 280, margin: 0 }}>
-                  Custom club orders are launching soon. Get in touch to be first in line.
-                </p>
-              </div>
+              <Link href="/clubs#prices" style={{ display: "block", background: "#0d1f12", borderRadius: 20, padding: "clamp(1.5rem, 3vw, 2.5rem)", color: "#ffffff", textDecoration: "none" }}>
+                <span className="font-display" style={{ display: "block", fontSize: "1.6rem", fontWeight: 800, letterSpacing: "-0.02em", marginBottom: 8 }}>Club prices</span>
+                {CLUB_TIERS.map((t) => (
+                  <span key={t.from} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, padding: "14px 0", borderTop: "1px solid rgba(255,255,255,0.12)" }}>
+                    <span style={{ fontSize: 16, color: "rgba(255,255,255,0.8)" }}>{t.to ? `${t.from} to ${t.to} pairs` : `${t.from} pairs or more`}</span>
+                    <span style={{ fontSize: 16, color: "rgba(255,255,255,0.8)", whiteSpace: "nowrap" }}><strong className="font-display" style={{ fontSize: "2rem", fontWeight: 900, color: "#ffffff" }}>${t.price}</strong> a pair</span>
+                  </span>
+                ))}
+                <span style={{ display: "block", marginTop: 10, fontSize: 14, color: "rgba(255,255,255,0.7)" }}>GST included. Minimum 50 pairs in each size.</span>
+              </Link>
             </div>
           </div>
         </section>

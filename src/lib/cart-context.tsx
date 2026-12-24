@@ -1,5 +1,6 @@
 "use client";
 
+import { metaItems, trackMeta } from "@/lib/meta-pixel";
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import type { CartItem } from "@/types/database";
 
@@ -47,6 +48,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items]);
 
   const addItem = useCallback((newItem: CartItem) => {
+    trackMeta("AddToCart", metaItems([newItem]));
     setItems((prev) => {
       const existing = prev.find(
         (i) => i.variantId === newItem.variantId && i.productName === newItem.productName

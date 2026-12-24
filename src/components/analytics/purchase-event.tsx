@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { metaItems, trackMeta } from "@/lib/meta-pixel";
 
 interface OrderData {
   orderNumber: string;
@@ -33,20 +34,7 @@ export function PurchaseEvent() {
     const currency = order.currency ?? "NZD";
 
     // ── Meta Pixel ────────────────────────────────────────────────────────────
-    if (window.fbq) {
-      window.fbq("track", "Purchase", {
-        value,
-        currency,
-        content_type: "product",
-        content_ids: order.items.map((i) => i.productId),
-        contents: order.items.map((i) => ({
-          id: i.productId,
-          quantity: i.quantity,
-          item_price: i.price / 100,
-        })),
-        num_items: order.items.reduce((s, i) => s + i.quantity, 0),
-      });
-    }
+    trackMeta("Purchase", metaItems(order.items, order.total, currency), order.orderNumber);
 
     // ── GA4 ───────────────────────────────────────────────────────────────────
     if (window.gtag) {

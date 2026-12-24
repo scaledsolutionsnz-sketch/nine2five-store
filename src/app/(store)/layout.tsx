@@ -1,3 +1,4 @@
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 import { Suspense } from "react";
 import { Nav } from "@/components/layout/nav";
 import { AffiliateTracker } from "@/components/storefront/affiliate-tracker";
@@ -17,7 +18,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       <AuthHashRedirect />
       <KoruIntro />
       <Pixels
-        metaPixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID ?? null}
+        metaPixelId={META_PIXEL_ID}
         ga4Id={process.env.NEXT_PUBLIC_GA4_ID ?? null}
         tiktokPixelId={process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID ?? null}
       />

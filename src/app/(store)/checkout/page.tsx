@@ -9,6 +9,7 @@ import {
   useElements,
 } from "@stripe/react-stripe-js";
 import { useCart } from "@/lib/cart-context";
+import { metaItems, trackMeta } from "@/lib/meta-pixel";
 import { NZ_REGIONS, calculateShippingByPairs } from "@/lib/shipping";
 import { GIFT_WRAP_MIN_PAIRS, boxingDayOn, giftWrapAvailable } from "@/lib/shipping-notice";
 import { getCookie } from "@/components/storefront/affiliate-tracker";
@@ -109,6 +110,13 @@ export default function CheckoutPage() {
     }, 100);
     return () => clearTimeout(timer);
   }, [step, loading, isBulk]);
+  // Tell Meta once per visit to this page that checkout has started
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (count === 0 || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    trackMeta("InitiateCheckout", metaItems(items, total - bundleDiscount));
+  }, [count, items, total, bundleDiscount]);
   useEffect(() => {
     const stored = sessionStorage.getItem("n2f_session");
     if (stored) {

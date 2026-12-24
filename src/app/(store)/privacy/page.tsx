@@ -1,3 +1,4 @@
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 import Link from "next/link";
 
 export const metadata = {
@@ -14,7 +15,7 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className="font-display font-black text-3xl text-white mt-8 mb-2">Privacy Policy</h1>
-        <p className="text-sm text-white/30 mb-12">Last updated: May 2026</p>
+        <p className="text-sm text-white/30 mb-12">Last updated: December 2026</p>
 
         <div className="prose prose-invert prose-sm max-w-none space-y-8 text-white/70 leading-relaxed">
 
@@ -110,7 +111,9 @@ export default function PrivacyPage() {
             <h2 className="text-white font-bold text-base mb-3">8. Cookies</h2>
             <p>
               We use essential cookies to maintain your cart session and remember affiliate referrals.
-              We do not use third-party advertising cookies.
+              {META_PIXEL_ID
+                ? "We also use the Meta Pixel. It uses cookies to tell us which Facebook and Instagram ads lead to visits and orders, and to show our ads to people who may like them. Meta receives details such as the pages you view, what you add to your cart and what you buy. You can control this in your Facebook or Instagram ad settings, or by blocking cookies in your browser."
+                : "We do not use third-party advertising cookies."}
             </p>
           </section>
 

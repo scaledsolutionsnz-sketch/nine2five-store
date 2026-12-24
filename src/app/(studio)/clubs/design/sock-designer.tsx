@@ -5,19 +5,21 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowRight, ClipboardList, Download, FileDown, Footprints, Image as ImageIcon, ImagePlus, Minus, Palette, Plus, Redo2, Rotate3d, RotateCcw, Send, Shuffle, Sparkles, Trash2, Type, Undo2,
+  ArrowLeft, ArrowRight, ClipboardList, Download, FileDown, Footprints, Image as ImageIcon, ImagePlus, Maximize2, Minus, Palette, Plus, Redo2, Rotate3d, RotateCcw, Send, Shuffle, Sparkles, Trash2, Type, Undo2,
 } from "lucide-react";
 import { CUSTOM_GRIP_EXTRA, CUSTOM_PACK_EXTRA, MIN_PAIRS, money, NO_PAIRS, readOrder, SIZES, type Quantities, type SizeId } from "./order";
 import {
   ART_LAYOUTS, clearBackground, COVERS, cuffEnd, describe, drawSheet, drawTemplate, flatSize, gripMask, inkOn, LAYOUTS, METHODS, PARTS, PATCH_SHAPES, PATTERNS, readyArt, repeats, sizeInk, textArt, workingCopy,
   type Design, type Grip, type GripArt, type Layout, type PartKey, type Picture,
 } from "./sock-art";
+import { clubPrice } from "@/lib/club-pricing";
+import { trackMeta } from "@/lib/meta-pixel";
 import { partAt } from "./sock-shape";
 import { MODELS, openModel } from "./models";
 import { forgetDraft, keepDraft, openDraft } from "./saved";
 import { recolour, STYLES, styleLook, surprise } from "./styles";
 import { useHistory } from "./use-history";
-import { Check, Choices, Colour, css, DropArea, DropButton, Line, More, Slider, Swatch, Thumb } from "./ui";
+import { Check, Choices, Colour, css, pageCss, DropArea, DropButton, Line, More, Slider, Swatch, Thumb } from "./ui";
 import type { Fixed, SockScene, View } from "./sock-scene";
 
 const SockThumb = dynamic(() => import("./sock-thumb"), { ssr: false });
@@ -29,7 +31,7 @@ const STEPS = [
   { id: "colours", label: "Colours", icon: Palette, title: "Colour each part", lead: "Tap a part below, or tap it on the sock." },
   { id: "art", label: "Artwork", icon: ImageIcon, title: "Add your own artwork", lead: "Upload a logo, a pattern or a full design, and choose how it goes on the sock." },
   { id: "grip", label: "Grip", icon: Footprints, title: "Grip on the sole", lead: "Pick a pattern and put your club name under your feet." },
-  { id: "order", label: "Order", icon: ClipboardList, title: "Get a quote", lead: "Tell us how many pairs. We help with the design for free, then come back with a proper mockup and a price." },
+  { id: "order", label: "Order", icon: ClipboardList, title: "Get a quote", lead: "Put in how many pairs to see your price. We help with the design for free, then send you a proper mockup." },
 ] as const;
 type Step = (typeof STEPS)[number]["id"];
 
@@ -106,7 +108,8 @@ const theirs = (p: Picture) => p.file !== null || p.text !== null;
 const pick = ({ u, s, both, rotate }: (typeof PLACES)[number]) => ({ u, s, both, rotate });
 const near = (a: number, b: number) => Math.abs(((a - b + 1.5) % 1) - 0.5);
 
-export function SockDesigner() {
+/** Full screen on its own page, or embedded in the club page. */
+export function SockDesigner({ embedded = false }: { embedded?: boolean }) {
   const { now: design, set: setDesign, undo, redo, reset, canUndo, canRedo } = useHistory<Design>(DEFAULT);
   const [pairs, setPairs] = useState<Quantities>(NO_PAIRS);
   const [step, setStep] = useState<Step>("style");
@@ -128,6 +131,7 @@ export function SockDesigner() {
   const [copied, setCopied] = useState(false);
   const [welcome, setWelcome] = useState(false);
 
+  const appRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -219,6 +223,7 @@ export function SockDesigner() {
           onTurn: () => { turn(false); setAngle((a) => (a === "sole" ? a : "")); },
           onTap: (u, s) => { if (stepRef.current === "colours") setPart(partAt(u, s, cuffEnd(designRef.current.deepCuff))); },
         });
+        if (embedded) scene.setWheelZoom(false);
         sceneRef.current = scene;
         setStatus("ready");
         if (!draft && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) turn(true);
@@ -232,7 +237,7 @@ export function SockDesigner() {
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, [patchPicture, reset, turn]);
+  }, [embedded, patchPicture, reset, turn]);
 
   /* keep the design on this device as they go */
   useEffect(() => {
@@ -246,13 +251,14 @@ export function SockDesigner() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "z" || (e.target instanceof HTMLInputElement && !["range", "checkbox", "color"].includes(e.target.type))) return;
+      if (embedded && e.target !== document.body && !appRef.current?.contains(e.target as Node)) return; // another form on the page
       e.preventDefault();
       if (e.shiftKey) redo();
       else undo();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [undo, redo]);
+  }, [embedded, undo, redo]);
 
   /* no 3D on this device: show the flat template instead */
   useEffect(() => {
@@ -502,6 +508,7 @@ export function SockDesigner() {
       setLeftOut(missing);
       setSentAs({ design, pairs });
       setSent(res.ok ? "done" : "error");
+      if (res.ok) trackMeta("Lead", { content_name: "Sock design", num_items: order.total });
     } catch (err) {
       console.error(err);
       setSent("error");
@@ -518,6 +525,9 @@ export function SockDesigner() {
   const hasText = grip.text.some((t) => t.trim());
   const roomAround = grip.pattern !== "nine2five" && grip.pattern !== "none" && (art?.layout === "centre" || hasText);
   const extra = art ? CUSTOM_GRIP_EXTRA : 0;
+  const eachPair = clubPrice(order.total) + extra + (packaging === "custom" ? CUSTOM_PACK_EXTRA : 0);
+  const Shell = embedded ? "div" : "main";
+  const Heading = embedded ? "h2" : "h1";
   const at = STEPS.findIndex((s) => s.id === step);
   const { title, lead } = STEPS[at];
   const place = pic && PLACES.find((x) => near(x.u, pic.u) < 0.02 && Math.abs(x.s - pic.s) < 0.02 && x.both === pic.both);
@@ -535,11 +545,13 @@ export function SockDesigner() {
   }
 
   return (
-    <main className="sd-app" data-step={step}>
-      <style>{css}</style>
+    <Shell ref={appRef} className={embedded ? "sd-app sd-in" : "sd-app"} data-step={step}>
+      <style>{embedded ? css : pageCss + css}</style>
       <header className="sd-top">
-        <Link href="/clubs" aria-label="Back to clubs"><ArrowLeft size={18} /> <span>Back to clubs</span></Link>
-        <h1 ref={titleRef}>Design your club grip socks</h1>
+        {embedded
+          ? <Link href="/clubs/design" aria-label="Open the designer full screen"><Maximize2 size={17} /> <span>Full screen</span></Link>
+          : <Link href="/clubs" aria-label="Back to clubs"><ArrowLeft size={18} /> <span>Back to clubs</span></Link>}
+        <Heading ref={titleRef}>Design your club grip socks</Heading>
         <button type="button" className="sd-btn sd-main" onClick={() => go("order")}>Get a quote</button>
       </header>
 
@@ -561,7 +573,7 @@ export function SockDesigner() {
               <button type="button" className="sd-pinch" title="Zoom out" aria-label="Zoom out" onClick={() => sceneRef.current?.zoom(1.18)}><Minus size={17} /></button>
               <button type="button" title="Spin" aria-label="Spin the sock by itself" aria-pressed={spin} onClick={() => { if (view === "grip") show("hero"); turn(!spin); }}><Rotate3d size={17} /></button>
             </div>
-            <p className="sd-hint">{step === "art" && pictures.some((p) => p.layout === "spot") && view === "design" ? "Drag a logo to move it. Drag the sock to turn it." : step === "colours" ? "Tap a part of the sock to colour it" : "Drag to turn, scroll to zoom"}</p>
+            <p className="sd-hint">{step === "art" && pictures.some((p) => p.layout === "spot") && view === "design" ? "Drag a logo to move it. Drag the sock to turn it." : step === "colours" ? "Tap a part of the sock to colour it" : embedded ? "Drag to turn" : "Drag to turn, scroll to zoom"}</p>
             <div className="sd-bar sd-views" role="group" aria-label="Views">
               {VIEWS.map((v) => <button key={v.id} type="button" aria-pressed={angle === v.id} onClick={() => { turn(false); show(v.id); }}>{v.label}</button>)}
             </div>
@@ -854,7 +866,7 @@ export function SockDesigner() {
                 </div>
               ))}
               {askedForPairs && order.problem && <p role="alert" className="sd-error">{order.problem}</p>}
-              {!order.problem && <p className="sd-total">{order.total} pairs in total</p>}
+              {!order.problem && <p className="sd-total">{order.total} pairs at {money(eachPair)} each. {money(eachPair * order.total)} in total, GST included.</p>}
 
               <h3>Size on the foot</h3>
               <div className="sd-stack">
@@ -890,6 +902,9 @@ export function SockDesigner() {
                 {art && !order.problem && <Line left="Custom grip on this order" right={money(extra * order.total)} />}
                 <Line left="Packaging" right={packaging === "custom" ? `Custom, +${money(CUSTOM_PACK_EXTRA)} a pair` : "Nine2Five, free"} />
                 {packaging === "custom" && !order.problem && <Line left="Custom packaging on this order" right={money(CUSTOM_PACK_EXTRA * order.total)} />}
+                {!order.problem && <Line left="Price a pair" right={money(eachPair)} />}
+                {!order.problem && <Line left="Total, GST included" right={money(eachPair * order.total)} />}
+                {!order.problem && <span>Delivery is added to your quote.</span>}
               </div>
               <div style={{ height: 14 }} />
               {isSent ? (
@@ -931,6 +946,6 @@ export function SockDesigner() {
 
       <input ref={imageInput} type="file" multiple accept={IMAGE_TYPES} aria-label="Choose your own images" style={{ display: "none" }} onChange={(e) => { addImages([...(e.target.files ?? [])]); e.target.value = ""; }} />
       <input ref={gripInput} type="file" accept={IMAGE_TYPES} aria-label="Choose your own grip design" style={{ display: "none" }} onChange={(e) => { loadGrip(e.target.files?.[0]); e.target.value = ""; }} />
-    </main>
+    </Shell>
   );
 }

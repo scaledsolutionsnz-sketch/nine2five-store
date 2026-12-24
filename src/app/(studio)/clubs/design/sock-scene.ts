@@ -303,6 +303,11 @@ export class SockScene {
     this.dirty = true;
   }
 
+  /** Off when the designer sits inside a page, so the mouse wheel scrolls the page instead. */
+  setWheelZoom(on: boolean) {
+    this.controls.enableZoom = on;
+  }
+
   zoom(k: number) {
     const off = this.camera.position.clone().sub(this.controls.target);
     off.setLength(THREE.MathUtils.clamp(off.length() * k, this.controls.minDistance, this.controls.maxDistance));

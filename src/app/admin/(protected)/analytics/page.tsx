@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 
+import { META_PIXEL_ID } from "@/lib/meta-pixel";
 import { createServiceClient } from "@/lib/supabase/server";
 import { createClient } from "@/lib/supabase/server";
 import { AnalyticsClient } from "./analytics-client";
@@ -45,7 +46,7 @@ export default async function AnalyticsPage() {
         byRegion={(regionsRes.data ?? []) as RegionRow[]}
         summary={(summaryRow as ConversionSummary) ?? emptySummary}
         pixels={{
-          metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID ?? null,
+          metaPixelId: META_PIXEL_ID,
           ga4Id: process.env.NEXT_PUBLIC_GA4_ID ?? null,
           tiktokPixelId: process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID ?? null,
         }}

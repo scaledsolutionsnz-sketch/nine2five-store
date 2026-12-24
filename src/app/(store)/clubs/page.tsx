@@ -1,186 +1,239 @@
-import Link from "next/link";
-import { ArrowUpRight, Check } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
+import { CUSTOM_GRIP_EXTRA, CUSTOM_PACK_EXTRA, MIN_PAIRS, money } from "@/app/(studio)/clubs/design/order";
+import { CLUB_TIERS } from "@/lib/club-pricing";
 import ClubsForm from "./ClubsForm";
-import ComingSoonBanner from "./ComingSoonBanner";
+import DesignerEmbed from "./DesignerEmbed";
 import FundraisingCalculator from "./FundraisingCalculator";
 
+const LOWEST = Math.min(...CLUB_TIERS.map((t) => t.price));
+
 export const metadata: Metadata = {
-  title: "Clubs & Teams",
-  description: "Custom grip socks for your club. Your logo, your colours. Free design. MOQ 50 pairs. Your club keeps the margin.",
+  title: "Custom Club Grip Socks",
+  description: `Design grip socks for your club, school or team. Your logo and colours, a free mockup, from $${LOWEST} a pair. Minimum ${MIN_PAIRS} pairs in each size.`,
 };
 
 const STEPS = [
-  { num: "01", title: "Fill in the form below", desc: "Tell us your club name, sport, colours, and rough size split. Takes 2 minutes." },
-  { num: "02", title: "We send a free mockup", desc: "Within 48 hours we'll send a design preview with your logo and colours. No cost, no obligation." },
-  { num: "03", title: "Approve and place your order", desc: "Happy with the design? Pay a deposit and we lock in production. Balance on delivery." },
-  { num: "04", title: "Sell. Keep the margin.", desc: "Sell through your club at whatever price works for you. Your club keeps the full margin, no volunteers, no weekend stalls." },
-];
-
-const NUMBERS = [
-  { stat: "Free", label: "Design & Mockup" },
-  { stat: "50", label: "Min. Order (pairs)" },
-  { stat: "48hr", label: "Mockup turnaround" },
-  { stat: "NZ & AU", label: "Shipping destinations" },
+  { title: "Design it", text: "Pick your colours, add your logo and choose the grip. No design skills needed." },
+  { title: "We send a mockup", text: "You get a free mockup within 48 hours. Ask for changes until you're happy." },
+  { title: "We make them", text: "Pay a deposit and we start. Making them takes about 3 to 5 weeks." },
+  { title: "Wear them or sell them", text: "Kit out the team, or sell them to raise money for your club." },
 ];
 
 const FAQS = [
-  { q: "What's the minimum order?", a: "50 pairs. Custom sizing and colour split available. Contact us for pricing." },
-  { q: "How much does the design cost?", a: "Nothing. Design and mockups are completely free. You only pay when you're ready to order." },
-  { q: "How long does production take?", a: "Once you approve the design and pay a deposit, production is approximately 3–5 weeks. We'll confirm the exact lead time when you enquire." },
-  { q: "Can we sell them as a fundraiser?", a: "Yes, that's the most common use. Buy at wholesale, sell at retail, keep the difference. Contact us and we'll work out the numbers together." },
-  { q: "Do you ship to Australia?", a: "Yes. NZ shipping is 2–4 business days. Australia is 5–10 business days." },
-  { q: "Can we see a sample before committing?", a: "Yes. DM or email us and we'll send you a sample pair so you can check the quality before placing a bulk order." },
+  { q: "What's the smallest order?", a: `${MIN_PAIRS} pairs in each size. We make two sizes, 6-9 and 10-13, so if you want both, that's at least ${MIN_PAIRS} of each.` },
+  { q: "How do the prices work?", a: `The more you order, the less each pair costs. We count your whole order, so ${MIN_PAIRS} pairs in each size counts as ${MIN_PAIRS * 2}. Prices include GST. Delivery is added to your quote.` },
+  { q: "Does the design cost anything?", a: "No. The design and mockup are free. You only pay when you're ready to order." },
+  { q: "How long does it take?", a: "About 3 to 5 weeks after you approve the design and pay a deposit. Tell us if you have a date to hit." },
+  { q: "Can we see a sample first?", a: "Yes. Email or message us and we'll send a sample pair so you can check the quality." },
+  { q: "Do you ship to Australia?", a: "Yes. Delivery is 2 to 4 business days in NZ, and 5 to 10 business days to Australia." },
 ];
+
+const css = `
+.club { background: #06150c; color: #fff; }
+.club-wrap { max-width: 1360px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+.club > section { padding: clamp(64px, 8vw, 112px) 0; }
+.club h1, .club h2, .calc h3 { font-family: var(--font-outfit), sans-serif; font-weight: 900; letter-spacing: -0.03em; color: #fff; text-wrap: balance; }
+.club h1 { font-size: clamp(3rem, 6.6vw, 6.4rem); line-height: 0.94; }
+.club h2 { font-size: clamp(2.1rem, 4.4vw, 3.75rem); line-height: 1; }
+.club em { font-style: normal; color: #4fbb47; }
+.club-lead { font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.6; color: rgba(255,255,255,0.78); max-width: 34em; }
+.club-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 28px; border-radius: 999px; background: #2e8b28; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; transition: background-color 0.2s; }
+.club-btn:hover { background: #36a832; }
+.club-ghost { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
+.club-ghost:hover { background: rgba(255,255,255,0.08); }
+.club :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid #86e781; outline-offset: 3px; }
+
+.club .club-hero { padding: clamp(40px, 5vw, 72px) 0 clamp(56px, 7vw, 96px); }
+.club-hero .club-wrap { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.club-hero-text { display: grid; gap: 26px; justify-items: start; }
+.club-hero-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.club-photo { position: relative; aspect-ratio: 1 / 1.08; border-radius: 24px; overflow: hidden; background: #0e2314; }
+
+.club .club-design { padding: clamp(48px, 6vw, 80px) 0; background: #0a1f12; }
+.club-head { display: grid; gap: 14px; margin-bottom: clamp(28px, 3.4vw, 44px); }
+.cd-wide { height: min(840px, calc(100vh - 92px)); min-height: 580px; border-radius: 20px; background: #0e2314; }
+.cd-wait { height: 100%; min-height: 580px; display: grid; place-items: center; color: rgba(255,255,255,0.75); }
+.cd-phone { display: none; }
+
+.club-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.club-tier { display: grid; gap: 6px; padding: clamp(24px, 2.6vw, 36px); border-radius: 20px; background: #0e2314; }
+.club-tier p:first-child { font-size: 18px; font-weight: 700; }
+.club-tier strong { font-family: var(--font-outfit), sans-serif; font-weight: 900; font-size: clamp(3.6rem, 7vw, 6rem); line-height: 1; letter-spacing: -0.04em; }
+.club-tier p:last-child { color: rgba(255,255,255,0.75); font-size: 16px; }
+.club-tier-best { background: #2e8b28; }
+.club-tier-best p:last-child { color: #fff; }
+.club-small { margin-top: 22px; color: rgba(255,255,255,0.75); font-size: 16px; line-height: 1.6; }
+
+.club-money { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.calc { padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: #0e2314; }
+.calc h3 { font-size: 26px; line-height: 1.1; margin-bottom: 24px; }
+.calc label { display: grid; gap: 8px; margin-bottom: 20px; }
+.calc label span { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; color: rgba(255,255,255,0.8); }
+.calc label strong { font-size: 24px; color: #fff; font-variant-numeric: tabular-nums; }
+.calc input { width: 100%; height: 32px; accent-color: #4fbb47; cursor: pointer; }
+.calc dl { display: grid; gap: 12px; margin-top: 8px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.14); }
+.calc dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 16px; color: rgba(255,255,255,0.8); }
+.calc dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.calc .calc-total { color: #fff; font-weight: 700; font-size: 18px; }
+.calc .calc-total dd { font-size: 38px; font-weight: 900; line-height: 1; color: #6fdb66; }
+.calc > p { margin-top: 14px; font-size: 14px; color: rgba(255,255,255,0.7); }
+
+.club-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
+.club-steps li { counter-increment: step; padding-top: 20px; border-top: 2px solid #2e8b28; }
+.club-steps li::before { content: counter(step); display: block; font-family: var(--font-outfit), sans-serif; font-size: 44px; font-weight: 900; line-height: 1; margin-bottom: 16px; }
+.club-steps strong { display: block; font-size: 20px; line-height: 1.25; margin-bottom: 8px; }
+.club-steps p { color: rgba(255,255,255,0.75); font-size: 16px; line-height: 1.55; }
+
+.club-clients { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.club-client { display: flex; align-items: center; gap: 24px; padding: 24px; border-radius: 20px; background: #0e2314; }
+.club-client img { width: 104px; height: 104px; object-fit: contain; flex-shrink: 0; border-radius: 14px; background: #fff; padding: 8px; }
+.club-client strong { display: block; font-size: 20px; line-height: 1.25; margin-bottom: 6px; }
+.club-client p { color: rgba(255,255,255,0.75); font-size: 16px; line-height: 1.5; }
+
+.club-ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
+.club-faq details { border-bottom: 1px solid rgba(255,255,255,0.16); }
+.club-faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 20px 0; cursor: pointer; list-style: none; font-size: 18px; font-weight: 700; }
+.club-faq summary::-webkit-details-marker { display: none; }
+.club-faq summary::after { content: "+"; font-weight: 500; font-size: 26px; line-height: 1; color: #6fdb66; }
+.club-faq details[open] summary::after { content: "\\2212"; }
+.club-faq details p { padding: 0 32px 22px 0; color: rgba(255,255,255,0.78); font-size: 16px; line-height: 1.6; }
+
+.contact-form { padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: #0e2314; }
+.form-field { display: grid; gap: 8px; margin-bottom: 18px; }
+.form-label { font-size: 15px; font-weight: 600; color: #fff; }
+.form-input { width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.26); background: #06150c; color: #fff; font: inherit; font-size: 16px; }
+.form-input:focus { border-color: #4fbb47; }
+.form-input::placeholder { color: rgba(255,255,255,0.55); }
+textarea.form-input { min-height: 110px; resize: vertical; }
+
+@media (max-width: 1000px) {
+  .club-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .club-hero .club-wrap, .club-money, .club-ask, .club-tiers, .club-clients { grid-template-columns: minmax(0, 1fr); }
+  .club-photo { aspect-ratio: 4 / 3.4; }
+  .club-tier { grid-template-columns: 1fr auto auto; align-items: baseline; column-gap: 8px; padding: 18px 22px; }
+  .club-tier strong { font-size: 3.4rem; }
+  .cd-wide { display: none; }
+  .cd-phone { position: relative; display: grid; place-items: end center; aspect-ratio: 4 / 4.4; padding: 24px; border-radius: 20px; overflow: hidden; }
+  .cd-phone .club-btn { position: relative; width: 100%; }
+}
+@media (max-width: 520px) {
+  .club-steps { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .club-hero-btns, .club-hero-btns .club-btn { width: 100%; }
+  .club-client { gap: 16px; padding: 18px; }
+  .club-client img { width: 80px; height: 80px; }
+}
+`;
 
 export default function ClubsPage() {
   return (
-    <div style={{ backgroundColor: "#06150C", color: "#ffffff", minHeight: "100vh" }}>
+    <div className="club">
+      <style>{css}</style>
 
-      <ComingSoonBanner />
-      <style>{`
-        .clubs-hero { max-width: 1280px; margin: 0 auto; padding: clamp(100px, 12vw, 160px) clamp(20px, 4vw, 48px) 80px; }
-        .clubs-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-        @media (max-width: 1024px) { .clubs-steps { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 640px)  { .clubs-steps { grid-template-columns: 1fr; } }
-        .clubs-numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-        @media (max-width: 768px)  { .clubs-numbers { grid-template-columns: repeat(2, 1fr); } }
-        .faq-item { padding: 24px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
-        .section-label { font-size: 11px; letter-spacing: 0.35em; color: #2E8B28; font-weight: 700; text-transform: uppercase; margin-bottom: 16px; }
-        .section-title { font-size: clamp(2.5rem, 6vw, 5rem); line-height: 0.95; font-weight: 900; letter-spacing: -0.03em; color: #ffffff; }
-        .page-wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
-        .contact-form { background: #0d1f12; border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: clamp(28px, 5vw, 48px); max-width: 680px; }
-        .form-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
-        .form-label { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); letter-spacing: 0.12em; text-transform: uppercase; }
-        .form-input { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; color: #ffffff; font-size: 14px; padding: 12px 16px; outline: none; transition: border-color 0.2s; }
-        .form-input:focus { border-color: #2E8B28; }
-        .form-input::placeholder { color: rgba(255,255,255,0.25); }
-        textarea.form-input { min-height: 100px; resize: vertical; font-family: inherit; }
-        .btn-green { display: inline-flex; align-items: center; gap: 0.5rem; background-color: #2E8B28; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.08em; border-radius: 9999px; height: 56px; padding: 0 2.6rem; transition: background-color 0.3s; white-space: nowrap; border: none; cursor: pointer; }
-        .btn-green:hover { background-color: #36A832; }
-      `}</style>
-
-      {/* ── Hero ── */}
-      <div className="clubs-hero">
-        <p className="section-label">Clubs & Teams</p>
-        <h1 className="font-display font-black" style={{ fontSize: "clamp(3rem, 8vw, 7rem)", lineHeight: 0.92, letterSpacing: "-0.03em", marginBottom: 28, color: "#ffffff" }}>
-          YOUR CLUB.<br />YOUR COLOURS.<br /><span style={{ color: "#2E8B28" }}>YOUR SOCKS.</span>
-        </h1>
-        <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "clamp(1rem, 1.5vw, 1.125rem)", lineHeight: 1.7, maxWidth: 520, marginBottom: 16 }}>
-          Custom grip socks for clubs, schools, gyms, and teams across New Zealand and Australia.
-        </p>
-        <p style={{ color: "rgba(255,255,255,0.32)", fontSize: 15, lineHeight: 1.7, maxWidth: 520, marginBottom: 40 }}>
-          Free design. Free mockup. MOQ 50 pairs. Your club keeps the margin, no volunteers, no weekend stalls required.
-        </p>
-        <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
-          <a href="#enquire" className="btn-green">
-            Get a Free Mockup <ArrowUpRight style={{ width: 16, height: 16 }} />
-          </a>
-          <a href="https://www.instagram.com/nine2five.nz/" target="_blank" rel="noopener noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 56, padding: "0 2rem", borderRadius: 9999, border: "1px solid rgba(255,255,255,0.18)", color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
-            DM us on Instagram
-          </a>
-        </div>
-        <p style={{ fontSize: 12, color: "rgba(255,255,255,0.22)", marginTop: 16 }}>
-          Prefer email? <a href="mailto:nine2five.co.nz@gmail.com" style={{ color: "#2E8B28", textDecoration: "none" }}>nine2five.co.nz@gmail.com</a>
-        </p>
-      </div>
-
-      {/* ── Numbers ── */}
-      <section style={{ padding: "0 0 6rem" }}>
-        <div className="page-wrap">
-          <div className="clubs-numbers">
-            {NUMBERS.map(({ stat, label }) => (
-              <div key={label} style={{ background: "#0d1f12", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 16, padding: "2rem", textAlign: "center" }}>
-                <p className="font-display font-black" style={{ fontSize: "clamp(2rem, 4vw, 3rem)", color: "#2E8B28", lineHeight: 1, marginBottom: 10 }}>{stat}</p>
-                <p style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.16em", color: "rgba(255,255,255,0.3)" }}>{label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── How it works ── */}
-      <section id="how-it-works" style={{ padding: "6rem 0", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="page-wrap">
-          <p className="section-label">The Process</p>
-          <h2 className="font-display font-black section-title" style={{ marginBottom: 48 }}>HOW IT WORKS</h2>
-          <div className="clubs-steps">
-            {STEPS.map(({ num, title, desc }) => (
-              <div key={num} style={{ background: "#0d1f12", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 18, padding: "2rem" }}>
-                <p className="font-display font-black" style={{ fontSize: "3rem", color: "rgba(46,139,40,0.18)", lineHeight: 1, marginBottom: 20 }}>{num}</p>
-                <p style={{ fontSize: 15, fontWeight: 800, color: "#ffffff", marginBottom: 10, lineHeight: 1.3 }}>{title}</p>
-                <p style={{ fontSize: 13, color: "rgba(255,255,255,0.45)", lineHeight: 1.65 }}>{desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── What's included ── */}
-      <section style={{ padding: "6rem 0", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="page-wrap">
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "center" }} className="includes-grid">
-            <style>{`@media (max-width: 768px) { .includes-grid { grid-template-columns: 1fr !important; } }`}</style>
-            <div>
-              <p className="section-label">What&apos;s Included</p>
-              <h2 className="font-display font-black section-title" style={{ marginBottom: 32 }}>EVERYTHING<br />YOU NEED</h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                {[
-                  "Custom design with your logo and club colours, free",
-                  "Free mockup before you commit to anything",
-                  "Grip sole pattern, compression support, cushion comfort",
-                  "Your choice of sizes, we handle the split",
-                  "Nine2Five posts your club on Instagram",
-                  "Fundraising guide included with every order",
-                  "Sample pair available before bulk order",
-                ].map((item) => (
-                  <div key={item} style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
-                    <Check style={{ width: 16, height: 16, color: "#2E8B28", flexShrink: 0, marginTop: 2 }} />
-                    <p style={{ fontSize: 14, color: "rgba(255,255,255,0.6)", lineHeight: 1.5 }}>{item}</p>
-                  </div>
-                ))}
-              </div>
+      <section className="club-hero">
+        <div className="club-wrap">
+          <div className="club-hero-text">
+            <h1>Your club. Your colours. <em>Your socks.</em></h1>
+            <p className="club-lead">Design grip socks for your club, school or team and see them in 3D. We send a free mockup. From ${LOWEST} a pair.</p>
+            <div className="club-hero-btns">
+              <a href="#design" className="club-btn">Design your socks</a>
+              <a href="#prices" className="club-btn club-ghost">See prices</a>
             </div>
-            <FundraisingCalculator />
+          </div>
+          <div className="club-photo">
+            <Image src="/gallery/21.webp" alt="Rugby team in a huddle with arms around each other" fill priority sizes="(max-width: 860px) 92vw, 44vw" style={{ objectFit: "cover" }} />
           </div>
         </div>
       </section>
 
-      {/* ── FAQ ── */}
-      <section style={{ padding: "6rem 0", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="page-wrap" style={{ maxWidth: 860, margin: "0 auto", paddingLeft: "clamp(20px, 4vw, 48px)", paddingRight: "clamp(20px, 4vw, 48px)" }}>
-          <p className="section-label">Common Questions</p>
-          <h2 className="font-display font-black section-title" style={{ marginBottom: 48 }}>FAQ</h2>
-          <div>
-            {FAQS.map(({ q, a }) => (
-              <div key={q} className="faq-item">
-                <p style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginBottom: 10 }}>{q}</p>
-                <p style={{ fontSize: 14, color: "rgba(255,255,255,0.5)", lineHeight: 1.7 }}>{a}</p>
+      <section id="design" className="club-design" style={{ scrollMarginTop: 60 }}>
+        <div className="club-wrap">
+          <div className="club-head">
+            <h2>Design your socks</h2>
+            <p className="club-lead">Add your logo, wrap a full design round the sock, and put your club name on the grip.</p>
+          </div>
+          <DesignerEmbed />
+        </div>
+      </section>
+
+      <section id="prices" style={{ scrollMarginTop: 60 }}>
+        <div className="club-wrap">
+          <div className="club-head"><h2>Order more, pay less</h2></div>
+          <div className="club-tiers">
+            {CLUB_TIERS.map((t) => (
+              <div key={t.from} className={t.price === LOWEST ? "club-tier club-tier-best" : "club-tier"}>
+                <p>{t.to ? `${t.from} to ${t.to} pairs` : `${t.from} pairs or more`}</p>
+                <strong>${t.price}</strong>
+                <p>a pair</p>
               </div>
             ))}
           </div>
+          <p className="club-small">
+            NZ dollars, GST included. Minimum {MIN_PAIRS} pairs in each size. Free design and mockup. Extras: your own grip design is {money(CUSTOM_GRIP_EXTRA)} a pair, and your own packaging is {money(CUSTOM_PACK_EXTRA)} a pair.
+          </p>
         </div>
       </section>
 
-      {/* ── Enquiry form ── */}
-      <section id="enquire" style={{ padding: "6rem 0", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-        <div className="page-wrap">
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "start" }} className="enquiry-grid">
-            <style>{`@media (max-width: 768px) { .enquiry-grid { grid-template-columns: 1fr !important; } }`}</style>
-            <div>
-              <p className="section-label">Get Started</p>
-              <h2 className="font-display font-black" style={{ fontSize: "clamp(2.5rem, 5vw, 4rem)", lineHeight: 0.95, letterSpacing: "-0.02em", marginBottom: 24, color: "#ffffff" }}>
-                GET YOUR<br /><span style={{ color: "#2E8B28" }}>FREE MOCKUP</span>
-              </h2>
-              <p style={{ color: "rgba(255,255,255,0.45)", lineHeight: 1.7, maxWidth: 400 }}>
-                Fill in the form and we&apos;ll send you a free design mockup within 48 hours. No commitment. No cost. Just your club&apos;s identity on a grip sock.
-              </p>
+      <section style={{ paddingTop: 0 }}>
+        <div className="club-wrap club-money">
+          <div className="club-head" style={{ margin: 0 }}>
+            <h2>Raise money for your club</h2>
+            <p className="club-lead">Buy at club prices, sell to players, whānau and supporters, and keep the difference. Move the sliders to see how much.</p>
+          </div>
+          <FundraisingCalculator />
+        </div>
+      </section>
+
+      <section style={{ background: "#0a1f12" }}>
+        <div className="club-wrap">
+          <div className="club-head"><h2>How it works</h2></div>
+          <ol className="club-steps">
+            {STEPS.map((s) => <li key={s.title}><strong>{s.title}</strong><p>{s.text}</p></li>)}
+          </ol>
+        </div>
+      </section>
+
+      <section>
+        <div className="club-wrap">
+          <div className="club-head"><h2>Teams we&apos;ve made socks for</h2></div>
+          <div className="club-clients">
+            <div className="club-client">
+              <Image src="/partners/lincoln-rugby.jpg" alt="Lincoln University Rugby logo" width={208} height={208} />
+              <div><strong>Lincoln University Rugby</strong><p>Official grip sock for the Rams and Wethers squads in 2025.</p></div>
+            </div>
+            <div className="club-client">
+              <Image src="/partners/global-youth-sevens.png" alt="Global Youth Sevens logo" width={208} height={208} />
+              <div><strong>Global Youth Sevens</strong><p>Custom socks made just for the tournament.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="enquire" style={{ background: "#0a1f12", scrollMarginTop: 60 }}>
+        <div className="club-wrap club-ask">
+          <div className="club-faq">
+            <div className="club-head"><h2>Good questions</h2></div>
+            {FAQS.map(({ q, a }) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          </div>
+          <div>
+            <div className="club-head">
+              <h2>Want us to design it?</h2>
+              <p className="club-lead">Tell us about your club and we&apos;ll send a free mockup within 48 hours. Or message <a href="https://www.instagram.com/nine2five.nz/" target="_blank" rel="noopener noreferrer" style={{ color: "#6fdb66" }}>@nine2five.nz</a> on Instagram.</p>
             </div>
             <ClubsForm />
           </div>
         </div>
       </section>
 
+      <section style={{ textAlign: "center" }}>
+        <div className="club-wrap" style={{ display: "grid", justifyItems: "center", gap: 28 }}>
+          <h2>Ready to see your club on a sock?</h2>
+          <a href="#design" className="club-btn">Design your socks <ArrowUpRight size={18} aria-hidden="true" /></a>
+        </div>
+      </section>
     </div>
   );
 }

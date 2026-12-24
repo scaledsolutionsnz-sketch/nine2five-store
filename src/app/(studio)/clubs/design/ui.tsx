@@ -137,13 +137,15 @@ export function More({ title, children }: { title: string; children: React.React
   );
 }
 
+/** Only for the full screen page, so the page itself never scrolls. */
+export const pageCss = "html, body { overflow: hidden; background: #06150c; }";
+
 export const css = `
-html, body { overflow: hidden; background: #06150c; }
 .sd-app { height: 100vh; height: 100dvh; display: grid; grid-template: 60px minmax(0, 1fr) / minmax(0, 1fr) 88px 440px; grid-template-areas: "top top top" "stage rail panel"; background: #06150c; color: #fff; }
 .sd-app button { font-family: inherit; }
 .sd-top { grid-area: top; display: flex; align-items: center; gap: 16px; padding: 0 18px; border-bottom: 1px solid rgba(255,255,255,0.09); }
 .sd-top a { display: flex; align-items: center; gap: 8px; height: 40px; color: rgba(255,255,255,0.8); font-size: 14px; font-weight: 600; text-decoration: none; }
-.sd-top h1 { flex: 1; min-width: 0; font-size: 19px; line-height: 1.2; font-weight: 800; color: #fff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-top :is(h1, h2) { flex: 1; min-width: 0; font-size: 19px; line-height: 1.2; font-weight: 800; color: #fff; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .sd-stage { grid-area: stage; position: relative; min-width: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 44%, #234a30 0%, #11291a 62%, #0b1d12 100%); }
 .sd-host { position: absolute; inset: 0; padding: 30px 0 92px; }
@@ -277,7 +279,7 @@ html, body { overflow: hidden; background: #06150c; }
   .sd-top { gap: 8px; padding: 0 10px; }
   .sd-top a span { display: none; }
   .sd-top a { width: 34px; justify-content: center; }
-  .sd-top h1 { font-size: 16px; line-height: 1.12; text-align: left; white-space: normal; }
+  .sd-top :is(h1, h2) { font-size: 16px; line-height: 1.12; text-align: left; white-space: normal; }
   .sd-top .sd-btn { height: 36px; padding: 0 12px; }
   .sd-host { padding: 6px 0 46px; }
   .sd-bar { padding: 3px; border-radius: 10px; }
@@ -301,6 +303,9 @@ html, body { overflow: hidden; background: #06150c; }
   .sd-foot { padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 420px) { .sd-club .sd-colour span { display: none; } }
-@media (max-width: 350px) { .sd-views button { padding: 0 6px; } .sd-foot p { font-size: 12px; } .sd-top h1 { font-size: 14px; } }
+@media (max-width: 350px) { .sd-views button { padding: 0 6px; } .sd-foot p { font-size: 12px; } .sd-top :is(h1, h2) { font-size: 14px; } }
+/* inside the club page, on wider screens */
+.sd-in { height: min(840px, calc(100vh - 92px)); min-height: 580px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.14); }
+.sd-in .sd-scroll { overscroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) { .sd-app * { transition: none !important; } }
 `;

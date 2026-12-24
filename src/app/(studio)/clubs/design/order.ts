@@ -37,4 +37,4 @@ export function readOrder(q: Record<string, unknown>): Order {
   return { lines, total: lines.reduce((sum, l) => sum + l.pairs, 0), problem };
 }
 
-export const money = (n: number) => `$${n.toFixed(2)}`;
+export const money = (n: number) => `$${n.toLocaleString("en-NZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
