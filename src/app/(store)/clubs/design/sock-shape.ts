@@ -1,247 +1,202 @@
 /*
-  The shape of the crew sock, in centimetres. No three.js in here, so the canvas
-  artwork and the 3D scene can both use it.
+  The shape of the crew sock, in centimetres. It is Wiremu's "Blank white crew sock" model,
+  ring for ring. No three.js in here, so the canvas artwork and the 3D scene can both use it.
 
-  X points to the toe, Y points up, Z is across the foot. The sock is a stack of
-  cross sections. Each one joins a point on the front (shin, instep, top of foot)
-  to a point on the back (calf, heel, sole).
+  X points to the toe, Y points up, Z is across the foot (the inside of the foot is +z).
 
-  Wrap coordinates: u goes round the sock (0 front, 0.25 left view, 0.5 back and
-  sole, 0.75 right view), s goes along it (0 cuff, 1 toe).
+  Wrap coordinates: u goes round the sock (0 front, 0.25 left view, 0.5 back and sole, 0.75
+  right view) and s goes along it (0 cuff, 1 toe). Both are even in centimetres, so artwork is
+  not stretched. The knit has its own coordinates: the angle round each ring from the front,
+  and t, the number of the ring in the table below.
 */
 
-type Pt = [number, number];
-interface Section {
-  f: Pt; // front point
-  b: Pt; // back point
-  w: number; // half width across Z
-  nf: number; // squareness of the front half (2 is an ellipse)
-  nb: number; // squareness of the back half
-  taper: number; // how much narrower the front is than the back
-}
-
-const TOE_START = { x: 21.9, top: 3.45, bottom: 0.12, w: 4.35, r: 3.4 };
-
-function toeCap(): Section[] {
-  // Rounds the toe off like the end of a capsule.
-  const out: Section[] = [];
-  const midEnd = 1.35;
-  for (const deg of [18, 36, 52, 66, 78, 86, 90]) {
-    const a = (deg * Math.PI) / 180;
-    const k = Math.max(Math.cos(a), 0.002);
-    const x = TOE_START.x + TOE_START.r * Math.sin(a);
-    const mid0 = (TOE_START.top + TOE_START.bottom) / 2;
-    const mid = mid0 + (midEnd - mid0) * Math.pow(Math.sin(a), 1.3);
-    const h = ((TOE_START.top - TOE_START.bottom) / 2) * Math.pow(k, 0.92);
-    out.push({ f: [x - 0.3 * k, mid + h], b: [x + 0.15 * k, mid - h], w: TOE_START.w * Math.pow(k, 0.56), nf: 2.2, nb: 2.4, taper: 0.1 });
-  }
-  return out;
-}
-
-/* Measured off photos of our own socks being worn: ribbed leg, slim ankle, low toe. */
-const KEYS: Section[] = [
-  { f: [9.2, 18.8], b: [-0.3, 18.8], w: 4.36, nf: 2, nb: 2, taper: 0 },
-  { f: [9.16, 17.5], b: [-0.24, 17.4], w: 4.33, nf: 2, nb: 2, taper: 0 },
-  { f: [8.98, 16.0], b: [0.02, 15.6], w: 4.16, nf: 2, nb: 2, taper: 0 },
-  { f: [8.72, 14.5], b: [0.38, 13.6], w: 3.9, nf: 2, nb: 2, taper: 0 },
-  { f: [8.5, 13.1], b: [0.7, 11.7], w: 3.64, nf: 2, nb: 2, taper: 0 },
-  { f: [8.4, 11.95], b: [0.86, 10.0], w: 3.44, nf: 2, nb: 2, taper: 0.02 },
-  { f: [8.52, 10.95], b: [0.76, 8.2], w: 3.32, nf: 2, nb: 2, taper: 0.05 },
-  { f: [8.95, 9.95], b: [0.35, 6.2], w: 3.26, nf: 2, nb: 2.05, taper: 0.1 },
-  { f: [9.6, 9.05], b: [-0.2, 4.0], w: 3.24, nf: 2, nb: 2.1, taper: 0.17 },
-  { f: [10.35, 8.3], b: [-0.1, 1.9], w: 3.26, nf: 2, nb: 2.2, taper: 0.24 },
-  { f: [11.15, 7.65], b: [1.2, 0.42], w: 3.32, nf: 2, nb: 2.35, taper: 0.3 },
-  { f: [12.1, 7.0], b: [3.7, 0.0], w: 3.42, nf: 2, nb: 2.5, taper: 0.33 },
-  { f: [13.3, 6.3], b: [7.0, 0.14], w: 3.62, nf: 2, nb: 2.6, taper: 0.33 },
-  { f: [14.9, 5.55], b: [10.6, 0.42], w: 3.95, nf: 2, nb: 2.6, taper: 0.3 },
-  { f: [16.8, 4.85], b: [14.1, 0.3], w: 4.42, nf: 2, nb: 2.7, taper: 0.25 },
-  { f: [18.7, 4.25], b: [17.3, 0.0], w: 4.78, nf: 2, nb: 2.7, taper: 0.2 },
-  { f: [20.5, 3.75], b: [20.1, 0.0], w: 4.68, nf: 2.05, nb: 2.6, taper: 0.15 },
-  { f: [21.65, TOE_START.top], b: [TOE_START.x + 0.15, TOE_START.bottom], w: TOE_START.w, nf: 2.1, nb: 2.4, taper: 0.1 },
-  ...toeCap(),
+/* Side profile. Each row is one ring: front x, y, back or sole x, y, half width, widest point (0 front, 1 back). */
+const RINGS = [
+  [10.7, 24.2, 0.1, 23.7, 4.75, 0.5],
+  [9.95, 19, 0.95, 18.6, 4.2, 0.5],
+  [9.35, 14.6, 1.55, 13.6, 3.65, 0.5],
+  [9.35, 11.6, 1.3, 9.7, 3.45, 0.5],
+  [9.95, 9.9, 0.45, 6.3, 3.4, 0.52],
+  [10.8, 8.8, 0, 3.3, 3.35, 0.55],
+  [11.8, 8.05, 1.1, 0.75, 3.3, 0.58],
+  [13.1, 7.3, 4.4, 0.08, 3.35, 0.6],
+  [15.3, 6.2, 9.6, 0.45, 3.65, 0.6],
+  [18, 5.05, 15.2, 0.4, 4.2, 0.58],
+  [20.9, 4.05, 20.2, 0.08, 4.65, 0.56],
+  [22.9, 3.5, 22.9, 0.1, 4.6, 0.54],
 ];
+const LAST = RINGS.length - 1;
+const TIP = LAST + 1; // from the last ring to here is the rounded toe
+const TOE_LENGTH = 3.7;
+const TURN = Math.PI * 2;
 
-/* Smooth curves through the keys, allowing for the uneven gaps between them. */
-const KNOTS: number[] = [0];
-for (let i = 1; i < KEYS.length; i++) {
-  const p = KEYS[i - 1], q = KEYS[i];
-  KNOTS.push(KNOTS[i - 1] + (Math.hypot(q.f[0] - p.f[0], q.f[1] - p.f[1]) + Math.hypot(q.b[0] - p.b[0], q.b[1] - p.b[1])) / 2 + Math.abs(q.w - p.w) * 0.5);
-}
-
-function sectionAt(p: number): Section {
-  const last = KEYS.length - 1;
-  const i = Math.min(Math.floor(p), last - 1);
-  const t = p - i;
-  const h = KNOTS[i + 1] - KNOTS[i];
-  const t2 = t * t, t3 = t2 * t;
-  const mix = (get: (s: Section) => number) => {
-    const slope = (k: number) => {
-      const lo = Math.max(k - 1, 0), hi = Math.min(k + 1, last);
-      if (lo === k || hi === k) return (get(KEYS[hi]) - get(KEYS[lo])) / (KNOTS[hi] - KNOTS[lo]);
-      const d0 = KNOTS[k] - KNOTS[lo], d1 = KNOTS[hi] - KNOTS[k];
-      const m0 = (get(KEYS[k]) - get(KEYS[lo])) / d0, m1 = (get(KEYS[hi]) - get(KEYS[k])) / d1;
-      return (m0 * d1 + m1 * d0) / (d0 + d1);
-    };
-    return (2 * t3 - 3 * t2 + 1) * get(KEYS[i]) + (t3 - 2 * t2 + t) * h * slope(i) + (3 * t2 - 2 * t3) * get(KEYS[i + 1]) + (t3 - t2) * h * slope(i + 1);
-  };
-  return {
-    f: [mix((s) => s.f[0]), mix((s) => s.f[1])],
-    b: [mix((s) => s.b[0]), mix((s) => s.b[1])],
-    w: Math.max(mix((s) => s.w), 0.004),
-    nf: mix((s) => s.nf),
-    nb: mix((s) => s.nb),
-    taper: mix((s) => s.taper),
-  };
-}
+export const RIBS = 44;
+/** Where the knit changes, as ring numbers and angles from the front. The 3D fabric uses the same ones. */
+export const KNIT = { hem: 1.1, ribEnd: 3.1, meshAngle: 1.41, heelEnd: 6.6, meshEnd: 8, archEnd: 9.1, toeMeshEnd: 10.66, toeSeam: 11.28 };
 
 type V3 = [number, number, number];
 const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-
-/** One ring of points, evenly spaced round the sock from the front. */
-function ring(sec: Section, cols: number): { pts: V3[]; girth: number } {
-  const cx = (sec.f[0] + sec.b[0]) / 2;
-  const cy = (sec.f[1] + sec.b[1]) / 2;
-  const hx = (sec.f[0] - sec.b[0]) / 2;
-  const hy = (sec.f[1] - sec.b[1]) / 2;
-  const at = (th: number): V3 => {
-    const c = Math.cos(th);
-    const n = c >= 0 ? sec.nf : sec.nb;
-    const a = Math.sign(c) * Math.pow(Math.abs(c), 2 / n);
-    const z = Math.pow(Math.abs(Math.sin(th)), 2 / n) * sec.w * (1 - sec.taper * Math.pow((a + 1) / 2, 1.4));
-    return [cx + hx * a, cy + hy * a, -z];
-  };
-  // Walk half the ring finely, then pick evenly spaced points and mirror them.
-  const FINE = Math.max(360, cols * 2);
-  const fine: V3[] = [];
-  const len: number[] = [0];
-  for (let i = 0; i <= FINE; i++) {
-    fine.push(at((i / FINE) * Math.PI));
-    if (i) len.push(len[i - 1] + dist(fine[i], fine[i - 1]));
-  }
-  const half = len[FINE];
-  const n = cols / 2;
-  const side: V3[] = [];
-  let k = 0;
-  for (let j = 0; j <= n; j++) {
-    const want = (j / n) * half;
-    while (k < FINE - 1 && len[k + 1] < want) k++;
-    const span = len[k + 1] - len[k] || 1;
-    const t = Math.min(Math.max((want - len[k]) / span, 0), 1);
-    side.push([0, 1, 2].map((q) => fine[k][q] + (fine[k + 1][q] - fine[k][q]) * t) as V3);
-  }
-  const pts: V3[] = [...side];
-  for (let j = n - 1; j >= 0; j--) pts.push([side[j][0], side[j][1], -side[j][2]]);
-  return { pts, girth: half * 2 };
-}
-
-const bell = (d: number, w: number) => Math.exp(-(d * d) / (2 * w * w));
 const ease = (a: number, b: number, x: number) => {
   const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
   return t * t * (3 - 2 * t);
 };
+const power = (x: number, p: number) => Math.sign(x) * Math.pow(Math.abs(x), p);
 
-/**
-  Turns the even tube into a left foot: the toes lean in to the big toe, the arch
-  lifts on the inside, the ankle bones show and the fabric creases at the ankle.
-  The inside of the foot is +z.
-*/
-function sculpt([x, y, z]: V3, u: number, s: number, w: number, p: number): V3 {
-  const foot = ease(9, 0.5, y);
-  const lean = ease(15.5, 25.4, x);
-  const front = 0.5 + 0.5 * Math.cos(u * Math.PI * 2);
-  let nz = z + foot * (0.8 * lean * lean + 0.12 * bell(x - 18, 2.4) - 0.3 * bell(x - 11.5, 3.4));
-  // the outside edge rounds off towards the little toe
-  if (z < 0) nz += foot * 1.15 * ease(19.4, 24.6, x) * (-z / Math.max(w, 1)) * ease(0, 0.4, w);
-  const inner = Math.max(z / w, 0);
-  const ny = y + 0.75 * inner * inner * bell(x - 11, 3) * ease(4.5, 0, y);
-  // ankle bones
-  const side = Math.pow(Math.abs(z) / Math.max(w, 0.5), 2);
-  nz += Math.sign(z) * side * (z > 0 ? 0.42 * bell(x - 5.9, 1.35) * bell(y - 8.3, 1.4) : 0.38 * bell(x - 4.9, 1.3) * bell(y - 7.3, 1.35));
-  // folds where the ankle bends, a little slack in the leg, and a cuff that is not quite level
-  const d = Math.min(u, 1 - u); // 0 at the front, 0.5 at the back
-  const side1 = u < 0.5 ? 1 : -1;
-  let k = 0;
-  for (const [at, slope, size, wide, reach, lean1] of FOLDS)
-    k += size * bell(p - at - slope * d - lean1 * side1 * d - 0.05 * Math.sin(u * 23 + at * 9), wide) * ease(reach, reach * 0.35, d);
-  k += 0.075 * Math.sin(u * 6.283 * 2 + s * 24) * Math.sin(s * 19 + 1) * ease(0.02, 0.12, s) * ease(0.62, 0.4, s);
-  k += 0.05 * Math.sin(u * 6.283 * 3 + 1.1 + s * 9) * ease(0.5, 0.05, s);
-  const rim = ease(1.6, 0, p) * (0.13 * Math.cos(u * 6.283 - 0.5) + 0.06 * Math.sin(u * 6.283 * 3 + 0.9));
-  return [x + k * front, ny + k * front * 0.45 + rim, nz + (k * z) / Math.max(w, 1)];
+/** A smooth curve through the rings. */
+function rowAt(t: number): number[] {
+  const i = Math.min(LAST - 1, Math.floor(t)), f = t - i;
+  const row = (k: number) => RINGS[Math.min(Math.max(k, 0), LAST)];
+  const [p, q, r, s] = [row(i - 1), row(i), row(i + 1), row(i + 2)];
+  return q.map((b, k) => 0.5 * (2 * b + (r[k] - p[k]) * f + (2 * p[k] - 5 * b + 4 * r[k] - s[k]) * f * f + (3 * b - p[k] - 3 * r[k] + s[k]) * f * f * f));
 }
 
-/* Folds across the front of the ankle: where, how much they drop towards the back, height in cm, width, how far round, lean. */
-const FOLDS = [
-  [6.35, 1.2, 0.055, 0.2, 0.3, 0.5],
-  [6.85, 1.8, -0.065, 0.19, 0.32, 0.3],
-  [7.35, 2.6, 0.085, 0.21, 0.34, -0.4],
-  [7.9, 3, -0.06, 0.2, 0.3, 0.2],
-  [8.5, 2.6, 0.05, 0.24, 0.28, 0.5],
-] as const;
+/** One ring of the sock. flat gives its plain outline, at gives the finished surface. */
+function ring(t: number) {
+  const past = Math.max(t - LAST, 0), close = Math.max(0, Math.cos((past * Math.PI) / 2));
+  const [fx, fy, bx, by, half, m] = rowAt(Math.min(t, LAST));
+  const k = past ? Math.pow(close, 0.8) : 1, w = past ? half * Math.pow(close, 0.72) : half;
+  const foot = ease(5, 8, t);
+  const L = Math.hypot(bx - fx, by - fy), ux = (fx - bx) / L, uy = (fy - by) / L;
+  const cx = fx + (bx - fx) * m + TOE_LENGTH * Math.sin((past * Math.PI) / 2);
+  const cy0 = fy + (by - fy) * m, cy = cy0 + (1.62 - cy0) * past * 0.6;
+  const shift = 0.35 * foot * ease(7, LAST, t);
+
+  const flat = (a: number): [number, number] => {
+    const c = Math.cos(a), s = Math.sin(a);
+    return [power(c, c > 0 ? 1 : 1 - 0.24 * foot) * (c > 0 ? m : 1 - m) * L * k, power(s, c > 0 ? 0.94 : 1 - 0.2 * foot) * w];
+  };
+  const ribs = (1 - ease(3, 3.25, t)) * ease(0.02, 0.25, t);
+  const ankle = ease(3, 3.8, t) * (1 - ease(5.2, 6.8, t)), slack = (1 - ease(9, 11, t)) * ease(0.5, 1.5, t);
+  const toes = t > LAST - 0.6 ? ease(LAST - 0.6, LAST + 0.35, t) * (1 - ease(LAST + 0.7, TIP, t)) : 0;
+  const at = (a: number, inset: number): V3 => {
+    let [p, q] = flat(a);
+    const front = Math.pow(Math.max(0, Math.cos(a)), 1.5), r = Math.hypot(p, q) || 1;
+    // the small natural shapes: ribs, ankle folds, soft toes and a rolled top edge
+    let d = -inset + ribs * 0.03 * (Math.pow(Math.abs(Math.cos((a * RIBS) / 2)), 0.6) - 0.6);
+    d += 0.045 * Math.sin(t * 6.1 + Math.sin(a * 2 + 0.6) * 0.9) * front * ankle;
+    d += 0.035 * Math.sin(t * 4.1 + a * 3) * slack;
+    d += 0.05 * Math.cos(q * 3.7) * front * toes;
+    if (!inset && t < 0.05) d -= THICK * (1 - Math.sqrt(1 - Math.pow(1 - t / 0.05, 2)));
+    p += (p / r) * d;
+    q += (q / r) * d;
+    return [cx + ux * p + q * 0.16 * past, cy + uy * p, q + shift];
+  };
+  return { flat, at };
+}
+/** How thick the fabric is at the top edge. */
+export const THICK = 0.13;
+
+/* Even spacing along the sock: a table from ring number to distance, and back. */
+const along = (() => {
+  const M = 1200, sum = [0], lines = [0.01, 1.57, 3.13];
+  let before = lines.map((a) => ring(0).at(a, 0));
+  for (let i = 1; i <= M; i++) {
+    const r = ring((i / M) * TIP), now = lines.map((a) => r.at(a, 0));
+    sum.push(sum[i - 1] + now.reduce((d, p, j) => d + dist(p, before[j]) / 3, 0));
+    before = now;
+  }
+  const length = sum[M];
+  const sOf = (t: number) => {
+    const x = (Math.min(Math.max(t, 0), TIP) / TIP) * M, i = Math.min(Math.floor(x), M - 1);
+    return (sum[i] + (sum[i + 1] - sum[i]) * (x - i)) / length;
+  };
+  const tOf = (s: number) => {
+    const want = s * length;
+    let a = 0, b = M;
+    while (b - a > 1) { const mid = (a + b) >> 1; if (sum[mid] <= want) a = mid; else b = mid; }
+    return ((a + Math.min((want - sum[a]) / (sum[b] - sum[a] || 1), 1)) / M) * TIP;
+  };
+  return { length, sOf, tOf };
+})();
+
+/** The s value of each ring, for the 3D fabric. */
+export const ringMarks = (): number[] => Array.from({ length: TIP + 1 }, (_, t) => along.sOf(t));
 
 export interface SockShape {
   rows: number;
   cols: number;
   points: V3[][]; // [row][col], cols + 1 per row
+  angles: Float32Array[]; // the angle round the ring at each point, 0 at the front down to minus a full turn
   s: number[]; // 0 to 1 along the sock, per row
   length: number; // cm along the sock
   girth: number[]; // cm round the sock, per row
   sole: number[]; // cm along the heel and sole, per row, 0 at the bottom of the heel
   soleEnd: number; // cm from the heel to the tip of the toe
   /** Landmarks along the sock, as s values. */
-  marks: { cuff: number; ribEnd: number; heelMid: number; heelEnd: number; toe: number };
+  marks: { cuff: number; ribEnd: number; toe: number };
 }
 
-function build(cols: number, PER_KEY: number): SockShape {
-  const last = KEYS.length - 1;
-  const rows = last * PER_KEY;
-  const points: V3[][] = [];
-  const girth: number[] = [];
-  const along: number[] = [0];
-  const back: number[] = [0];
+/** Builds the sock. inset makes the inside layer, and until stops it at a ring. */
+export function buildSock(cols: number, rows: number, inset = 0, until = TIP): SockShape {
+  const points: V3[][] = [], angles: Float32Array[] = [], girth: number[] = [], s: number[] = [], back: number[] = [0];
+  const end = along.sOf(until), n = cols / 2, FINE = 240;
   for (let r = 0; r <= rows; r++) {
-    const { pts, girth: g } = ring(sectionAt(r / PER_KEY), cols);
-    points.push(pts);
-    girth.push(g);
-    if (r) {
-      const step = [0, 0.25, 0.5, 0.75].reduce((sum, u) => sum + dist(points[r][u * cols], points[r - 1][u * cols]), 0) / 4;
-      along.push(along[r - 1] + step);
-      back.push(back[r - 1] + dist(points[r][cols / 2], points[r - 1][cols / 2]));
+    s.push((r / rows) * end);
+    const { flat, at } = ring(along.tOf(s[r]));
+    // walk half the outline finely, then pick evenly spaced points and mirror them
+    const len = [0];
+    for (let i = 1, prev = flat(0); i <= FINE; i++) {
+      const now = flat((i / FINE) * Math.PI);
+      len.push(len[i - 1] + Math.hypot(now[0] - prev[0], now[1] - prev[1]));
+      prev = now;
     }
+    const half = len[FINE], turn = new Float32Array(cols + 1);
+    for (let j = 0, k = 0; j <= n; j++) {
+      const want = (j / n) * half;
+      while (k < FINE - 1 && len[k + 1] < want) k++;
+      const a = half < 1e-5 ? (j / n) * Math.PI : ((k + Math.min(Math.max((want - len[k]) / (len[k + 1] - len[k] || 1), 0), 1)) / FINE) * Math.PI;
+      turn[j] = -a;
+      turn[cols - j] = a - TURN;
+    }
+    angles.push(turn);
+    points.push(Array.from(turn, (a) => at(a, inset)));
+    girth.push(half * 2);
+    if (r) back.push(back[r - 1] + dist(points[r][n], points[r - 1][n]));
   }
-  const length = along[rows];
-  const s = along.map((v) => v / length);
-  for (let r = 0; r <= rows; r++) {
-    const w = sectionAt(r / PER_KEY).w;
-    points[r] = points[r].map((at, c) => sculpt(at, c / cols, s[r], w, r / PER_KEY));
-  }
-  const atKey = (k: number) => s[Math.round(k * PER_KEY)];
-  const heelLow = back[Math.round(9.6 * PER_KEY)];
+  const heelLow = back[Math.min(Math.round((along.sOf(6.45) / end) * rows), rows)];
   return {
-    rows, cols, points, s, length, girth,
+    rows, cols, points, angles, s, girth, length: along.length,
     sole: back.map((v) => v - heelLow),
     soleEnd: back[rows] - heelLow,
-    marks: { cuff: atKey(1.22), ribEnd: atKey(6.75), heelMid: atKey(8.7), heelEnd: atKey(11.2), toe: atKey(16.2) },
+    marks: { cuff: KNIT.hem / along.length, ribEnd: along.sOf(KNIT.ribEnd), toe: along.sOf(KNIT.toeSeam) },
   };
 }
 
 let cached: SockShape | null = null;
 /** The light version, for measuring and for finding where the pointer is. */
 export function sockShape(): SockShape {
-  return (cached ??= build(144, 9));
+  return (cached ??= buildSock(144, 216));
 }
-/** The fine version that gets drawn. The columns line up with the ribs. */
-export const fineShape = (cols: number) => build(cols, 12);
 
-export const RIBS = 44;
-/** How far round from the back the sole colour and the heel patch reach. */
-export const SOLE_REACH = 0.21;
-export const HEEL_REACH = 0.262;
+/** Where a spot on the knit lands on the wrap. The angle is 0 at the front and half a turn at the back. */
+export function wrapAt(angle: number, t: number): { u: number; s: number } {
+  const { angles, rows, cols } = sockShape();
+  const s = along.sOf(t), row = angles[Math.round(s * rows)];
+  let c = 1;
+  while (c < cols / 2 && -row[c] < angle) c++;
+  const span = row[c - 1] - row[c] || 1;
+  return { u: (c - 1 + Math.min(Math.max((angle + row[c - 1]) / span, 0), 1)) / cols, s };
+}
+
+const SOLE_EDGE = 0.292; // how far round the sole colour reaches along the foot, as a u value
+/** The front edge of the heel or sole colour, from the top down, then along the bottom to the back for the heel. */
+export function patchEdge(part: "heel" | "sole"): Array<{ u: number; s: number }> {
+  const N = 48, { ribEnd, meshAngle, heelEnd, toeSeam } = KNIT;
+  const steps = Array.from({ length: N + 1 }, (_, i) => i / N);
+  if (part === "sole") {
+    const corner = wrapAt(meshAngle, heelEnd);
+    return steps.map((k) => wrapAt(meshAngle, 6 + (toeSeam - 6) * k)).map(({ u, s }) => (s < corner.s ? { u, s } : { u: corner.u + (SOLE_EDGE - corner.u) * ease(corner.s, corner.s + 0.2, s), s }));
+  }
+  return [
+    ...steps.map((k) => wrapAt(meshAngle, ribEnd + (heelEnd - ribEnd) * k)),
+    ...steps.map((k) => meshAngle + (Math.PI - meshAngle) * k).map((a) => wrapAt(a, heelEnd - (a - meshAngle) * 0.2)),
+  ];
+}
 
 /** How many cm one full unit of u and of s cover at a spot, so artwork is not stretched there. */
 export function scaleAt(u: number, s: number): { cmPerU: number; cmPerS: number } {
   const { points, s: ss, girth, rows, cols } = sockShape();
-  let r = ss.findIndex((v) => v >= s);
-  r = Math.min(Math.max(r, 3), rows - 3);
+  const r = Math.min(Math.max(Math.ceil(s * rows), 3), rows - 3);
   const c = Math.round((((u % 1) + 1) % 1) * cols);
   return { cmPerU: girth[r], cmPerS: dist(points[r + 3][c], points[r - 3][c]) / (ss[r + 3] - ss[r - 3]) };
 }

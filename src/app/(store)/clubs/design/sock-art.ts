@@ -3,7 +3,7 @@
   sole, and the flat template sheet for the factory.
 */
 import { CUSTOM_GRIP_EXTRA, money, type Order, type SizeId } from "./order";
-import { HEEL_REACH, scaleAt, SOLE_REACH, sockShape } from "./sock-shape";
+import { patchEdge, scaleAt, sockShape } from "./sock-shape";
 
 /* ───────────────────────── design data ───────────────────────── */
 
@@ -914,25 +914,21 @@ function drawSizeMark(ctx: CanvasRenderingContext2D, W: number, H: number, d: De
   }
 }
 
-function heelPath(ctx: CanvasRenderingContext2D, W: number, H: number) {
-  const { ribEnd, heelMid, heelEnd } = sockShape().marks;
-  const N = 40;
+/** The outline of the heel or the sole, the same on both sides of the back. */
+function partPath(ctx: CanvasRenderingContext2D, W: number, H: number, part: "heel" | "sole") {
+  const edge = patchEdge(part);
   ctx.beginPath();
-  // straight across where the ribs stop, then round under the heel
-  ctx.moveTo((0.5 - HEEL_REACH) * W, ribEnd * H);
-  ctx.lineTo((0.5 + HEEL_REACH) * W, ribEnd * H);
-  for (let i = N; i >= -N; i--) {
-    const d = Math.abs(i / N);
-    ctx.lineTo((0.5 + (i / N) * HEEL_REACH) * W, (heelMid + (heelEnd - heelMid) * (1 - Math.pow(d, 1.5))) * H);
-  }
+  for (const p of edge) ctx.lineTo(p.u * W, p.s * H);
+  for (const p of [...edge].reverse()) ctx.lineTo((1 - p.u) * W, p.s * H);
   ctx.closePath();
 }
 
 /**
   The knitted colours and pictures, laid flat. Left to right is once round the sock, with
-  the back in the middle. Pass a relief canvas to get the height of any patch too.
+  the back in the middle. Pass a relief canvas to get the height of any patch too. Seams
+  draws the heel and toe lines, for the flat sheet where there is no knit to show them.
 */
-export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d: Design, relief?: CanvasRenderingContext2D) {
+export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d: Design, relief?: CanvasRenderingContext2D, seams = false) {
   const { marks, length } = sockShape();
   const cm = H / length;
   const c = d.colours;
@@ -943,7 +939,8 @@ export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d:
   ctx.fillStyle = c.body;
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = c.sole;
-  ctx.fillRect(W * (0.5 - SOLE_REACH), marks.heelMid * H, W * SOLE_REACH * 2, (1 - marks.heelMid) * H);
+  partPath(ctx, W, H, "sole");
+  ctx.fill();
   ctx.fillStyle = c.cuff;
   ctx.fillRect(0, 0, W, marks.cuff * H);
   for (const r of ringSpans(d.rings)) {
@@ -952,18 +949,18 @@ export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d:
   }
   ctx.fillStyle = c.toe;
   ctx.fillRect(0, marks.toe * H, W, H);
-  heelPath(ctx, W, H);
+  partPath(ctx, W, H, "heel");
   ctx.fillStyle = c.heel;
   ctx.fill();
 
-  // Seams, so the heel and toe still read on a one colour sock.
-  ctx.strokeStyle = "rgba(0,0,0,0.13)";
-  ctx.lineWidth = Math.max(0.07 * cm, 1);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(0, marks.toe * H);
-  ctx.lineTo(W, marks.toe * H);
-  ctx.stroke();
+  if (seams) {
+    ctx.strokeStyle = "rgba(0,0,0,0.16)";
+    ctx.lineWidth = Math.max(0.07 * cm, 1);
+    ctx.stroke();
+    ctx.beginPath();
+    for (const s of [marks.cuff, marks.ribEnd, marks.toe]) { ctx.moveTo(0, s * H); ctx.lineTo(W, s * H); }
+    ctx.stroke();
+  }
 
   if (d.size.show) drawSizeMark(ctx, W, H, d);
   if (relief) {
@@ -1082,7 +1079,7 @@ export function drawSheet(d: Design, views: SheetViews | null, team: string, ord
   const ex = { x: 110, y: 330, w: 640, h: 1190 };
   ctx.save();
   ctx.translate(ex.x, ex.y);
-  drawWrap(ctx, ex.w, ex.h, d);
+  drawWrap(ctx, ex.w, ex.h, d, undefined, true);
   ctx.restore();
   ctx.strokeStyle = INK;
   ctx.lineWidth = 3;

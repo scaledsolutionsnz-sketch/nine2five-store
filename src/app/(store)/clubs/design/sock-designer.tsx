@@ -47,8 +47,8 @@ const DEFAULT: Design = {
 const MAX_IMAGES = 6; // of their own
 /* Where a new image goes: the first of these with nothing on it yet. The side of the foot is turned to read level. */
 const SPOTS: Array<{ u: number; s: number; both: boolean; rotate?: number; size?: number }> = [
-  { u: 0.235, s: 0.205, both: true }, { u: 0, s: 0.18, both: false }, { u: 0.5, s: 0.16, both: false },
-  { u: 0.235, s: 0.1, both: true }, { u: 0.2, s: 0.53, both: true, rotate: -38, size: 3.4 }, { u: 0, s: 0.6, both: false, size: 3.4 },
+  { u: 0.235, s: 0.22, both: true }, { u: 0, s: 0.2, both: false }, { u: 0.5, s: 0.18, both: false },
+  { u: 0.235, s: 0.11, both: true }, { u: 0.2, s: 0.55, both: true, rotate: -38, size: 3.4 }, { u: 0, s: 0.55, both: false, size: 3.4 },
 ];
 const MAX_FILE_MB = 10;
 const SEND_LIMIT = 4.2 * 1024 * 1024; // the server takes about 4.5 MB in one go
