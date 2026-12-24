@@ -42,16 +42,16 @@ export function EmailCapture() {
   return (
     <div style={{
       position: "fixed", bottom: 24, left: 24, zIndex: 9000,
-      background: "#07180e", border: "1px solid rgba(46,139,40,0.35)",
+      background: "#fbfdf8", border: "1px solid rgba(31,107,42,0.35)",
       borderRadius: 16, padding: "22px 22px 20px", width: 296,
-      boxShadow: "0 12px 40px rgba(0,0,0,0.55)",
+      boxShadow: "0 12px 40px rgba(10,42,21,0.19)",
     }}>
       <button
         onClick={dismiss}
         style={{
           position: "absolute", top: 12, right: 12,
           background: "none", border: "none", cursor: "pointer",
-          color: "rgba(255,255,255,0.25)", padding: 4, lineHeight: 1,
+          color: "rgba(10,42,21,0.72)", padding: 4, lineHeight: 1,
         }}
       >
         <X style={{ width: 14, height: 14 }} />
@@ -60,18 +60,18 @@ export function EmailCapture() {
       {submitted ? (
         <div style={{ textAlign: "center", padding: "10px 0" }}>
           <p style={{ fontSize: 18, marginBottom: 6 }}>✦</p>
-          <p style={{ fontSize: 14, fontWeight: 800, color: "#2E8B28", marginBottom: 4 }}>You&apos;re in.</p>
-          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", lineHeight: 1.5 }}>First to hear about new drops.</p>
+          <p style={{ fontSize: 15, fontWeight: 700, color: "#1f6b2a", marginBottom: 4 }}>You&apos;re in.</p>
+          <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", lineHeight: 1.5 }}>First to hear about new drops.</p>
         </div>
       ) : (
         <>
-          <p style={{ fontSize: 9, fontWeight: 800, letterSpacing: "0.25em", textTransform: "uppercase", color: "#2E8B28", marginBottom: 10 }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "#1f6b2a", marginBottom: 10 }}>
             Nine2Five Club
           </p>
-          <p style={{ fontSize: 14, fontWeight: 800, color: "#fff", lineHeight: 1.35, marginBottom: 6 }}>
+          <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15", lineHeight: 1.35, marginBottom: 6 }}>
             New drops. Team collabs. First.
           </p>
-          <p style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", marginBottom: 16, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", marginBottom: 16, lineHeight: 1.5 }}>
             No spam. Unsubscribe any time.
           </p>
           <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -82,10 +82,10 @@ export function EmailCapture() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
               style={{
-                background: "rgba(255,255,255,0.05)",
-                border: "1px solid rgba(255,255,255,0.10)",
+                background: "rgba(255,255,255,0.6)",
+                border: "1px solid rgba(10,42,21,0.13)",
                 borderRadius: 8, padding: "10px 12px",
-                fontSize: 13, color: "#fff", outline: "none",
+                fontSize: 15, color: "#0a2a15", outline: "none",
                 width: "100%", boxSizing: "border-box",
               }}
             />
@@ -93,10 +93,9 @@ export function EmailCapture() {
               type="submit"
               disabled={loading}
               style={{
-                background: "#2E8B28", color: "#fff", border: "none",
+                background: "#1f6b2a", color: "#fff", border: "none",
                 borderRadius: 8, padding: "11px 0",
-                fontSize: 11, fontWeight: 800, textTransform: "uppercase",
-                letterSpacing: "0.12em", cursor: loading ? "default" : "pointer",
+                fontSize: 14, fontWeight: 700, cursor: loading ? "default" : "pointer",
                 opacity: loading ? 0.7 : 1, transition: "opacity 0.2s",
               }}
             >

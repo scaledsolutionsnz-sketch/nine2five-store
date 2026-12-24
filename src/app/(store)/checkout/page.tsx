@@ -1,5 +1,6 @@
 "use client";
 
+import { SockTile } from "@/components/wave/sock-tile";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import {
@@ -30,7 +31,7 @@ const COUNTRIES = [
 const STEP_LABELS = ["Information", "Shipping", "Payment"];
 
 const inputClass =
-  "w-full h-14 px-4 rounded-xl bg-white/[0.05] border border-white/[0.10] text-white text-base placeholder-white/30 focus:outline-none focus:border-[#2f9b2f]/50 focus:bg-white/[0.07] transition-all";
+  "w-full h-14 px-4 rounded-xl bg-white/70 border border-[#0a2a15]/20 text-[#0a2a15] text-base placeholder-[#5c7263] focus:outline-none focus:border-[#1f6b2a]/50 focus:bg-white/70 transition-all";
 
 export default function CheckoutPage() {
   const { items, total, count, bundleDiscount } = useCart();
@@ -217,9 +218,9 @@ export default function CheckoutPage() {
 
   if (count === 0) {
     return (
-      <div style={{ background: "#06150c", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 20px", textAlign: "center" }}>
-        <p style={{ color: "rgba(255,255,255,0.5)", marginBottom: 16 }}>Your cart is empty.</p>
-        <Link href="/shop" style={{ background: "#2f9b2f", color: "#fff", fontWeight: 700, fontSize: 13, textTransform: "uppercase", letterSpacing: "0.12em", padding: "14px 32px", borderRadius: 999, textDecoration: "none" }}>
+      <div style={{ background: "#edf3e6", minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 20px", textAlign: "center" }}>
+        <p style={{ color: "rgba(10,42,21,0.72)", marginBottom: 16 }}>Your cart is empty.</p>
+        <Link href="/shop" style={{ background: "#1f6b2a", color: "#fff", fontWeight: 700, fontSize: 15, padding: "14px 32px", borderRadius: 999, textDecoration: "none" }}>
           Shop Now
         </Link>
       </div>
@@ -240,45 +241,45 @@ export default function CheckoutPage() {
     suburb.trim() !== "";
 
   const CS = {
-    label: { display: "block", marginBottom: 8, color: "rgba(255,255,255,0.58)", fontSize: 11, fontWeight: 800, letterSpacing: "0.16em", textTransform: "uppercase" } as React.CSSProperties,
-    input: { width: "100%", height: 58, padding: "0 18px", borderRadius: 14, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.10)", color: "#ffffff", fontSize: 16, outline: "none", transition: "border-color 0.2s, box-shadow 0.2s", fontFamily: "inherit" } as React.CSSProperties,
-    select: { width: "100%", height: 58, padding: "0 18px", borderRadius: 14, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.10)", color: "#ffffff", fontSize: 16, outline: "none", appearance: "none" as const, fontFamily: "inherit" } as React.CSSProperties,
-    sectionTitle: { margin: "32px 0 18px", color: "#2f9b2f", fontSize: 11, fontWeight: 900, letterSpacing: "0.25em", textTransform: "uppercase" } as React.CSSProperties,
-    formCard: { padding: 32, borderRadius: 22, background: "rgba(7,24,14,0.82)", border: "1px solid rgba(255,255,255,0.08)" } as React.CSSProperties,
+    label: { display: "block", marginBottom: 8, color: "rgba(10,42,21,0.72)", fontSize: 14, fontWeight: 700, } as React.CSSProperties,
+    input: { width: "100%", height: 58, padding: "0 18px", borderRadius: 14, background: "rgba(255,255,255,0.6)", border: "1px solid rgba(10,42,21,0.13)", color: "#0a2a15", fontSize: 16, outline: "none", transition: "border-color 0.2s, box-shadow 0.2s", fontFamily: "inherit" } as React.CSSProperties,
+    select: { width: "100%", height: 58, padding: "0 18px", borderRadius: 14, background: "rgba(255,255,255,0.6)", border: "1px solid rgba(10,42,21,0.13)", color: "#0a2a15", fontSize: 16, outline: "none", appearance: "none" as const, fontFamily: "inherit" } as React.CSSProperties,
+    sectionTitle: { margin: "32px 0 18px", color: "#1f6b2a", fontSize: 14, fontWeight: 700, } as React.CSSProperties,
+    formCard: { padding: 32, borderRadius: 22, background: "rgba(251,253,248,0.9)", border: "1px solid rgba(10,42,21,0.13)" } as React.CSSProperties,
     row2: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, marginBottom: 20 } as React.CSSProperties,
     row1: { marginBottom: 20 } as React.CSSProperties,
   };
 
   return (
-    <div style={{ background: "#06150c", minHeight: "100vh", overflowX: "hidden" }}>
+    <div style={{ background: "#edf3e6", minHeight: "100vh", overflowX: "hidden" }}>
       <style>{`
-        .co-container { max-width: 1280px; margin: 0 auto; padding: 136px 48px 100px; }
+        .co-container { max-width: 1280px; margin: 0 auto; padding: 52px 48px 120px; }
         .co-layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 56px; align-items: start; }
-        .co-input:focus { border-color: rgba(47,155,47,0.7) !important; box-shadow: 0 0 0 4px rgba(47,155,47,0.15) !important; }
-        .co-input::placeholder { color: rgba(255,255,255,0.28); }
-        .co-input option { background: #0d1f12; color: #fff; }
+        .co-input:focus { border-color: rgba(31,107,42,0.7) !important; box-shadow: 0 0 0 4px rgba(31,107,42,0.15) !important; }
+        .co-input::placeholder { color: rgba(10,42,21,0.72); }
+        .co-input option { background: #fbfdf8; color: #0a2a15; }
         .co-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
-        @media (max-width: 960px) { .co-layout { grid-template-columns: 1fr; gap: 40px; } .co-container { padding: 120px 28px 72px; } }
-        @media (max-width: 640px) { .co-container { padding: 110px 20px 64px; } .co-form-row { grid-template-columns: 1fr; gap: 0; margin-bottom: 0; } }
+        @media (max-width: 960px) { .co-layout { grid-template-columns: minmax(0, 1fr); gap: 40px; } .co-container { padding: 40px 28px 100px; } }
+        @media (max-width: 640px) { .co-container { padding: 32px 20px 90px; } .co-form-row { grid-template-columns: minmax(0, 1fr); } }
       `}</style>
       <div className="co-container">
 
         {/* Back link + heading */}
-        <Link href="/cart" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, color: "rgba(255,255,255,0.4)", textDecoration: "none", marginBottom: 20 }} className="hover:text-white transition-colors">
+        <Link href="/cart" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 15, color: "rgba(10,42,21,0.72)", textDecoration: "none", marginBottom: 20 }} className="hover:text-[#0a2a15] transition-colors">
           <ChevronLeft style={{ width: 16, height: 16 }} /> Back to Cart
         </Link>
-        <h1 className="font-display font-black text-white" style={{ fontSize: "clamp(2.2rem, 4vw, 3rem)", letterSpacing: "-0.03em", marginBottom: 28 }}>Checkout</h1>
+        <h1 className="font-display font-black text-[#0a2a15]" style={{ fontSize: "clamp(2.2rem, 4vw, 3rem)", letterSpacing: "-0.03em", marginBottom: 28 }}>Checkout</h1>
 
         {/* Step indicator */}
         <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 52, width: "100%" }}>
           {/* Background track */}
-          <div style={{ position: "absolute", top: 19, left: 0, right: 0, height: 1, background: "rgba(255,255,255,0.10)" }} />
+          <div style={{ position: "absolute", top: 19, left: 0, right: 0, height: 1, background: "rgba(255,255,255,0.65)" }} />
           {/* Progress fill */}
           <div style={{
             position: "absolute", top: 19, left: 0,
             width: step === 1 ? "0%" : step === 2 ? "50%" : "100%",
             height: 1,
-            background: "linear-gradient(to right, #2f9b2f, rgba(47,155,47,0.6))",
+            background: "linear-gradient(to right, #1f6b2a, rgba(31,107,42,0.6))",
             transition: "width 0.45s cubic-bezier(0.4,0,0.2,1)",
           }} />
           {STEP_LABELS.map((label, i) => {
@@ -300,18 +301,18 @@ export default function CheckoutPage() {
                 <div style={{
                   width: 38, height: 38, borderRadius: "50%",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontWeight: 800, fontSize: 14,
-                  background: isActive ? "#2f9b2f" : isDone ? "rgba(47,155,47,0.14)" : "#06150c",
-                  border: `2px solid ${isActive ? "#2f9b2f" : isDone ? "rgba(47,155,47,0.5)" : "rgba(255,255,255,0.14)"}`,
-                  color: isActive ? "#fff" : isDone ? "#2f9b2f" : "rgba(255,255,255,0.4)",
-                  boxShadow: isActive ? "0 0 0 5px rgba(47,155,47,0.18), 0 0 14px rgba(47,155,47,0.25)" : "none",
+                  fontWeight: 700, fontSize: 15,
+                  background: isActive ? "#1f6b2a" : isDone ? "rgba(31,107,42,0.14)" : "#edf3e6",
+                  border: `2px solid ${isActive ? "#1f6b2a" : isDone ? "rgba(31,107,42,0.5)" : "rgba(10,42,21,0.14)"}`,
+                  color: isActive ? "#fff" : isDone ? "#1f6b2a" : "rgba(10,42,21,0.72)",
+                  boxShadow: isActive ? "0 0 0 5px rgba(31,107,42,0.18), 0 0 14px rgba(31,107,42,0.25)" : "none",
                   transition: "all 0.35s ease",
                 }}>
                   {isDone ? <Check style={{ width: 16, height: 16 }} /> : num}
                 </div>
                 <span style={{
-                  fontSize: 10, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase",
-                  color: isActive ? "#fff" : isDone ? "#2f9b2f" : "rgba(255,255,255,0.3)",
+                  fontSize: 14, fontWeight: 700,
+                  color: isActive ? "#0a2a15" : isDone ? "#1f6b2a" : "rgba(10,42,21,0.72)",
                   whiteSpace: "nowrap",
                 }}>
                   {label}
@@ -327,11 +328,11 @@ export default function CheckoutPage() {
             {/* STEP 1 */}
             {step === 1 && (
               <div>
-                {loading && <div style={{ display: "flex", justifyContent: "center", padding: "48px 0" }}><Loader2 style={{ width: 24, height: 24, color: "#2f9b2f" }} className="animate-spin" /></div>}
+                {loading && <div style={{ display: "flex", justifyContent: "center", padding: "48px 0" }}><Loader2 style={{ width: 24, height: 24, color: "#1f6b2a" }} className="animate-spin" /></div>}
 
                 {closed && !loading && (
                   <div style={{ ...CS.formCard, textAlign: "center" }}>
-                    <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 15, lineHeight: 1.7, margin: 0 }}>
+                    <p style={{ color: "rgba(10,42,21,0.8)", fontSize: 15, lineHeight: 1.7, margin: 0 }}>
                       {STORE_CLOSED_MESSAGE}
                     </p>
                   </div>
@@ -339,10 +340,10 @@ export default function CheckoutPage() {
 
                 {isBulk && !closed && !loading && (
                   <div style={{ ...CS.formCard, textAlign: "center" }}>
-                    <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 14, lineHeight: 1.7, marginBottom: 20 }}>
+                    <p style={{ color: "rgba(10,42,21,0.72)", fontSize: 15, lineHeight: 1.7, marginBottom: 20 }}>
                       Your order contains more than 30 pairs.<br />Please contact us directly for bulk shipping rates.
                     </p>
-                    <a href="mailto:nine2five.co.nz@gmail.com" style={{ display: "inline-block", background: "#2f9b2f", color: "#fff", fontWeight: 800, fontSize: 13, textTransform: "uppercase", letterSpacing: "0.12em", padding: "14px 32px", borderRadius: 999, textDecoration: "none" }}>
+                    <a href="mailto:nine2five.co.nz@gmail.com" style={{ display: "inline-block", background: "#1f6b2a", color: "#fff", fontWeight: 700, fontSize: 15, padding: "14px 32px", borderRadius: 999, textDecoration: "none" }}>
                       Contact Us
                     </a>
                   </div>
@@ -384,9 +385,9 @@ export default function CheckoutPage() {
                       <input placeholder="Apt, suite, unit, etc." value={address.line2 ?? ""} onChange={(e) => setAddress(a => ({ ...a, line2: e.target.value }))} style={CS.input} className="co-input" />
                     </div>
                     <div style={CS.row1}>
-                      <label style={CS.label}>Suburb <span style={{ color: "#f87171", marginLeft: 4 }}>*</span></label>
+                      <label style={CS.label}>Suburb <span style={{ color: "#b3261e", marginLeft: 4 }}>*</span></label>
                       <input placeholder="Suburb" required value={suburb} onChange={(e) => setSuburb(e.target.value)} style={CS.input} className="co-input" />
-                      {!suburb.trim() && address.line1 && <p style={{ marginTop: 6, color: "#f87171", fontSize: 12 }}>Please enter a suburb</p>}
+                      {!suburb.trim() && address.line1 && <p style={{ marginTop: 6, color: "#b3261e", fontSize: 14 }}>Please enter a suburb</p>}
                     </div>
                     <div className="co-form-row">
                       <div>
@@ -416,16 +417,16 @@ export default function CheckoutPage() {
 
                     {/* Marketing checkbox */}
                     <label style={{ display: "flex", alignItems: "flex-start", gap: 12, marginTop: 24, cursor: "pointer" }}>
-                      <input type="checkbox" checked={acceptsMarketing} onChange={(e) => setAcceptsMarketing(e.target.checked)} style={{ marginTop: 2, width: 16, height: 16, accentColor: "#2f9b2f", flexShrink: 0 }} />
-                      <span style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", lineHeight: 1.6 }}>
+                      <input type="checkbox" checked={acceptsMarketing} onChange={(e) => setAcceptsMarketing(e.target.checked)} style={{ marginTop: 2, width: 16, height: 16, accentColor: "#1f6b2a", flexShrink: 0 }} />
+                      <span style={{ fontSize: 15, color: "rgba(10,42,21,0.72)", lineHeight: 1.6 }}>
                         Send me updates about new drops and restocks. Unsubscribe any time.
                       </span>
                     </label>
 
                     {/* Continue button */}
                     <button onClick={() => setStep(2)} disabled={!step1Valid}
-                      style={{ width: "100%", height: 56, border: "none", borderRadius: 999, background: step1Valid ? "#2f9b2f" : "rgba(47,155,47,0.3)", color: "#fff", fontSize: 15, fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase", marginTop: 24, cursor: step1Valid ? "pointer" : "not-allowed", transition: "background 0.2s" }}>
-                      Continue to Shipping
+                      style={{ width: "100%", height: 56, border: "none", borderRadius: 999, background: step1Valid ? "#1f6b2a" : "rgba(10,42,21,0.13)", color: step1Valid ? "#fff" : "#3d5645", fontSize: 15, fontWeight: 700, marginTop: 24, cursor: step1Valid ? "pointer" : "not-allowed", transition: "background 0.2s" }}>
+                      Continue to shipping
                     </button>
                   </div>
                 )}
@@ -435,28 +436,28 @@ export default function CheckoutPage() {
             {/* STEP 2 — Delivery */}
             {step === 2 && (
               <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-                <div style={{ display: "flex", alignItems: "flex-start", gap: 14, padding: "14px 18px", borderRadius: 16, background: "rgba(7,24,14,0.82)", border: "1px solid rgba(255,255,255,0.08)", fontSize: 14 }}>
-                  <MapPin style={{ width: 16, height: 16, color: "rgba(255,255,255,0.4)", marginTop: 2, flexShrink: 0 }} />
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 14, padding: "14px 18px", borderRadius: 16, background: "rgba(251,253,248,0.9)", border: "1px solid rgba(10,42,21,0.13)", fontSize: 15 }}>
+                  <MapPin style={{ width: 16, height: 16, color: "rgba(10,42,21,0.72)", marginTop: 2, flexShrink: 0 }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ color: "#fff", fontWeight: 600, marginBottom: 2 }}>{address.first_name} {address.last_name}</p>
-                    <p style={{ color: "rgba(255,255,255,0.4)" }}>{address.line1}{suburb ? `, ${suburb}` : ""}{address.city ? `, ${address.city}` : ""} {address.postcode}</p>
-                    <p style={{ color: "rgba(255,255,255,0.4)" }}>{email}</p>
+                    <p style={{ color: "#0a2a15", fontWeight: 600, marginBottom: 2 }}>{address.first_name} {address.last_name}</p>
+                    <p style={{ color: "rgba(10,42,21,0.72)" }}>{address.line1}{suburb ? `, ${suburb}` : ""}{address.city ? `, ${address.city}` : ""} {address.postcode}</p>
+                    <p style={{ color: "rgba(10,42,21,0.72)" }}>{email}</p>
                   </div>
-                  <button type="button" onClick={() => setStep(1)} style={{ fontSize: 12, color: "#2f9b2f", background: "none", border: "none", cursor: "pointer", flexShrink: 0 }}>Change</button>
+                  <button type="button" onClick={() => setStep(1)} style={{ fontSize: 14, color: "#1f6b2a", background: "none", border: "none", cursor: "pointer", flexShrink: 0 }}>Change</button>
                 </div>
 
                 <div style={CS.formCard}>
                   <p style={{ ...CS.sectionTitle, marginTop: 0 }}>Delivery Method</p>
-                  <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 14, background: "rgba(47,155,47,0.06)", border: "1px solid rgba(47,155,47,0.25)" }}>
-                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid #2f9b2f", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                      <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#2f9b2f" }} />
+                  <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 14, background: "rgba(31,107,42,0.1)", border: "1px solid rgba(31,107,42,0.25)" }}>
+                    <div style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid #1f6b2a", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#1f6b2a" }} />
                     </div>
-                    <Package style={{ width: 18, height: 18, color: "rgba(255,255,255,0.4)", flexShrink: 0 }} />
+                    <Package style={{ width: 18, height: 18, color: "rgba(10,42,21,0.72)", flexShrink: 0 }} />
                     <div style={{ flex: 1 }}>
-                      <p style={{ fontSize: 14, fontWeight: 700, color: "#fff" }}>{shippingInfo.label}</p>
-                      <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", marginTop: 2 }}>{shippingInfo.delivery}</p>
+                      <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15" }}>{shippingInfo.label}</p>
+                      <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", marginTop: 2 }}>{shippingInfo.delivery}</p>
                     </div>
-                    <p style={{ fontSize: 14, fontWeight: 700, color: effectiveShipping === 0 ? "#2f9b2f" : "#fff" }}>
+                    <p style={{ fontSize: 15, fontWeight: 700, color: effectiveShipping === 0 ? "#1f6b2a" : "#0a2a15" }}>
                       {effectiveShipping === 0 ? "Free" : `$${(effectiveShipping / 100).toFixed(2)}`}
                     </p>
                   </div>
@@ -473,32 +474,32 @@ export default function CheckoutPage() {
                       disabled={!wrapUnlocked}
                       style={{
                         width: "100%", textAlign: "left", display: "flex", alignItems: "center", gap: 16, padding: "16px 18px", borderRadius: 14,
-                        background: wrapSelected ? "rgba(47,155,47,0.10)" : "rgba(255,255,255,0.03)",
-                        border: `1px solid ${wrapSelected ? "rgba(47,155,47,0.6)" : "rgba(255,255,255,0.12)"}`,
+                        background: wrapSelected ? "rgba(31,107,42,0.1)" : "rgba(255,255,255,0.58)",
+                        border: `1px solid ${wrapSelected ? "rgba(31,107,42,0.6)" : "rgba(10,42,21,0.13)"}`,
                         cursor: wrapUnlocked ? "pointer" : "not-allowed", opacity: wrapUnlocked ? 1 : 0.6,
                         transition: "all 0.2s", fontFamily: "inherit",
                       }}
                     >
-                      <div style={{ width: 18, height: 18, borderRadius: 5, border: `2px solid ${wrapSelected ? "#2f9b2f" : "rgba(255,255,255,0.35)"}`, background: wrapSelected ? "#2f9b2f" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                      <div style={{ width: 18, height: 18, borderRadius: 5, border: `2px solid ${wrapSelected ? "#1f6b2a" : "rgba(10,42,21,0.35)"}`, background: wrapSelected ? "#1f6b2a" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                         {wrapSelected && <Check style={{ width: 12, height: 12, color: "#fff" }} />}
                       </div>
-                      <Gift style={{ width: 18, height: 18, color: wrapSelected ? "#4ade80" : "rgba(255,255,255,0.4)", flexShrink: 0 }} />
+                      <Gift style={{ width: 18, height: 18, color: wrapSelected ? "#1f6b2a" : "rgba(10,42,21,0.72)", flexShrink: 0 }} />
                       <div style={{ flex: 1 }}>
-                        <p style={{ fontSize: 14, fontWeight: 700, color: "#fff" }}>Wrapped, ready for under the tree</p>
-                        <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 2 }}>
+                        <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15" }}>Wrapped, ready for under the tree</p>
+                        <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", marginTop: 2 }}>
                           {wrapUnlocked
                             ? "Your whole order comes gift-wrapped in Nine2Five wrapping paper."
                             : `Add ${GIFT_WRAP_MIN_PAIRS - totalPairs} more pair${GIFT_WRAP_MIN_PAIRS - totalPairs === 1 ? "" : "s"} to unlock gift wrap (minimum ${GIFT_WRAP_MIN_PAIRS} pairs).`}
                         </p>
                       </div>
-                      <p style={{ fontSize: 14, fontWeight: 700, color: "#2f9b2f" }}>Free</p>
+                      <p style={{ fontSize: 15, fontWeight: 700, color: "#1f6b2a" }}>Free</p>
                     </button>
                   </div>
                 )}
 
                 <div style={{ display: "flex", gap: 12, marginTop: 4 }}>
-                  <button type="button" onClick={() => setStep(1)} style={{ padding: "14px 28px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.18)", color: "#fff", fontWeight: 700, fontSize: 13, textTransform: "uppercase", letterSpacing: "0.1em", background: "none", cursor: "pointer" }}>Back</button>
-                  <button type="button" onClick={() => setStep(3)} style={{ flex: 1, height: 52, borderRadius: 999, background: "#2f9b2f", color: "#fff", fontWeight: 900, fontSize: 14, textTransform: "uppercase", letterSpacing: "0.12em", border: "none", cursor: "pointer" }}>Continue to Payment</button>
+                  <button type="button" onClick={() => setStep(1)} style={{ padding: "14px 28px", borderRadius: 999, border: "1px solid rgba(10,42,21,0.18)", color: "#0a2a15", fontWeight: 700, fontSize: 15, background: "none", cursor: "pointer" }}>Back</button>
+                  <button type="button" onClick={() => setStep(3)} style={{ flex: 1, height: 52, borderRadius: 999, background: "#1f6b2a", color: "#fff", fontWeight: 700, fontSize: 15, border: "none", cursor: "pointer" }}>Continue to Payment</button>
                 </div>
               </div>
             )}
@@ -506,88 +507,86 @@ export default function CheckoutPage() {
             {/* STEP 3 — Payment */}
             {step === 3 && (
               <>
-                {loading && <div style={{ display: "flex", justifyContent: "center", padding: "48px 0" }}><Loader2 style={{ width: 24, height: 24, color: "#2f9b2f" }} className="animate-spin" /></div>}
+                {loading && <div style={{ display: "flex", justifyContent: "center", padding: "48px 0" }}><Loader2 style={{ width: 24, height: 24, color: "#1f6b2a" }} className="animate-spin" /></div>}
                 {clientSecret && !loading && (
                   <Elements stripe={stripePromise} options={{ clientSecret, appearance: {
-                    theme: "night",
+                    theme: "stripe",
                     variables: {
-                      colorPrimary: "#3a7722",
-                      colorBackground: "#0d1f12",
-                      colorText: "#fafafa",
-                      colorTextSecondary: "rgba(255,255,255,0.45)",
-                      colorTextPlaceholder: "rgba(255,255,255,0.25)",
-                      colorDanger: "#ef4444",
-                      colorIconTab: "rgba(255,255,255,0.5)",
-                      colorIconTabSelected: "#3a7722",
-                      colorLogo: "light",
+                      colorPrimary: "#1f6b2a",
+                      colorBackground: "#ffffff",
+                      colorText: "#0a2a15",
+                      colorTextSecondary: "#3d5645",
+                      colorTextPlaceholder: "#5c7263",
+                      colorDanger: "#b3261e",
+                      colorIconTab: "rgba(10,42,21,0.5)",
+                      colorIconTabSelected: "#1f6b2a",
+                      colorLogo: "dark",
                       fontFamily: "inherit",
                       borderRadius: "12px",
                       spacingUnit: "4px",
                     },
                     rules: {
                       ".Tab": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(255,255,255,0.08)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(10,42,21,0.13)",
                         borderRadius: "12px",
                         boxShadow: "none",
                       },
                       ".Tab:hover": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(255,255,255,0.18)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(10,42,21,0.18)",
                         boxShadow: "none",
                       },
                       ".Tab--selected": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(58,119,34,0.6)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(31,107,42,0.6)",
                         boxShadow: "none",
                       },
                       ".Input": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(255,255,255,0.08)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(10,42,21,0.13)",
                         borderRadius: "12px",
                         boxShadow: "none",
-                        color: "#fafafa",
+                        color: "#0a2a15",
                       },
                       ".Input:focus": {
-                        border: "1px solid rgba(58,119,34,0.7)",
+                        border: "1px solid rgba(31,107,42,0.7)",
                         boxShadow: "none",
                       },
                       ".Label": {
-                        color: "rgba(255,255,255,0.45)",
-                        fontSize: "11px",
-                        letterSpacing: "0.06em",
-                        textTransform: "uppercase",
+                        color: "rgba(10,42,21,0.72)",
+                        fontSize: "14px",
                       },
                       ".Block": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(255,255,255,0.08)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(10,42,21,0.13)",
                         borderRadius: "12px",
                         boxShadow: "none",
                       },
                       ".AccordionItem": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(255,255,255,0.08)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(10,42,21,0.13)",
                         borderRadius: "12px",
                         boxShadow: "none",
                       },
                       ".AccordionItem:hover": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(255,255,255,0.18)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(10,42,21,0.18)",
                       },
                       ".AccordionItem--selected": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(58,119,34,0.6)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(31,107,42,0.6)",
                         boxShadow: "none",
                       },
                       ".PickerItem": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(255,255,255,0.08)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(10,42,21,0.13)",
                         borderRadius: "12px",
                         boxShadow: "none",
                       },
                       ".PickerItem--selected": {
-                        backgroundColor: "#0d1f12",
-                        border: "1px solid rgba(58,119,34,0.6)",
+                        backgroundColor: "#fbfdf8",
+                        border: "1px solid rgba(31,107,42,0.6)",
                         boxShadow: "none",
                       },
                     },
@@ -600,63 +599,63 @@ export default function CheckoutPage() {
           </div>
 
           {/* ── Right column: order summary ── */}
-          <div style={{ padding: 32, borderRadius: 22, background: "rgba(7,24,14,0.88)", border: "1px solid rgba(255,255,255,0.10)", position: "sticky", top: 96 }}>
-            <p style={{ fontSize: 13, fontWeight: 900, color: "rgba(255,255,255,0.5)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 24 }}>Order Summary</p>
+          <div style={{ padding: 32, borderRadius: 22, background: "rgba(251,253,248,0.9)", border: "1px solid rgba(10,42,21,0.13)", position: "sticky", top: 96 }}>
+            <p style={{ fontSize: 15, fontWeight: 700, color: "rgba(10,42,21,0.72)", marginBottom: 24 }}>Order Summary</p>
 
             {/* Products */}
             <div style={{ marginBottom: 20 }}>
               {items.map((item) => (
-                <div key={`${item.productId}-${item.size}`} style={{ display: "grid", gridTemplateColumns: "64px 1fr auto", gap: 14, alignItems: "center", paddingBottom: 16, marginBottom: 16, borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+                <div key={`${item.productId}-${item.size}`} style={{ display: "grid", gridTemplateColumns: "64px 1fr auto", gap: 14, alignItems: "center", paddingBottom: 16, marginBottom: 16, borderBottom: "1px solid rgba(10,42,21,0.13)" }}>
                   <div style={{ position: "relative", width: 64, height: 64, flexShrink: 0 }}>
-                    <div style={{ width: 64, height: 64, borderRadius: 12, overflow: "hidden", background: "#0d1f12" }}>
-                      {item.imageUrl && <Image src={item.imageUrl} alt={item.productName} fill className="object-cover" />}
+                    <div style={{ width: 64, height: 64, borderRadius: 12, overflow: "hidden", background: "#fbfdf8" }}>
+                      <SockTile name={item.productName} photo={item.imageUrl} sizes="64px" />
                     </div>
                     {item.quantity > 1 && (
-                      <span style={{ position: "absolute", top: -5, right: -5, width: 20, height: 20, borderRadius: "50%", background: "#2f9b2f", color: "#fff", fontSize: 10, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid #07180E" }}>{item.quantity}</span>
+                      <span style={{ position: "absolute", top: -5, right: -5, width: 20, height: 20, borderRadius: "50%", background: "#1f6b2a", color: "#fff", fontSize: 14, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid #fbfdf8" }}>{item.quantity}</span>
                     )}
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <p style={{ fontSize: 13, fontWeight: 700, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.productName}</p>
-                    <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", marginTop: 3 }}>Size {item.size} · Qty {item.quantity}</p>
+                    <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.productName}</p>
+                    <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", marginTop: 3 }}>Size {item.size} · Qty {item.quantity}</p>
                   </div>
-                  <p style={{ fontSize: 13, fontWeight: 700, color: "#fff" }}>${((item.price * item.quantity) / 100).toFixed(2)}</p>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15" }}>${((item.price * item.quantity) / 100).toFixed(2)}</p>
                 </div>
               ))}
             </div>
 
             {/* Totals */}
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-              <span style={{ fontSize: 14, color: "rgba(255,255,255,0.6)" }}>Subtotal</span>
-              <span style={{ fontSize: 14, color: "#fff" }}>${(total / 100).toFixed(2)}</span>
+              <span style={{ fontSize: 15, color: "rgba(10,42,21,0.72)" }}>Subtotal</span>
+              <span style={{ fontSize: 15, color: "#0a2a15" }}>${(total / 100).toFixed(2)}</span>
             </div>
             {bundleDiscount > 0 && (
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-                <span style={{ fontSize: 14, color: "#2f9b2f" }}>{boxingDayOn() ? "Boxing Day: 3 for $50" : "3 for $50 deal"}</span>
-                <span style={{ fontSize: 14, color: "#2f9b2f" }}>−${(bundleDiscount / 100).toFixed(2)}</span>
+                <span style={{ fontSize: 15, color: "#1f6b2a" }}>{boxingDayOn() ? "Boxing Day: 3 for $50" : "3 for $50 deal"}</span>
+                <span style={{ fontSize: 15, color: "#1f6b2a" }}>−${(bundleDiscount / 100).toFixed(2)}</span>
               </div>
             )}
             {discounts.map((d) => (
               <div key={d.code} style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-                <span style={{ fontSize: 14, color: "#2f9b2f", display: "flex", alignItems: "center", gap: 6 }}><Tag style={{ width: 12, height: 12 }} />{d.code}</span>
-                <span style={{ fontSize: 14, color: "#2f9b2f" }}>{d.amount > 0 ? `−$${(d.amount / 100).toFixed(2)}` : "Free ship"}</span>
+                <span style={{ fontSize: 15, color: "#1f6b2a", display: "flex", alignItems: "center", gap: 6 }}><Tag style={{ width: 12, height: 12 }} />{d.code}</span>
+                <span style={{ fontSize: 15, color: "#1f6b2a" }}>{d.amount > 0 ? `−$${(d.amount / 100).toFixed(2)}` : "Free ship"}</span>
               </div>
             ))}
             {wrapSelected && (
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-                <span style={{ fontSize: 14, color: "#2f9b2f", display: "flex", alignItems: "center", gap: 6 }}><Gift style={{ width: 13, height: 13 }} />Gift wrap</span>
-                <span style={{ fontSize: 14, color: "#2f9b2f" }}>Free</span>
+                <span style={{ fontSize: 15, color: "#1f6b2a", display: "flex", alignItems: "center", gap: 6 }}><Gift style={{ width: 13, height: 13 }} />Gift wrap</span>
+                <span style={{ fontSize: 15, color: "#1f6b2a" }}>Free</span>
               </div>
             )}
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16 }}>
-              <span style={{ fontSize: 14, color: "rgba(255,255,255,0.6)" }}>Shipping</span>
-              <span style={{ fontSize: 14, color: isBulk ? "#f87171" : effectiveShipping === 0 ? "#2f9b2f" : "#fff" }}>
+              <span style={{ fontSize: 15, color: "rgba(10,42,21,0.72)" }}>Shipping</span>
+              <span style={{ fontSize: 15, color: isBulk ? "#b3261e" : effectiveShipping === 0 ? "#1f6b2a" : "#0a2a15" }}>
                 {isBulk ? "Contact us" : effectiveShipping === 0 ? "Free" : `$${(effectiveShipping / 100).toFixed(2)}`}
               </span>
             </div>
             {!isBulk && (
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 20, marginTop: 6, borderTop: "1px solid rgba(255,255,255,0.12)", fontSize: 24, fontWeight: 900, color: "#fff", letterSpacing: "-0.01em" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 20, marginTop: 6, borderTop: "1px solid rgba(10,42,21,0.13)", fontSize: 24, fontWeight: 700, color: "#0a2a15", letterSpacing: "-0.01em" }}>
                 <span>Total</span>
-                <span style={{ color: "#fff" }}>${(orderTotal / 100).toFixed(2)} <span style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.5)", letterSpacing: 0 }}>NZD</span></span>
+                <span style={{ color: "#0a2a15" }}>${(orderTotal / 100).toFixed(2)} <span style={{ fontSize: 15, fontWeight: 600, color: "rgba(10,42,21,0.72)", letterSpacing: 0 }}>NZD</span></span>
               </div>
             )}
 
@@ -669,24 +668,24 @@ export default function CheckoutPage() {
                 disabled={!wrapUnlocked}
                 style={{
                   width: "100%", marginTop: 20, display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderRadius: 14, textAlign: "left", fontFamily: "inherit",
-                  background: wrapSelected ? "rgba(47,155,47,0.14)" : "rgba(255,255,255,0.04)",
-                  border: `1px solid ${wrapSelected ? "rgba(47,155,47,0.6)" : "rgba(255,255,255,0.14)"}`,
+                  background: wrapSelected ? "rgba(31,107,42,0.14)" : "rgba(255,255,255,0.59)",
+                  border: `1px solid ${wrapSelected ? "rgba(31,107,42,0.6)" : "rgba(10,42,21,0.14)"}`,
                   cursor: wrapUnlocked ? "pointer" : "not-allowed", opacity: wrapUnlocked ? 1 : 0.65, transition: "all 0.2s",
                 }}
               >
-                <Gift style={{ width: 18, height: 18, color: wrapSelected ? "#4ade80" : "rgba(255,255,255,0.5)", flexShrink: 0 }} />
+                <Gift style={{ width: 18, height: 18, color: wrapSelected ? "#1f6b2a" : "rgba(10,42,21,0.72)", flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: 13, fontWeight: 800, color: "#fff", margin: 0 }}>{wrapSelected ? "Socks will be wrapped" : "Wrap socks"}</p>
-                  <p style={{ fontSize: 11, color: "rgba(255,255,255,0.5)", margin: "2px 0 0" }}>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15", margin: 0 }}>{wrapSelected ? "Socks will be wrapped" : "Wrap socks"}</p>
+                  <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", margin: "2px 0 0" }}>
                     {wrapUnlocked ? "Free gift wrap on your whole order." : `Add ${GIFT_WRAP_MIN_PAIRS - totalPairs} more pair${GIFT_WRAP_MIN_PAIRS - totalPairs === 1 ? "" : "s"} (minimum ${GIFT_WRAP_MIN_PAIRS} pairs).`}
                   </p>
                 </div>
-                <span style={{ fontSize: 12, fontWeight: 700, color: "#2f9b2f" }}>{wrapSelected ? "On" : "Free"}</span>
+                <span style={{ fontSize: 14, fontWeight: 700, color: "#1f6b2a" }}>{wrapSelected ? "On" : "Free"}</span>
               </button>
             )}
 
             {/* Discount code */}
-            <div style={{ marginTop: 20, paddingTop: 20, borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+            <div style={{ marginTop: 20, paddingTop: 20, borderTop: "1px solid rgba(10,42,21,0.13)" }}>
               <DiscountInput subtotal={total} discounts={discounts} onApply={(d) => setDiscounts(prev => [...prev, d])} onRemove={(code) => setDiscounts(prev => prev.filter(d => d.code !== code))} />
             </div>
           </div>
@@ -741,31 +740,31 @@ function DiscountInput({
         <div key={d.code} style={{
           display: "flex", alignItems: "center", justifyContent: "space-between",
           padding: "12px 16px", borderRadius: 14,
-          background: "rgba(47,155,47,0.08)",
-          border: "1px solid rgba(47,155,47,0.28)",
+          background: "rgba(31,107,42,0.1)",
+          border: "1px solid rgba(31,107,42,0.28)",
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{
               width: 22, height: 22, borderRadius: "50%",
-              background: "rgba(47,155,47,0.18)", border: "1px solid rgba(47,155,47,0.4)",
+              background: "rgba(31,107,42,0.18)", border: "1px solid rgba(31,107,42,0.4)",
               display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
             }}>
-              <Check style={{ width: 11, height: 11, color: "#2f9b2f" }} />
+              <Check style={{ width: 11, height: 11, color: "#1f6b2a" }} />
             </div>
             <div>
-              <span style={{ fontSize: 13, fontWeight: 800, color: "#fff", fontFamily: "monospace", letterSpacing: "0.06em" }}>
+              <span style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15", fontFamily: "monospace", }}>
                 {d.code}
               </span>
-              <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 600, color: "#2f9b2f" }}>
+              <span style={{ marginLeft: 8, fontSize: 14, fontWeight: 600, color: "#1f6b2a" }}>
                 {d.free_shipping ? "Free shipping" : `−$${(d.amount / 100).toFixed(2)}`}
               </span>
             </div>
           </div>
           <button
             onClick={() => onRemove(d.code)}
-            style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.3)", padding: 4, display: "flex", alignItems: "center", borderRadius: 6, transition: "color 0.2s" }}
-            onMouseEnter={e => (e.currentTarget.style.color = "#f87171")}
-            onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.3)")}
+            style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(10,42,21,0.72)", padding: 4, display: "flex", alignItems: "center", borderRadius: 6, transition: "color 0.2s" }}
+            onMouseEnter={e => (e.currentTarget.style.color = "#b3261e")}
+            onMouseLeave={e => (e.currentTarget.style.color = "rgba(10,42,21,0.72)")}
           >
             <X style={{ width: 14, height: 14 }} />
           </button>
@@ -780,22 +779,21 @@ function DiscountInput({
             placeholder="Discount code"
             style={{
               flex: 1, height: 48, padding: "0 16px", borderRadius: 12,
-              background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.10)",
-              color: "#fff", fontSize: 14, outline: "none",
+              background: "rgba(255,255,255,0.59)", border: "1px solid rgba(10,42,21,0.13)",
+              color: "#0a2a15", fontSize: 15, outline: "none",
               fontFamily: "monospace", letterSpacing: "0.04em",
               transition: "border-color 0.2s",
             }}
-            onFocus={e => (e.currentTarget.style.borderColor = "rgba(47,155,47,0.5)")}
-            onBlur={e => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.10)")}
+            onFocus={e => (e.currentTarget.style.borderColor = "rgba(31,107,42,0.5)")}
+            onBlur={e => (e.currentTarget.style.borderColor = "rgba(10,42,21,0.13)")}
           />
           <button
             onClick={apply}
             disabled={loading || !code.trim()}
             style={{
               height: 48, padding: "0 20px", borderRadius: 12,
-              background: loading || !code.trim() ? "rgba(47,155,47,0.35)" : "#2f9b2f",
-              color: "#fff", fontWeight: 800, fontSize: 13,
-              letterSpacing: "0.06em", textTransform: "uppercase",
+              background: loading || !code.trim() ? "rgba(10,42,21,0.13)" : "#1f6b2a",
+              color: loading || !code.trim() ? "#3d5645" : "#fff", fontWeight: 700, fontSize: 15,
               border: "none", cursor: loading || !code.trim() ? "not-allowed" : "pointer",
               transition: "background 0.2s", display: "flex", alignItems: "center",
             }}
@@ -804,7 +802,7 @@ function DiscountInput({
           </button>
         </div>
         {error && (
-          <p style={{ fontSize: 12, color: "#f87171", padding: "8px 12px", background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.15)", borderRadius: 10 }}>
+          <p style={{ fontSize: 14, color: "#b3261e", padding: "8px 12px", background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.15)", borderRadius: 10 }}>
             {error}
           </p>
         )}
@@ -956,29 +954,29 @@ function PaymentStep({
   return (
     <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       {/* Delivery summary pill */}
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 14, padding: "14px 18px", borderRadius: 16, background: "rgba(7,24,14,0.82)", border: "1px solid rgba(255,255,255,0.08)", fontSize: 14 }}>
-        <MapPin style={{ width: 16, height: 16, color: "rgba(255,255,255,0.4)", marginTop: 2, flexShrink: 0 }} />
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 14, padding: "14px 18px", borderRadius: 16, background: "rgba(251,253,248,0.9)", border: "1px solid rgba(10,42,21,0.13)", fontSize: 15 }}>
+        <MapPin style={{ width: 16, height: 16, color: "rgba(10,42,21,0.72)", marginTop: 2, flexShrink: 0 }} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <p style={{ color: "#fff", fontWeight: 600, marginBottom: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{address.first_name} {address.last_name}</p>
-          <p style={{ color: "rgba(255,255,255,0.4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{address.line1}, {address.city} {address.postcode}</p>
-          <p style={{ color: "rgba(255,255,255,0.4)" }}>{email}</p>
+          <p style={{ color: "#0a2a15", fontWeight: 600, marginBottom: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{address.first_name} {address.last_name}</p>
+          <p style={{ color: "rgba(10,42,21,0.72)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{address.line1}, {address.city} {address.postcode}</p>
+          <p style={{ color: "rgba(10,42,21,0.72)" }}>{email}</p>
         </div>
-        <button type="button" onClick={onBack} style={{ fontSize: 12, color: "#3a7722", background: "none", border: "none", cursor: "pointer", flexShrink: 0 }}>
+        <button type="button" onClick={onBack} style={{ fontSize: 14, color: "#1f6b2a", background: "none", border: "none", cursor: "pointer", flexShrink: 0 }}>
           Change
         </button>
       </div>
       {giftWrap && (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 18px", borderRadius: 14, background: "rgba(47,155,47,0.08)", border: "1px solid rgba(47,155,47,0.3)", fontSize: 13, color: "#fff" }}>
-          <Gift style={{ width: 16, height: 16, color: "#4ade80", flexShrink: 0 }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 18px", borderRadius: 14, background: "rgba(31,107,42,0.1)", border: "1px solid rgba(31,107,42,0.3)", fontSize: 15, color: "#0a2a15" }}>
+          <Gift style={{ width: 16, height: 16, color: "#1f6b2a", flexShrink: 0 }} />
           <span><strong>Gift wrap added.</strong> Your order will arrive wrapped and ready to give.</span>
         </div>
       )}
 
       {/* Payment card */}
-      <div style={{ padding: 24, borderRadius: 18, background: "rgba(7,24,14,0.82)", border: "1px solid rgba(255,255,255,0.08)" }}>
-        <p style={{ fontSize: 11, fontWeight: 900, color: "rgba(255,255,255,0.45)", letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 20 }}>Payment</p>
+      <div style={{ padding: 24, borderRadius: 18, background: "rgba(251,253,248,0.9)", border: "1px solid rgba(10,42,21,0.13)" }}>
+        <p style={{ fontSize: 14, fontWeight: 700, color: "rgba(10,42,21,0.72)", marginBottom: 20 }}>Payment</p>
         {preparing ? (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, padding: "24px 0", color: "rgba(255,255,255,0.5)", fontSize: 13 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, padding: "24px 0", color: "rgba(10,42,21,0.72)", fontSize: 15 }}>
             <Loader2 style={{ width: 16, height: 16 }} className="animate-spin" /> Preparing secure payment…
           </div>
         ) : (
@@ -987,7 +985,7 @@ function PaymentStep({
       </div>
 
       {error && (
-        <p style={{ fontSize: 13, color: "#f87171", background: "rgba(239,68,68,0.08)", padding: "12px 16px", borderRadius: 12, border: "1px solid rgba(239,68,68,0.2)" }}>{error}</p>
+        <p style={{ fontSize: 15, color: "#b3261e", background: "rgba(239,68,68,0.08)", padding: "12px 16px", borderRadius: 12, border: "1px solid rgba(239,68,68,0.2)" }}>{error}</p>
       )}
 
       {/* Action buttons */}
@@ -995,21 +993,21 @@ function PaymentStep({
         <button
           type="button"
           onClick={onBack}
-          style={{ padding: "14px 28px", borderRadius: 999, border: "1px solid rgba(255,255,255,0.18)", color: "#fff", fontWeight: 700, fontSize: 13, textTransform: "uppercase", letterSpacing: "0.1em", background: "none", cursor: "pointer", transition: "border-color 0.2s, background 0.2s" }}
+          style={{ padding: "14px 28px", borderRadius: 999, border: "1px solid rgba(10,42,21,0.18)", color: "#0a2a15", fontWeight: 700, fontSize: 15, background: "none", cursor: "pointer", transition: "border-color 0.2s, background 0.2s" }}
         >
           Back
         </button>
         <button
           type="submit"
           disabled={submitting || !stripe || preparing}
-          style={{ flex: 1, height: 52, borderRadius: 999, background: (submitting || preparing) ? "rgba(47,155,47,0.5)" : "#3a7722", color: "#fff", fontWeight: 900, fontSize: 14, textTransform: "uppercase", letterSpacing: "0.12em", border: "none", cursor: (submitting || preparing) ? "not-allowed" : "pointer", transition: "background 0.2s", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+          style={{ flex: 1, height: 52, borderRadius: 999, background: (submitting || preparing) ? "rgba(31,107,42,0.5)" : "#1f6b2a", color: "#fff", fontWeight: 700, fontSize: 15, border: "none", cursor: (submitting || preparing) ? "not-allowed" : "pointer", transition: "background 0.2s", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
         >
           {submitting ? (
             <>
               <Loader2 style={{ width: 16, height: 16 }} className="animate-spin" /> Processing…
             </>
           ) : (
-            "Pay Now"
+            "Pay now"
           )}
         </button>
       </div>

@@ -22,13 +22,13 @@ function Slider({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontSize: 14, color: "rgba(255,255,255,0.7)", fontWeight: 500 }}>{label}</span>
-        <span style={{ fontSize: 15, fontWeight: 700, color: "#4ade80", minWidth: 56, textAlign: "right" }}>
+        <span style={{ fontSize: 15, color: "rgba(10,42,21,0.8)", fontWeight: 500 }}>{label}</span>
+        <span style={{ fontSize: 15, fontWeight: 700, color: "#1f6b2a", minWidth: 56, textAlign: "right" }}>
           {format ? format(value) : value}
         </span>
       </div>
-      <div style={{ position: "relative", height: 8, borderRadius: 99, background: "rgba(255,255,255,0.12)" }}>
-        <div style={{ position: "absolute", left: 0, top: 0, height: "100%", borderRadius: 99, background: "linear-gradient(90deg,#2E8B28,#4ade80)", width: `${pct}%`, transition: "width 0.05s" }} />
+      <div style={{ position: "relative", height: 8, borderRadius: 99, background: "rgba(255,255,255,0.67)" }}>
+        <div style={{ position: "absolute", left: 0, top: 0, height: "100%", borderRadius: 99, background: "linear-gradient(90deg,#1f6b2a,#1f6b2a)", width: `${pct}%`, transition: "width 0.05s" }} />
         <input
           type="range" min={min} max={max} value={value}
           onChange={e => onChange(Number(e.target.value))}
@@ -38,8 +38,8 @@ function Slider({
           position: "absolute", top: "50%", transform: "translateY(-50%)",
           left: `calc(${pct}% - 11px)`,
           width: 22, height: 22, borderRadius: "50%",
-          background: "#fff", border: "3px solid #2E8B28",
-          boxShadow: "0 2px 8px rgba(0,0,0,0.4)",
+          background: "#fff", border: "3px solid #1f6b2a",
+          boxShadow: "0 2px 8px rgba(10,42,21,0.14)",
           pointerEvents: "none", transition: "left 0.05s",
         }} />
       </div>
@@ -54,19 +54,19 @@ function Toggle({ label, value, onChange }: { label: string; value: boolean; onC
       style={{
         display: "flex", alignItems: "center", justifyContent: "space-between",
         width: "100%", padding: "14px 18px", borderRadius: 14, cursor: "pointer",
-        background: value ? "rgba(46,139,40,0.2)" : "rgba(255,255,255,0.05)",
-        border: `1.5px solid ${value ? "rgba(74,222,128,0.5)" : "rgba(255,255,255,0.12)"}`,
+        background: value ? "rgba(31,107,42,0.2)" : "rgba(255,255,255,0.6)",
+        border: `1.5px solid ${value ? "rgba(74,222,128,0.5)" : "rgba(10,42,21,0.13)"}`,
         transition: "all 0.15s",
       }}
     >
-      <span style={{ fontSize: 14, fontWeight: 500, color: value ? "#fff" : "rgba(255,255,255,0.75)" }}>{label}</span>
+      <span style={{ fontSize: 15, fontWeight: 500, color: value ? "#0a2a15" : "rgba(10,42,21,0.85)" }}>{label}</span>
       <div style={{
         width: 44, height: 24, borderRadius: 99, position: "relative",
-        background: value ? "#2E8B28" : "rgba(255,255,255,0.18)", transition: "background 0.2s", flexShrink: 0,
+        background: value ? "#1f6b2a" : "rgba(255,255,255,0.73)", transition: "background 0.2s", flexShrink: 0,
       }}>
         <div style={{
           position: "absolute", top: 3, width: 18, height: 18, borderRadius: "50%",
-          background: "#fff", boxShadow: "0 1px 4px rgba(0,0,0,0.3)",
+          background: "#fff", boxShadow: "0 1px 4px rgba(10,42,21,0.1)",
           left: value ? 23 : 3, transition: "left 0.2s",
         }} />
       </div>
@@ -93,10 +93,10 @@ function MultiChoice({ options, selected, onChange, multi = true }: {
           <button key={opt.value} type="button" onClick={() => toggle(opt.value)} style={{
             display: "flex", alignItems: "center", gap: 6,
             padding: "9px 16px", borderRadius: 99, cursor: "pointer",
-            fontSize: 13, fontWeight: 600,
-            background: active ? "#2E8B28" : "rgba(255,255,255,0.06)",
-            border: `1.5px solid ${active ? "#4ade80" : "rgba(255,255,255,0.15)"}`,
-            color: active ? "#fff" : "rgba(255,255,255,0.7)",
+            fontSize: 15, fontWeight: 600,
+            background: active ? "#1f6b2a" : "rgba(255,255,255,0.61)",
+            border: `1.5px solid ${active ? "#1f6b2a" : "rgba(10,42,21,0.15)"}`,
+            color: active ? "#fff" : "#0a2a15",
             transition: "all 0.12s",
           }}>
             {opt.icon && <span style={{ fontSize: 15 }}>{opt.icon}</span>}
@@ -115,18 +115,18 @@ function FieldInput({ label, placeholder, value, onChange, type = "text", hint }
   const [focused, setFocused] = useState(false);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <label style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.85)" }}>{label}</label>
-      {hint && <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", marginTop: -2 }}>{hint}</p>}
+      <label style={{ fontSize: 15, fontWeight: 600, color: "rgba(10,42,21,0.95)" }}>{label}</label>
+      {hint && <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", marginTop: -2 }}>{hint}</p>}
       <input
         type={type} value={value} onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         style={{
-          width: "100%", height: 48, padding: "0 16px", borderRadius: 12, fontSize: 14,
-          background: "rgba(255,255,255,0.07)",
-          border: `1.5px solid ${focused ? "#4ade80" : "rgba(255,255,255,0.15)"}`,
+          width: "100%", height: 48, padding: "0 16px", borderRadius: 12, fontSize: 15,
+          background: "rgba(255,255,255,0.62)",
+          border: `1.5px solid ${focused ? "#1f6b2a" : "rgba(10,42,21,0.15)"}`,
           boxShadow: focused ? "0 0 0 3px rgba(74,222,128,0.15)" : "none",
-          color: "#fff", outline: "none", transition: "all 0.15s",
+          color: "#0a2a15", outline: "none", transition: "all 0.15s",
         }}
       />
     </div>
@@ -139,18 +139,18 @@ function FieldTextarea({ label, placeholder, value, onChange, hint }: {
   const [focused, setFocused] = useState(false);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <label style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.85)" }}>{label}</label>
-      {hint && <p style={{ fontSize: 12, color: "rgba(255,255,255,0.4)", marginTop: -2 }}>{hint}</p>}
+      <label style={{ fontSize: 15, fontWeight: 600, color: "rgba(10,42,21,0.95)" }}>{label}</label>
+      {hint && <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", marginTop: -2 }}>{hint}</p>}
       <textarea
         value={value} onChange={e => onChange(e.target.value)}
         placeholder={placeholder} rows={4}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         style={{
-          width: "100%", padding: "14px 16px", borderRadius: 12, fontSize: 14, lineHeight: 1.6,
-          background: "rgba(255,255,255,0.07)",
-          border: `1.5px solid ${focused ? "#4ade80" : "rgba(255,255,255,0.15)"}`,
+          width: "100%", padding: "14px 16px", borderRadius: 12, fontSize: 15, lineHeight: 1.6,
+          background: "rgba(255,255,255,0.62)",
+          border: `1.5px solid ${focused ? "#1f6b2a" : "rgba(10,42,21,0.15)"}`,
           boxShadow: focused ? "0 0 0 3px rgba(74,222,128,0.15)" : "none",
-          color: "#fff", outline: "none", resize: "vertical", transition: "all 0.15s",
+          color: "#0a2a15", outline: "none", resize: "vertical", transition: "all 0.15s",
         }}
       />
     </div>
@@ -162,18 +162,18 @@ function Section({ step, title, subtitle, children }: {
 }) {
   return (
     <div style={{
-      borderRadius: 18, padding: "28px 28px", border: "1px solid rgba(255,255,255,0.08)",
-      background: "rgba(0,0,0,0.25)", display: "flex", flexDirection: "column", gap: 22,
+      borderRadius: 18, padding: "28px 28px", border: "1px solid rgba(10,42,21,0.13)",
+      background: "#fbfdf8", display: "flex", flexDirection: "column", gap: 22,
     }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 14 }}>
         <div style={{
-          width: 32, height: 32, borderRadius: "50%", background: "#2E8B28",
+          width: 32, height: 32, borderRadius: "50%", background: "#1f6b2a",
           display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: 13, fontWeight: 800, color: "#fff", flexShrink: 0, marginTop: 2,
+          fontSize: 15, fontWeight: 700, color: "#fff", flexShrink: 0, marginTop: 2,
         }}>{step}</div>
         <div>
-          <h2 style={{ fontSize: 18, fontWeight: 800, color: "#fff", lineHeight: 1.2, fontFamily: "var(--font-outfit)" }}>{title}</h2>
-          {subtitle && <p style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginTop: 4, lineHeight: 1.5 }}>{subtitle}</p>}
+          <h2 style={{ fontSize: 18, fontWeight: 700, color: "#0a2a15", lineHeight: 1.2, fontFamily: "var(--font-outfit)" }}>{title}</h2>
+          {subtitle && <p style={{ fontSize: 15, color: "rgba(10,42,21,0.72)", marginTop: 4, lineHeight: 1.5 }}>{subtitle}</p>}
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
@@ -185,7 +185,7 @@ function Section({ step, title, subtitle, children }: {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.8)", marginBottom: 8 }}>{children}</p>
+    <p style={{ fontSize: 15, fontWeight: 600, color: "rgba(10,42,21,0.9)", marginBottom: 8 }}>{children}</p>
   );
 }
 
@@ -361,13 +361,13 @@ export default function AmbassadorForm() {
         padding: "40px 20px", background: "var(--background)",
       }}>
         <div style={{ fontSize: 64, marginBottom: 24 }}>🤙</div>
-        <h1 style={{ fontSize: 36, fontWeight: 900, color: "#fff", fontFamily: "var(--font-outfit)", marginBottom: 16 }}>
+        <h1 style={{ fontSize: 36, fontWeight: 700, color: "#0a2a15", fontFamily: "var(--font-outfit)", marginBottom: 16 }}>
           Thank You for Applying
         </h1>
-        <p style={{ fontSize: 16, color: "rgba(255,255,255,0.6)", maxWidth: 400, lineHeight: 1.7, marginBottom: 32 }}>
+        <p style={{ fontSize: 16, color: "rgba(10,42,21,0.72)", maxWidth: 400, lineHeight: 1.7, marginBottom: 32 }}>
           We appreciate it, we&apos;ll be in touch within a week or so.
         </p>
-        <p style={{ fontSize: 22, fontWeight: 900, letterSpacing: "0.18em", color: "#2E8B28", fontFamily: "var(--font-outfit)" }}>
+        <p style={{ fontSize: 22, fontWeight: 700, color: "#1f6b2a", fontFamily: "var(--font-outfit)" }}>
           NINE2FIVE
         </p>
       </div>
@@ -386,16 +386,16 @@ export default function AmbassadorForm() {
       {/* ── Header ── */}
       <div style={{ textAlign: "center", maxWidth: 720, width: "100%", marginBottom: 48 }}>
         <p style={{
-          fontSize: 11, fontWeight: 700, letterSpacing: "0.3em", textTransform: "uppercase",
-          color: "#4ade80", marginBottom: 16,
+          fontSize: 14, fontWeight: 700,
+          color: "#1f6b2a", marginBottom: 16,
         }}>Nine2Five</p>
         <h1 style={{
-          fontSize: "clamp(36px, 7vw, 62px)", fontWeight: 900, lineHeight: 1.05,
-          color: "#fff", fontFamily: "var(--font-outfit)", marginBottom: 20,
+          fontSize: "clamp(36px, 7vw, 62px)", fontWeight: 700, lineHeight: 1.05,
+          color: "#0a2a15", fontFamily: "var(--font-outfit)", marginBottom: 20,
         }}>
-          AMBASSADOR<br />APPLICATION
+          Become an ambassador
         </h1>
-        <p style={{ fontSize: 16, color: "rgba(255,255,255,0.55)", lineHeight: 1.65, maxWidth: 480, margin: "0 auto" }}>
+        <p style={{ fontSize: 16, color: "rgba(10,42,21,0.72)", lineHeight: 1.65, maxWidth: 480, margin: "0 auto" }}>
           We&apos;re looking for real people who live the culture. Fill this out and we&apos;ll be in touch.
         </p>
       </div>
@@ -405,11 +405,11 @@ export default function AmbassadorForm() {
         <form
           onSubmit={e => void handleSubmit(e)}
           style={{
-            background: "rgba(8,32,20,0.82)",
-            border: "1px solid rgba(70,190,70,0.22)",
+            background: "#e0ead7",
+            border: "0",
             borderRadius: 24,
             padding: "clamp(22px, 5vw, 48px)",
-            boxShadow: "0 24px 80px rgba(0,0,0,0.4)",
+            boxShadow: "0 24px 80px rgba(10,42,21,0.14)",
             backdropFilter: "blur(14px)",
             display: "flex",
             flexDirection: "column",
@@ -445,9 +445,9 @@ export default function AmbassadorForm() {
               return (
                 <div key={p} style={{
                   borderRadius: 14, padding: "20px 22px", border: "1px solid rgba(74,222,128,0.2)",
-                  background: "rgba(46,139,40,0.08)", display: "flex", flexDirection: "column", gap: 16,
+                  background: "rgba(31,107,42,0.1)", display: "flex", flexDirection: "column", gap: 16,
                 }}>
-                  <p style={{ fontSize: 15, fontWeight: 700, color: "#fff", display: "flex", alignItems: "center", gap: 8 }}>
+                  <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15", display: "flex", alignItems: "center", gap: 8 }}>
                     <span>{pl.icon}</span>{pl.label}
                   </p>
                   <FieldInput
@@ -499,21 +499,21 @@ export default function AmbassadorForm() {
 
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: 14, fontWeight: 600, color: "rgba(255,255,255,0.8)" }}>Audience Gender Split</span>
-                <span style={{ fontSize: 15, fontWeight: 700, color: "#4ade80" }}>
+                <span style={{ fontSize: 15, fontWeight: 600, color: "rgba(10,42,21,0.9)" }}>Audience Gender Split</span>
+                <span style={{ fontSize: 15, fontWeight: 700, color: "#1f6b2a" }}>
                   {genderSplit}% Male · {100 - genderSplit}% Female
                 </span>
               </div>
-              <div style={{ position: "relative", height: 8, borderRadius: 99, background: "rgba(255,255,255,0.12)" }}>
-                <div style={{ position: "absolute", left: 0, top: 0, height: "100%", borderRadius: 99, background: "linear-gradient(90deg,#2E8B28,#4ade80)", width: `${genderSplit}%` }} />
+              <div style={{ position: "relative", height: 8, borderRadius: 99, background: "rgba(255,255,255,0.67)" }}>
+                <div style={{ position: "absolute", left: 0, top: 0, height: "100%", borderRadius: 99, background: "linear-gradient(90deg,#1f6b2a,#1f6b2a)", width: `${genderSplit}%` }} />
                 <input type="range" min={0} max={100} value={genderSplit} onChange={e => setGenderSplit(Number(e.target.value))}
                   style={{ position: "absolute", inset: 0, width: "100%", opacity: 0, cursor: "pointer", height: "100%", margin: 0 }} />
                 <div style={{
                   position: "absolute", top: "50%", transform: "translateY(-50%)",
                   left: `calc(${genderSplit}% - 11px)`,
                   width: 22, height: 22, borderRadius: "50%",
-                  background: "#fff", border: "3px solid #2E8B28",
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.4)", pointerEvents: "none",
+                  background: "#fff", border: "3px solid #1f6b2a",
+                  boxShadow: "0 2px 8px rgba(10,42,21,0.14)", pointerEvents: "none",
                 }} />
               </div>
             </div>
@@ -608,7 +608,7 @@ export default function AmbassadorForm() {
 
           {/* Submit */}
           {submitError && (
-            <p style={{ textAlign: "center", fontSize: 13, color: "#f87171", padding: "8px 0" }}>
+            <p style={{ textAlign: "center", fontSize: 15, color: "#b3261e", padding: "8px 0" }}>
               {submitError}, please try again.
             </p>
           )}
@@ -618,26 +618,25 @@ export default function AmbassadorForm() {
             disabled={submitting}
             style={{
               width: "100%", padding: "18px 24px", borderRadius: 16,
-              background: "linear-gradient(135deg,#2E8B28,#36A832)",
-              color: "#fff", fontSize: 16, fontWeight: 900,
-              letterSpacing: "0.12em", fontFamily: "var(--font-outfit)",
+              background: "linear-gradient(135deg,#1f6b2a,#12401f)",
+              color: "#fff", fontSize: 16, fontWeight: 700, fontFamily: "var(--font-outfit)",
               border: "none", cursor: "pointer",
-              boxShadow: "0 4px 24px rgba(46,139,40,0.4)",
+              boxShadow: "0 4px 24px rgba(31,107,42,0.4)",
               transition: "all 0.15s",
             }}
             onMouseEnter={e => {
               e.currentTarget.style.transform = "translateY(-2px)";
-              e.currentTarget.style.boxShadow = "0 8px 32px rgba(46,139,40,0.5)";
+              e.currentTarget.style.boxShadow = "0 8px 32px rgba(31,107,42,0.5)";
             }}
             onMouseLeave={e => {
               e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "0 4px 24px rgba(46,139,40,0.4)";
+              e.currentTarget.style.boxShadow = "0 4px 24px rgba(31,107,42,0.4)";
             }}
           >
-            {submitting ? "SUBMITTING…" : "SUBMIT APPLICATION"}
+            {submitting ? "Sending..." : "Send application"}
           </button>
 
-          <p style={{ textAlign: "center", fontSize: 13, color: "rgba(255,255,255,0.35)", paddingBottom: 4 }}>
+          <p style={{ textAlign: "center", fontSize: 15, color: "rgba(10,42,21,0.72)", paddingBottom: 4 }}>
             We review all applications personally and respond within 5–7 days.
           </p>
 

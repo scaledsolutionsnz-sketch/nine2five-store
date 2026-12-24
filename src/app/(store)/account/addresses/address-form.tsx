@@ -26,7 +26,7 @@ export function AddressForm({ customer }: { customer: Customer | null }) {
   });
   const [saving, setSaving] = useState(false);
 
-  const inputClass = "w-full h-12 px-4 rounded-xl bg-[#192d1e] border border-white/[0.1] text-white text-sm placeholder-white/25 focus:outline-none focus:border-[#3a7722]/50 transition-colors";
+  const inputClass = "w-full h-12 px-4 rounded-xl bg-[#fbfdf8] border border-[#0a2a15]/20 text-[#0a2a15] text-sm placeholder-[#5c7263] focus:outline-none focus:border-[#1f6b2a]/50 transition-colors";
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -43,11 +43,11 @@ export function AddressForm({ customer }: { customer: Customer | null }) {
 
   return (
     <form onSubmit={save}>
-      <div className="bg-[#192d1e] border border-white/[0.08] rounded-2xl p-8 space-y-4">
-        <h2 className="font-display font-semibold text-sm text-white mb-2">Default Shipping Address</h2>
+      <div className="bg-[#fbfdf8] border border-[#0a2a15]/20 rounded-2xl p-8 space-y-4">
+        <h2 className="font-display font-semibold text-sm text-[#0a2a15] mb-2">Default Shipping Address</h2>
 
         <div>
-          <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">Country</label>
+          <label className="text-sm text-[#3d5645]   mb-2 block">Country</label>
           <select
             value={form.country}
             onChange={(e) => setForm((f) => ({ ...f, country: e.target.value, region: "" }))}
@@ -59,37 +59,37 @@ export function AddressForm({ customer }: { customer: Customer | null }) {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">First Name</label>
+            <label className="text-sm text-[#3d5645]   mb-2 block">First Name</label>
             <input required value={form.first_name} onChange={(e) => setForm((f) => ({ ...f, first_name: e.target.value }))} className={inputClass} />
           </div>
           <div>
-            <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">Last Name</label>
+            <label className="text-sm text-[#3d5645]   mb-2 block">Last Name</label>
             <input required value={form.last_name} onChange={(e) => setForm((f) => ({ ...f, last_name: e.target.value }))} className={inputClass} />
           </div>
         </div>
 
         <div>
-          <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">Address Line 1</label>
+          <label className="text-sm text-[#3d5645]   mb-2 block">Address Line 1</label>
           <input required value={form.line1} onChange={(e) => setForm((f) => ({ ...f, line1: e.target.value }))} placeholder="Street address" className={inputClass} />
         </div>
         <div>
-          <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">Address Line 2 <span className="text-white/25">(optional)</span></label>
+          <label className="text-sm text-[#3d5645]   mb-2 block">Address Line 2 <span className="text-[#3d5645]">(optional)</span></label>
           <input value={form.line2 ?? ""} onChange={(e) => setForm((f) => ({ ...f, line2: e.target.value }))} placeholder="Apartment, unit, etc." className={inputClass} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">City / Town</label>
+            <label className="text-sm text-[#3d5645]   mb-2 block">City / Town</label>
             <input required value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} className={inputClass} />
           </div>
           <div>
-            <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">Postcode</label>
+            <label className="text-sm text-[#3d5645]   mb-2 block">Postcode</label>
             <input required value={form.postcode} onChange={(e) => setForm((f) => ({ ...f, postcode: e.target.value }))} className={inputClass} />
           </div>
         </div>
 
         <div>
-          <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">Region</label>
+          <label className="text-sm text-[#3d5645]   mb-2 block">Region</label>
           {form.country === "NZ" ? (
             <select
               required value={form.region}
@@ -105,13 +105,13 @@ export function AddressForm({ customer }: { customer: Customer | null }) {
         </div>
 
         <div>
-          <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">Phone <span className="text-white/25">(optional)</span></label>
+          <label className="text-sm text-[#3d5645]   mb-2 block">Phone <span className="text-[#3d5645]">(optional)</span></label>
           <input type="tel" value={form.phone ?? ""} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="+64 21 000 0000" className={inputClass} />
         </div>
 
         <button
           type="submit" disabled={saving}
-          className="bg-[#3a7722] text-white font-bold text-sm uppercase tracking-widest px-8 py-4 rounded-full hover:bg-[#4d9e2e] transition-all duration-300 w-full disabled:opacity-50 flex items-center justify-center gap-2"
+          className="bg-[#1f6b2a] text-white font-bold text-sm   px-8 py-4 rounded-full hover:bg-[#1f6b2a] transition-all duration-300 w-full disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {saving ? <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</> : "Save Address"}
         </button>

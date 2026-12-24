@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageTop } from "@/components/wave/waves";
 
 export const metadata = {
   title: "Shipping",
@@ -23,65 +23,60 @@ const AU_RATES = [
 
 export default function ShippingPage() {
   return (
-    <div className="bg-[#112016] min-h-screen">
-      <div className="max-w-2xl mx-auto px-6 py-24">
-        <Link href="/" className="text-xs text-white/30 hover:text-white/60 transition-colors uppercase tracking-widest">
-          ← Back to Nine2Five
-        </Link>
+    <div>
+      <PageTop title="Shipping" look="sage">All orders are dispatched from Masterton, New Zealand.</PageTop>
+      <div className="info">
 
-        <h1 className="font-display font-black text-3xl text-white mt-8 mb-2">Shipping</h1>
-        <p className="text-sm text-white/30 mb-12">All orders are dispatched from Masterton, New Zealand.</p>
-
-        <div className="space-y-10 text-sm text-white/70">
+        <div className="space-y-10 text-sm text-[#3d5645]">
 
           {/* NZ */}
           <section>
-            <h2 className="text-white font-bold text-base mb-1">New Zealand</h2>
-            <p className="text-white/40 mb-4">Estimated delivery: <strong className="text-white/60">2–4 business days</strong></p>
-            <div className="border border-white/[0.08] rounded-xl overflow-hidden">
+            <h2 className="text-[#0a2a15] font-bold text-base mb-1">New Zealand</h2>
+            <p className="text-[#3d5645] mb-4">Estimated delivery: <strong className="text-[#3d5645]">2–4 business days</strong></p>
+            <div className="border border-[#0a2a15]/20 rounded-xl overflow-hidden">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-white/[0.06]">
-                    <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-widest text-white/30">Order size</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-widest text-white/30">Service</th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold uppercase tracking-widest text-white/30">Cost</th>
+                  <tr className="border-b border-[#0a2a15]/20">
+                    <th className="text-left px-4 py-3 text-sm font-semibold   text-[#3d5645]">Order size</th>
+                    <th className="text-left px-4 py-3 text-sm font-semibold   text-[#3d5645]">Service</th>
+                    <th className="text-right px-4 py-3 text-sm font-semibold   text-[#3d5645]">Cost</th>
                   </tr>
                 </thead>
                 <tbody>
                   {NZ_RATES.map((row, i) => (
-                    <tr key={i} className={i < NZ_RATES.length - 1 ? "border-b border-white/[0.04]" : ""}>
-                      <td className="px-4 py-3 text-white/70">{row.pairs}</td>
-                      <td className="px-4 py-3 text-white/40">{row.service}</td>
-                      <td className="px-4 py-3 text-right text-white font-semibold">{row.price}</td>
+                    <tr key={i} className={i < NZ_RATES.length - 1 ? "border-b border-[#0a2a15]/20" : ""}>
+                      <td className="px-4 py-3 text-[#3d5645]">{row.pairs}</td>
+                      <td className="px-4 py-3 text-[#3d5645]">{row.service}</td>
+                      <td className="px-4 py-3 text-right text-[#0a2a15] font-semibold">{row.price}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="mt-3 text-white/40 text-xs">
+            <p className="mt-3 text-[#3d5645] text-sm">
               All prices in NZD.
             </p>
           </section>
 
           {/* Australia */}
           <section>
-            <h2 className="text-white font-bold text-base mb-1">Australia</h2>
-            <p className="text-white/40 mb-4">Estimated delivery: <strong className="text-white/60">5–10 business days</strong></p>
-            <div className="border border-white/[0.08] rounded-xl overflow-hidden">
+            <h2 className="text-[#0a2a15] font-bold text-base mb-1">Australia</h2>
+            <p className="text-[#3d5645] mb-4">Estimated delivery: <strong className="text-[#3d5645]">5–10 business days</strong></p>
+            <div className="border border-[#0a2a15]/20 rounded-xl overflow-hidden">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-white/[0.06]">
-                    <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-widest text-white/30">Order size</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-widest text-white/30">Service</th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold uppercase tracking-widest text-white/30">Cost</th>
+                  <tr className="border-b border-[#0a2a15]/20">
+                    <th className="text-left px-4 py-3 text-sm font-semibold   text-[#3d5645]">Order size</th>
+                    <th className="text-left px-4 py-3 text-sm font-semibold   text-[#3d5645]">Service</th>
+                    <th className="text-right px-4 py-3 text-sm font-semibold   text-[#3d5645]">Cost</th>
                   </tr>
                 </thead>
                 <tbody>
                   {AU_RATES.map((row, i) => (
-                    <tr key={i} className={i < AU_RATES.length - 1 ? "border-b border-white/[0.04]" : ""}>
-                      <td className="px-4 py-3 text-white/70">{row.pairs}</td>
-                      <td className="px-4 py-3 text-white/40">{row.service}</td>
-                      <td className="px-4 py-3 text-right text-white font-semibold">{row.price}</td>
+                    <tr key={i} className={i < AU_RATES.length - 1 ? "border-b border-[#0a2a15]/20" : ""}>
+                      <td className="px-4 py-3 text-[#3d5645]">{row.pairs}</td>
+                      <td className="px-4 py-3 text-[#3d5645]">{row.service}</td>
+                      <td className="px-4 py-3 text-right text-[#0a2a15] font-semibold">{row.price}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -91,11 +86,11 @@ export default function ShippingPage() {
 
           {/* Bulk */}
           <section>
-            <h2 className="text-white font-bold text-base mb-2">Orders over 30 pairs</h2>
-            <p className="text-white/50 leading-relaxed">
+            <h2 className="text-[#0a2a15] font-bold text-base mb-2">Orders over 30 pairs</h2>
+            <p className="text-[#3d5645] leading-relaxed">
               For bulk orders of more than 30 pairs, please contact us directly for a shipping quote.
               Email{" "}
-              <a href="mailto:nine2five.co.nz@gmail.com" className="text-[#3a7722] hover:underline">
+              <a href="mailto:nine2five.co.nz@gmail.com" className="text-[#1f6b2a] hover:underline">
                 nine2five.co.nz@gmail.com
               </a>
               {" "}with your order details.
@@ -104,8 +99,8 @@ export default function ShippingPage() {
 
           {/* Tracking */}
           <section>
-            <h2 className="text-white font-bold text-base mb-2">Tracking</h2>
-            <p className="text-white/50 leading-relaxed">
+            <h2 className="text-[#0a2a15] font-bold text-base mb-2">Tracking</h2>
+            <p className="text-[#3d5645] leading-relaxed">
               You'll receive a tracking number by email once your order has been dispatched.
               NZ orders are tracked via NZPost. Australian orders may transfer to Australia Post for final delivery.
             </p>
@@ -113,19 +108,19 @@ export default function ShippingPage() {
 
           {/* Processing */}
           <section>
-            <h2 className="text-white font-bold text-base mb-2">Processing time</h2>
-            <p className="text-white/50 leading-relaxed">
-              Orders are typically processed and dispatched within <strong className="text-white/70">1–2 business days</strong>.
+            <h2 className="text-[#0a2a15] font-bold text-base mb-2">Processing time</h2>
+            <p className="text-[#3d5645] leading-relaxed">
+              Orders are typically processed and dispatched within <strong className="text-[#3d5645]">1–2 business days</strong>.
               Orders placed on weekends or public holidays are processed the next business day.
             </p>
           </section>
 
           {/* Questions */}
           <section>
-            <h2 className="text-white font-bold text-base mb-2">Questions?</h2>
-            <p className="text-white/50 leading-relaxed">
+            <h2 className="text-[#0a2a15] font-bold text-base mb-2">Questions?</h2>
+            <p className="text-[#3d5645] leading-relaxed">
               Email us at{" "}
-              <a href="mailto:nine2five.co.nz@gmail.com" className="text-[#3a7722] hover:underline">
+              <a href="mailto:nine2five.co.nz@gmail.com" className="text-[#1f6b2a] hover:underline">
                 nine2five.co.nz@gmail.com
               </a>
               {" "}and we'll get back to you within one business day.
@@ -134,8 +129,8 @@ export default function ShippingPage() {
 
         </div>
 
-        <div className="mt-16 pt-8 border-t border-white/[0.08]">
-          <p className="text-xs text-white/20">
+        <div className="mt-16 pt-8 border-t border-[#0a2a15]/20">
+          <p className="text-sm text-[#3d5645]">
             Nine2Five Limited · Masterton, New Zealand
           </p>
         </div>

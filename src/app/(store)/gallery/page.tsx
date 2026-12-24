@@ -1,3 +1,4 @@
+import { PageTop } from "@/components/wave/waves";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { GalleryGrid } from "./gallery-grid";
@@ -39,91 +40,18 @@ const GALLERY = [
 
 export default function GalleryPage() {
   return (
-    <div style={{ backgroundColor: "#06150C", minHeight: "100vh" }}>
+    <div style={{ backgroundColor: "#edf3e6", minHeight: "100vh" }}>
 
-      {/* ── Hero ── */}
-      <div
-        style={{
-          position: "relative",
-          backgroundColor: "#07180e",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
-          overflow: "hidden",
-        }}
-      >
-        {/* Texture overlay */}
-        <div style={{
-          position: "absolute", inset: 0,
-          backgroundImage: "url('/bg-overlay.webp')",
-          backgroundSize: "540px auto",
-          backgroundRepeat: "repeat",
-          opacity: 0.05,
-          pointerEvents: "none",
-        }} />
-        {/* Radial green glow */}
-        <div style={{
-          position: "absolute", inset: 0,
-          background: "radial-gradient(ellipse at 20% 100%, rgba(46,139,40,0.12) 0%, transparent 60%)",
-          pointerEvents: "none",
-        }} />
-
-        <div style={{
-          maxWidth: 1280,
-          margin: "0 auto",
-          padding: "clamp(70px,10vw,120px) clamp(20px,4vw,48px) clamp(44px,6vw,70px)",
-          position: "relative",
-          zIndex: 1,
-        }}>
-          <p style={{
-            fontSize: 10, letterSpacing: "0.4em", color: "#2E8B28",
-            fontWeight: 700, textTransform: "uppercase", marginBottom: 16,
-          }}>
-            Nine2Five
-          </p>
-          <h1
-            className="font-display font-black text-white"
-            style={{ fontSize: "clamp(3rem, 8vw, 7rem)", lineHeight: 0.92, letterSpacing: "-0.02em", marginBottom: 20 }}
-          >
-            THE GALLERY
-          </h1>
-          <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 16, maxWidth: 420, lineHeight: 1.6 }}>
-            Worn on fields, in gyms, on tracks. Built for movement. Made with pride.
-          </p>
-        </div>
-      </div>
+      <PageTop title="Out in the wild" look="green">Worn on fields, in gyms and on tracks around the country.</PageTop>
 
       {/* ── Gallery grid (client) ── */}
-      <div style={{ paddingTop: 48 }}>
+      <div style={{ paddingTop: 20 }}>
         <GalleryGrid items={GALLERY} />
       </div>
 
-      {/* ── Bottom CTA ── */}
-      <div style={{
-        borderTop: "1px solid rgba(255,255,255,0.06)",
-        padding: "6rem 1.5rem",
-        textAlign: "center",
-      }}>
-        <p style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.4em", color: "#2E8B28", marginBottom: 20 }}>
-          Ready to Represent
-        </p>
-        <h2
-          className="font-display font-black text-white"
-          style={{ fontSize: "clamp(2.5rem, 6vw, 5rem)", lineHeight: 0.92, letterSpacing: "-0.01em", marginBottom: 36 }}
-        >
-          WEAR YOUR IDENTITY
-        </h2>
-        <Link
-          href="/shop"
-          style={{
-            display: "inline-flex", alignItems: "center", gap: 8,
-            background: "#2E8B28", color: "#fff",
-            fontWeight: 700, fontSize: 13, textTransform: "uppercase", letterSpacing: "0.1em",
-            padding: "14px 36px", borderRadius: 999, textDecoration: "none",
-            transition: "background 0.2s",
-          }}
-          className="hover:bg-[#36A832]"
-        >
-          Shop Collection
-        </Link>
+      <div style={{ padding: "clamp(64px, 8vw, 110px) 20px clamp(120px, 15vw, 220px)", textAlign: "center" }}>
+        <h2 style={{ fontSize: "clamp(2.3rem, 5vw, 4.2rem)", lineHeight: 1.02, marginBottom: 28 }}>Wear your identity</h2>
+        <Link href="/shop" className="wbtn">Shop the socks</Link>
       </div>
     </div>
   );

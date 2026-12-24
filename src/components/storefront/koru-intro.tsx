@@ -22,7 +22,7 @@ export function KoruIntro() {
     <div
       style={{
         position: "fixed", inset: 0, zIndex: 9999,
-        background: "#030F07",
+        background: "#0d2c15",
         display: "flex", alignItems: "center", justifyContent: "center",
         flexDirection: "column",
         opacity: fading ? 0 : 1,
@@ -81,11 +81,11 @@ export function KoruIntro() {
       <div className="koru-label" style={{ marginTop: 28, textAlign: "center" }}>
         <p style={{
           fontFamily: "var(--font-outfit, sans-serif)",
-          fontSize: 12, fontWeight: 900, letterSpacing: "0.4em",
+          fontSize: 22, fontWeight: 800, letterSpacing: "-0.04em",
           color: "rgba(255,255,255,0.9)", textTransform: "uppercase",
           marginBottom: 10,
         }}>
-          NINE<span style={{ color: "#2E8B28" }}>2</span>FIVE
+          NINE<span style={{ color: "#7fd07a" }}>2</span>FIVE
         </p>
         <div className="koru-dots" style={{ display: "flex", gap: 6, justifyContent: "center" }}>
           <span /><span /><span />

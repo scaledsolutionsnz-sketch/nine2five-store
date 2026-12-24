@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { CUSTOM_GRIP_EXTRA, CUSTOM_PACK_EXTRA, MIN_PAIRS, money } from "@/app/(studio)/clubs/design/order";
 import { CLUB_TIERS } from "@/lib/club-pricing";
+import { Edge, Waves } from "@/components/wave/waves";
 import ClubsForm from "./ClubsForm";
 import DesignerEmbed from "./DesignerEmbed";
 import FundraisingCalculator from "./FundraisingCalculator";
@@ -31,81 +32,84 @@ const FAQS = [
 ];
 
 const css = `
-.club { background: #06150c; color: #fff; }
+.club { background: var(--paper); color: var(--ink); }
 .club-wrap { max-width: 1360px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
 .club > section { padding: clamp(64px, 8vw, 112px) 0; }
-.club h1, .club h2, .calc h3 { font-family: var(--font-outfit), sans-serif; font-weight: 900; letter-spacing: -0.03em; color: #fff; text-wrap: balance; }
-.club h1 { font-size: clamp(3rem, 6.6vw, 6.4rem); line-height: 0.94; }
+.club h1, .club h2, .calc h3 { text-wrap: balance; }
+.club h1 { font-size: clamp(2.9rem, 6.2vw, 6rem); line-height: 1; }
+.club > section { position: relative; }
+.club-hero, .club-design { isolation: isolate; }
+.club-hero > .club-wrap, .club-design > .club-wrap { position: relative; z-index: 2; }
+.club-hero { color: #0b2532; }
 .club h2 { font-size: clamp(2.1rem, 4.4vw, 3.75rem); line-height: 1; }
-.club em { font-style: normal; color: #4fbb47; }
-.club-lead { font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.6; color: rgba(255,255,255,0.78); max-width: 34em; }
-.club-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 28px; border-radius: 999px; background: #2e8b28; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; transition: background-color 0.2s; }
-.club-btn:hover { background: #36a832; }
-.club-ghost { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
-.club-ghost:hover { background: rgba(255,255,255,0.08); }
-.club :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid #86e781; outline-offset: 3px; }
+.club-lead { font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.6; max-width: 34em; }
+.club-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 28px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; transition: background-color 0.2s; }
+.club-btn:hover { background: var(--leaf); }
+.club-ghost { background: #fff; color: var(--ink); }
+.club-ghost:hover { background: #dce9f0; }
+.club :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; }
 
-.club .club-hero { padding: clamp(40px, 5vw, 72px) 0 clamp(56px, 7vw, 96px); }
+.club .club-hero { padding: clamp(40px, 5vw, 76px) 0 clamp(110px, 13vw, 200px); }
 .club-hero .club-wrap { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
 .club-hero-text { display: grid; gap: 26px; justify-items: start; }
 .club-hero-btns { display: flex; flex-wrap: wrap; gap: 12px; }
-.club-photo { position: relative; aspect-ratio: 1 / 1.08; border-radius: 24px; overflow: hidden; background: #0e2314; }
+.club-photo { position: relative; aspect-ratio: 1 / 0.98; border-radius: 44% 56% 41% 59% / 52% 42% 58% 48%; overflow: hidden; background: #0c2b3b; box-shadow: -18px 30px 50px rgba(7,32,44,0.45); }
 
-.club .club-design { padding: clamp(48px, 6vw, 80px) 0; background: #0a1f12; }
+.club .club-design { padding: clamp(36px, 4vw, 60px) 0 clamp(110px, 13vw, 200px); background: linear-gradient(170deg, #1d5a2a, #0d2c15 60%); color: #fff; }
 .club-head { display: grid; gap: 14px; margin-bottom: clamp(28px, 3.4vw, 44px); }
-.cd-wide { height: min(840px, calc(100vh - 92px)); min-height: 580px; border-radius: 20px; background: #0e2314; }
+.cd-wide { box-shadow: -14px 28px 54px rgba(0,0,0,0.4); overflow: hidden; height: min(840px, calc(100vh - 92px)); min-height: 580px; border-radius: 20px; background: #0e2314; }
 .cd-wait { height: 100%; min-height: 580px; display: grid; place-items: center; color: rgba(255,255,255,0.75); }
 .cd-phone { display: none; }
 
 .club-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.club-tier { display: grid; gap: 6px; padding: clamp(24px, 2.6vw, 36px); border-radius: 20px; background: #0e2314; }
+.club-tier { display: grid; gap: 6px; padding: clamp(24px, 2.6vw, 36px); border-radius: 34px; background: var(--card); }
 .club-tier p:first-child { font-size: 18px; font-weight: 700; }
-.club-tier strong { font-family: var(--font-outfit), sans-serif; font-weight: 900; font-size: clamp(3.6rem, 7vw, 6rem); line-height: 1; letter-spacing: -0.04em; }
-.club-tier p:last-child { color: rgba(255,255,255,0.75); font-size: 16px; }
-.club-tier-best { background: #2e8b28; }
+.club-tier strong { font-family: var(--font-marcellus), serif; font-weight: 400; font-size: clamp(3.6rem, 7vw, 6rem); line-height: 1; }
+.club-tier p:last-child { color: var(--soft); font-size: 16px; }
+.club-tier-best { background: linear-gradient(150deg, #2c7431, #12401f); color: #fff; }
 .club-tier-best p:last-child { color: #fff; }
-.club-small { margin-top: 22px; color: rgba(255,255,255,0.75); font-size: 16px; line-height: 1.6; }
+.club-small { margin-top: 22px; color: var(--soft); font-size: 16px; line-height: 1.6; }
 
 .club-money { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-.calc { padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: #0e2314; }
+.calc { padding: clamp(24px, 3vw, 40px); border-radius: 34px; background: var(--card); box-shadow: -14px 28px 48px rgba(10,42,21,0.16); }
 .calc h3 { font-size: 26px; line-height: 1.1; margin-bottom: 24px; }
 .calc label { display: grid; gap: 8px; margin-bottom: 20px; }
-.calc label span { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; color: rgba(255,255,255,0.8); }
-.calc label strong { font-size: 24px; color: #fff; font-variant-numeric: tabular-nums; }
-.calc input { width: 100%; height: 32px; accent-color: #4fbb47; cursor: pointer; }
-.calc dl { display: grid; gap: 12px; margin-top: 8px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.14); }
-.calc dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 16px; color: rgba(255,255,255,0.8); }
+.calc label span { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; color: var(--soft); }
+.calc label strong { font-size: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.calc input { width: 100%; height: 32px; accent-color: #1f6b2a; cursor: pointer; }
+.calc dl { display: grid; gap: 12px; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+.calc dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font-size: 16px; color: var(--soft); }
 .calc dd { font-weight: 700; font-variant-numeric: tabular-nums; }
-.calc .calc-total { color: #fff; font-weight: 700; font-size: 18px; }
-.calc .calc-total dd { font-size: 38px; font-weight: 900; line-height: 1; color: #6fdb66; }
-.calc > p { margin-top: 14px; font-size: 14px; color: rgba(255,255,255,0.7); }
+.calc .calc-total { color: var(--ink); font-weight: 700; font-size: 18px; }
+.calc .calc-total dd { font-family: var(--font-marcellus), serif; font-size: 42px; font-weight: 400; line-height: 1; color: var(--leaf); }
+.calc > p { margin-top: 14px; font-size: 15px; color: var(--soft); }
 
 .club-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
-.club-steps li { counter-increment: step; padding-top: 20px; border-top: 2px solid #2e8b28; }
-.club-steps li::before { content: counter(step); display: block; font-family: var(--font-outfit), sans-serif; font-size: 44px; font-weight: 900; line-height: 1; margin-bottom: 16px; }
+.club-steps li { counter-increment: step; padding-top: 20px; border-top: 2px solid var(--leaf); }
+.club-steps li::before { content: counter(step); display: block; font-family: var(--font-marcellus), serif; font-size: 48px; font-weight: 400; line-height: 1; margin-bottom: 16px; }
 .club-steps strong { display: block; font-size: 20px; line-height: 1.25; margin-bottom: 8px; }
-.club-steps p { color: rgba(255,255,255,0.75); font-size: 16px; line-height: 1.55; }
+.club-steps p { color: var(--soft); font-size: 16px; line-height: 1.55; }
 
 .club-clients { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.club-client { display: flex; align-items: center; gap: 24px; padding: 24px; border-radius: 20px; background: #0e2314; }
+.club-client { display: flex; align-items: center; gap: 24px; padding: 24px; border-radius: 28px; background: var(--card); }
 .club-client img { width: 104px; height: 104px; object-fit: contain; flex-shrink: 0; border-radius: 14px; background: #fff; padding: 8px; }
 .club-client strong { display: block; font-size: 20px; line-height: 1.25; margin-bottom: 6px; }
-.club-client p { color: rgba(255,255,255,0.75); font-size: 16px; line-height: 1.5; }
+.club-client p { color: var(--soft); font-size: 16px; line-height: 1.5; }
 
 .club-ask { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
-.club-faq details { border-bottom: 1px solid rgba(255,255,255,0.16); }
+.club-faq details { border-bottom: 1px solid var(--line); }
 .club-faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 20px 0; cursor: pointer; list-style: none; font-size: 18px; font-weight: 700; }
 .club-faq summary::-webkit-details-marker { display: none; }
-.club-faq summary::after { content: "+"; font-weight: 500; font-size: 26px; line-height: 1; color: #6fdb66; }
+.club-faq summary::after { content: "+"; font-weight: 500; font-size: 26px; line-height: 1; color: var(--leaf); }
 .club-faq details[open] summary::after { content: "\\2212"; }
-.club-faq details p { padding: 0 32px 22px 0; color: rgba(255,255,255,0.78); font-size: 16px; line-height: 1.6; }
+.club-faq details p { padding: 0 32px 22px 0; color: var(--soft); font-size: 16px; line-height: 1.6; }
 
-.contact-form { padding: clamp(24px, 3vw, 40px); border-radius: 20px; background: #0e2314; }
+.contact-form { padding: clamp(24px, 3vw, 40px); border-radius: 34px; background: var(--card); }
 .form-field { display: grid; gap: 8px; margin-bottom: 18px; }
-.form-label { font-size: 15px; font-weight: 600; color: #fff; }
-.form-input { width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.26); background: #06150c; color: #fff; font: inherit; font-size: 16px; }
-.form-input:focus { border-color: #4fbb47; }
-.form-input::placeholder { color: rgba(255,255,255,0.55); }
+.form-label { font-size: 15px; font-weight: 600; }
+.form-input { width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(10,42,21,0.42); background: #fff; color: var(--ink); font: inherit; font-size: 16px; }
+.form-input:focus { border-color: var(--leaf); }
+.form-input::placeholder { color: #5c7263; }
 textarea.form-input { min-height: 110px; resize: vertical; }
 
 @media (max-width: 1000px) {
@@ -113,7 +117,7 @@ textarea.form-input { min-height: 110px; resize: vertical; }
 }
 @media (max-width: 860px) {
   .club-hero .club-wrap, .club-money, .club-ask, .club-tiers, .club-clients { grid-template-columns: minmax(0, 1fr); }
-  .club-photo { aspect-ratio: 4 / 3.4; }
+  .club-photo { aspect-ratio: 4 / 3.6; }
   .club-tier { grid-template-columns: 1fr auto auto; align-items: baseline; column-gap: 8px; padding: 18px 22px; }
   .club-tier strong { font-size: 3.4rem; }
   .cd-wide { display: none; }
@@ -134,9 +138,10 @@ export default function ClubsPage() {
       <style>{css}</style>
 
       <section className="club-hero">
+        <Waves look="blue" shape="page" />
         <div className="club-wrap">
           <div className="club-hero-text">
-            <h1>Your club. Your colours. <em>Your socks.</em></h1>
+            <h1>Your club on a sock</h1>
             <p className="club-lead">Design grip socks for your club, school or team and see them in 3D. We send a free mockup. From ${LOWEST} a pair.</p>
             <div className="club-hero-btns">
               <a href="#design" className="club-btn">Design your socks</a>
@@ -150,6 +155,7 @@ export default function ClubsPage() {
       </section>
 
       <section id="design" className="club-design" style={{ scrollMarginTop: 60 }}>
+        <Edge fill="#1d5a2a" />
         <div className="club-wrap">
           <div className="club-head">
             <h2>Design your socks</h2>
@@ -159,7 +165,8 @@ export default function ClubsPage() {
         </div>
       </section>
 
-      <section id="prices" style={{ scrollMarginTop: 60 }}>
+      <section id="prices" style={{ scrollMarginTop: 60, background: "var(--paper)", paddingTop: "clamp(40px, 5vw, 70px)" }}>
+        <Edge fill="#edf3e6" shape={1} />
         <div className="club-wrap">
           <div className="club-head"><h2>Order more, pay less</h2></div>
           <div className="club-tiers">
@@ -187,7 +194,8 @@ export default function ClubsPage() {
         </div>
       </section>
 
-      <section style={{ background: "#0a1f12" }}>
+      <section style={{ background: "#d3e2ce" }}>
+        <Edge fill="#d3e2ce" />
         <div className="club-wrap">
           <div className="club-head"><h2>How it works</h2></div>
           <ol className="club-steps">
@@ -196,7 +204,8 @@ export default function ClubsPage() {
         </div>
       </section>
 
-      <section>
+      <section style={{ background: "var(--paper)" }}>
+        <Edge fill="#edf3e6" shape={1} />
         <div className="club-wrap">
           <div className="club-head"><h2>Teams we&apos;ve made socks for</h2></div>
           <div className="club-clients">
@@ -212,7 +221,8 @@ export default function ClubsPage() {
         </div>
       </section>
 
-      <section id="enquire" style={{ background: "#0a1f12", scrollMarginTop: 60 }}>
+      <section id="enquire" style={{ background: "#ece7d6", color: "#2b2615", scrollMarginTop: 60 }}>
+        <Edge fill="#ece7d6" />
         <div className="club-wrap club-ask">
           <div className="club-faq">
             <div className="club-head"><h2>Good questions</h2></div>
@@ -221,14 +231,15 @@ export default function ClubsPage() {
           <div>
             <div className="club-head">
               <h2>Want us to design it?</h2>
-              <p className="club-lead">Tell us about your club and we&apos;ll send a free mockup within 48 hours. Or message <a href="https://www.instagram.com/nine2five.nz/" target="_blank" rel="noopener noreferrer" style={{ color: "#6fdb66" }}>@nine2five.nz</a> on Instagram.</p>
+              <p className="club-lead">Tell us about your club and we&apos;ll send a free mockup within 48 hours. Or message <a href="https://www.instagram.com/nine2five.nz/" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>@nine2five.nz</a> on Instagram.</p>
             </div>
             <ClubsForm />
           </div>
         </div>
       </section>
 
-      <section style={{ textAlign: "center" }}>
+      <section style={{ textAlign: "center", background: "var(--paper)", paddingBottom: "clamp(120px, 15vw, 220px)" }}>
+        <Edge fill="#edf3e6" shape={1} />
         <div className="club-wrap" style={{ display: "grid", justifyItems: "center", gap: 28 }}>
           <h2>Ready to see your club on a sock?</h2>
           <a href="#design" className="club-btn">Design your socks <ArrowUpRight size={18} aria-hidden="true" /></a>

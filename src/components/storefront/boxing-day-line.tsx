@@ -11,7 +11,7 @@ export function BoxingDayLine() {
       style={{
         display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 24, padding: "11px 16px",
         borderRadius: 12, border: "1px solid rgba(255,211,90,0.45)", background: "rgba(255,211,90,0.08)",
-        color: "#ffd35a", fontSize: 14, fontWeight: 700, lineHeight: 1.4, textDecoration: "none",
+        color: "#8a4a00", fontSize: 15, fontWeight: 700, lineHeight: 1.4, textDecoration: "none",
       }}
     >
       <Tag style={{ width: 16, height: 16, flexShrink: 0 }} />

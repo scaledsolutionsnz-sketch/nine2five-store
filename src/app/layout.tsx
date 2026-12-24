@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Outfit, Inter } from "next/font/google";
+import { Outfit, Inter, Marcellus } from "next/font/google";
 import { CartProvider } from "@/lib/cart-context";
 import { Toaster } from "sonner";
 
@@ -15,6 +15,13 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const marcellus = Marcellus({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--font-marcellus",
   display: "swap",
 });
 
@@ -61,7 +68,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${outfit.variable} ${inter.variable}`}>
+    <html lang="en" className={`${outfit.variable} ${inter.variable} ${marcellus.variable}`}>
       <body>
         <CartProvider>
           {children}

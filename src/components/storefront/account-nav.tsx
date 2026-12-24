@@ -27,7 +27,7 @@ export function AccountNav({ email }: { email: string }) {
 
   return (
     <aside className="space-y-1">
-      <p className="text-white/30 text-xs px-4 mb-4 truncate">{email}</p>
+      <p className="text-[#3d5645] text-sm px-4 mb-4 truncate">{email}</p>
       {links.map(({ href, label, icon: Icon, exact }) => {
         const active = exact ? pathname === href : pathname.startsWith(href);
         return (
@@ -37,8 +37,8 @@ export function AccountNav({ email }: { email: string }) {
             className={cn(
               "flex items-center gap-3 px-4 py-3 rounded-xl text-sm transition-all",
               active
-                ? "bg-[#192d1e] border border-white/[0.08] text-white"
-                : "text-white/50 hover:text-white hover:bg-white/[0.05]"
+                ? "bg-[#fbfdf8] border border-[#0a2a15]/20 text-[#0a2a15]"
+                : "text-[#3d5645] hover:text-[#0a2a15] hover:bg-white/70"
             )}
           >
             <Icon className="h-4 w-4 shrink-0" />
@@ -48,7 +48,7 @@ export function AccountNav({ email }: { email: string }) {
       })}
       <button
         onClick={signOut}
-        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-white/50 hover:text-red-400 hover:bg-red-500/5 transition-all mt-2"
+        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-[#3d5645] hover:text-red-400 hover:bg-red-500/5 transition-all mt-2"
       >
         <LogOut className="h-4 w-4" />
         Sign Out

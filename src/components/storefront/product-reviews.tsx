@@ -38,7 +38,7 @@ const REVIEWS: Record<string, { quote: string; name: string; context: string; in
 };
 
 const Star = () => (
-  <svg width="12" height="12" viewBox="0 0 12 12" fill="#2E8B28">
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="#1f6b2a">
     <path d="M6 0l1.5 4H12L8.5 6.5 10 11 6 8.5 2 11l1.5-4.5L0 4h4.5z" />
   </svg>
 );
@@ -48,53 +48,41 @@ export function ProductReviews({ slug }: { slug: string }) {
   if (!reviews?.length) return null;
 
   return (
-    <div style={{ marginTop: 48, paddingTop: 40, borderTop: "1px solid rgba(255,255,255,0.07)" }}>
+    <div style={{ marginTop: 48, paddingTop: 40, borderTop: "1px solid rgba(10,42,21,0.13)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
-        <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.2em", color: "rgba(255,255,255,0.35)", margin: 0 }}>
-          Customer Reviews
-        </p>
-        <span style={{ fontSize: 11, color: "rgba(255,255,255,0.2)" }}>·</span>
+        <h2 style={{ fontSize: "clamp(1.9rem, 3.4vw, 3rem)", lineHeight: 1.05 }}>What people say</h2>
         <div style={{ display: "flex", gap: 2 }}>
           {[...Array(5)].map((_, i) => <Star key={i} />)}
         </div>
-        <span style={{ fontSize: 12, color: "rgba(255,255,255,0.35)", fontWeight: 600 }}>4.9</span>
+        <span style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", fontWeight: 600 }}>4.9</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {reviews.map((r) => (
           <div key={r.name} style={{
-            background: "rgba(255,255,255,0.03)",
-            border: "1px solid rgba(255,255,255,0.07)",
+            background: "rgba(255,255,255,0.58)",
+            border: "1px solid rgba(10,42,21,0.13)",
             borderRadius: 14, padding: "18px 20px",
           }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
               <div style={{
                 width: 32, height: 32, borderRadius: "50%",
-                background: "rgba(46,139,40,0.2)",
+                background: "rgba(31,107,42,0.2)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 11, fontWeight: 800, color: "#2E8B28", flexShrink: 0,
+                fontSize: 14, fontWeight: 700, color: "#1f6b2a", flexShrink: 0,
               }}>
                 {r.initials}
               </div>
               <div>
-                <p style={{ fontSize: 13, fontWeight: 700, color: "#fff", margin: 0 }}>{r.name}</p>
-                <p style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", margin: 0 }}>{r.context}</p>
+                <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15", margin: 0 }}>{r.name}</p>
+                <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", margin: 0 }}>{r.context}</p>
               </div>
               <div style={{ marginLeft: "auto", display: "flex", gap: 2 }}>
                 {[...Array(5)].map((_, i) => <Star key={i} />)}
               </div>
             </div>
-            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", lineHeight: 1.65, margin: 0 }}>
+            <p style={{ fontSize: 15, color: "rgba(10,42,21,0.72)", lineHeight: 1.65, margin: 0 }}>
               &ldquo;{r.quote}&rdquo;
             </p>
-            <span style={{
-              display: "inline-flex", alignItems: "center", gap: 4,
-              fontSize: 10, fontWeight: 700, letterSpacing: "0.08em",
-              textTransform: "uppercase", color: "#2E8B28",
-              background: "rgba(46,139,40,0.1)", padding: "2px 8px",
-              borderRadius: 999, marginTop: 10,
-            }}>
-              ✓ Verified Purchase
-            </span>
           </div>
         ))}
       </div>

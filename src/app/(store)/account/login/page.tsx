@@ -44,22 +44,22 @@ function LoginForm() {
     toast.success("Magic link sent. Check your email");
   }
 
-  const inputClass = "w-full h-12 px-4 rounded-xl bg-[#192d1e] border border-white/[0.1] text-white text-sm placeholder-white/25 focus:outline-none focus:border-[#3a7722]/50 transition-colors";
+  const inputClass = "w-full h-12 px-4 rounded-xl bg-[#fbfdf8] border border-[#0a2a15]/20 text-[#0a2a15] text-sm placeholder-[#5c7263] focus:outline-none focus:border-[#1f6b2a]/50 transition-colors";
 
   return (
-    <div className="bg-[#112016] min-h-screen flex items-center justify-center px-6">
+    <div className="acct flex items-center justify-center">
       <div className="w-full max-w-md">
         <div className="text-center mb-10">
-          <Link href="/" className="font-display font-black text-2xl tracking-tight text-white inline-block mb-1">
+          <Link href="/" className="font-display font-black text-2xl  text-[#0a2a15] inline-block mb-1">
             NINE2FIVE
           </Link>
-          <p className="text-white/40 text-sm">Sign in to your account</p>
+          <p className="text-[#3d5645] text-sm">Sign in to your account</p>
         </div>
 
-        <div className="bg-[#192d1e] border border-white/[0.08] rounded-2xl p-8">
+        <div className="bg-[#fbfdf8] border border-[#0a2a15]/20 rounded-2xl p-8">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">Email</label>
+              <label className="text-sm text-[#3d5645]   mb-2 block">Email</label>
               <input
                 type="email" required placeholder="your@email.com"
                 value={email} onChange={(e) => setEmail(e.target.value)}
@@ -67,7 +67,7 @@ function LoginForm() {
               />
             </div>
             <div>
-              <label className="text-xs text-white/40 uppercase tracking-widest mb-2 block">Password</label>
+              <label className="text-sm text-[#3d5645]   mb-2 block">Password</label>
               <input
                 type="password" required placeholder="••••••••" minLength={6}
                 value={password} onChange={(e) => setPassword(e.target.value)}
@@ -81,7 +81,7 @@ function LoginForm() {
 
             <button
               type="submit" disabled={loading}
-              className="bg-[#3a7722] text-white font-bold text-sm uppercase tracking-widest px-8 py-4 rounded-full hover:bg-[#4d9e2e] transition-all duration-300 w-full disabled:opacity-50 flex items-center justify-center gap-2"
+              className="bg-[#1f6b2a] text-white font-bold text-sm   px-8 py-4 rounded-full hover:bg-[#1f6b2a] transition-all duration-300 w-full disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Sign In"}
             </button>
@@ -89,25 +89,25 @@ function LoginForm() {
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/[0.08]" />
+              <div className="w-full border-t border-[#0a2a15]/20" />
             </div>
             <div className="relative flex justify-center">
-              <span className="px-3 bg-[#192d1e] text-xs text-white/30">or</span>
+              <span className="px-3 bg-[#fbfdf8] text-sm text-[#3d5645]">or</span>
             </div>
           </div>
 
           <button
             onClick={handleMagicLink}
             disabled={loading}
-            className="w-full border border-white/[0.08] rounded-xl h-12 flex items-center justify-center gap-3 text-sm text-white/50 hover:text-white hover:bg-white/[0.04] disabled:opacity-50 transition-all"
+            className="w-full border border-[#0a2a15]/20 rounded-xl h-12 flex items-center justify-center gap-3 text-sm text-[#3d5645] hover:text-[#0a2a15] hover:bg-white/70 disabled:opacity-50 transition-all"
           >
             Send magic link
           </button>
         </div>
 
-        <p className="text-center text-sm text-white/40 hover:text-white mt-6 transition-colors">
+        <p className="text-center text-sm text-[#3d5645] hover:text-[#0a2a15] mt-6 transition-colors">
           No account?{" "}
-          <Link href={`/account/signup${next !== "/account" ? `?next=${next}` : ""}`} className="text-white/40 hover:text-white underline">
+          <Link href={`/account/signup${next !== "/account" ? `?next=${next}` : ""}`} className="text-[#3d5645] hover:text-[#0a2a15] underline">
             Create one
           </Link>
         </p>

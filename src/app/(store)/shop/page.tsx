@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Product } from "@/types/database";
+import { soldOutIds } from "@/lib/sold-out";
 import { getStaticProducts } from "@/lib/products";
 import { ShopGrid } from "./shop-grid";
-import { ArrowUpRight } from "lucide-react";
+import { Edge, Waves } from "@/components/wave/waves";
 import { boxingDayOn } from "@/lib/shipping-notice";
 
 export const revalidate = 0;
@@ -45,111 +46,47 @@ export default async function ShopPage() {
   }
 
   // Work out which products are completely sold out (every size at 0) and list them last.
-  let soldOutIds: string[] = [];
+  let gone: string[] = [];
   try {
-    const supabase = await createClient();
-    const { data: vs } = await supabase
-      .from("product_variants")
-      .select("product_id, stock_quantity")
-      .in("product_id", products.map((x) => x.id));
-    const rows = (vs ?? []) as Array<{ product_id: string; stock_quantity: number }>;
-    soldOutIds = products
-      .filter((x) => {
-        const mine = rows.filter((r) => r.product_id === x.id);
-        return mine.length > 0 && mine.every((r) => r.stock_quantity <= 0);
-      })
-      .map((x) => x.id);
+    gone = await soldOutIds(await createClient(), products.map((x) => x.id));
   } catch { /* ignore */ }
   products = [
-    ...products.filter((x) => !soldOutIds.includes(x.id)),
-    ...products.filter((x) => soldOutIds.includes(x.id)),
+    ...products.filter((x) => !gone.includes(x.id)),
+    ...products.filter((x) => gone.includes(x.id)),
   ];
 
   const boxingDay = boxingDayOn();
 
   return (
     <>
-      <style>{`
-        .shop-page { width: 100%; overflow-x: hidden; background: #06150c; min-height: 100vh; }
-        .shop-container { max-width: 1280px; margin: 0 auto; padding: 56px 48px 90px; }
-        .shop-header { margin-bottom: 32px; }
-        .shop-label { color: #2E8B28; font-size: 12px; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; margin-bottom: 10px; }
-        .shop-title { font-size: clamp(48px, 6vw, 86px); line-height: 0.95; margin: 0 0 10px; color: #ffffff; font-weight: 800; font-family: "Outfit", sans-serif; }
-        .shop-count { color: rgba(255,255,255,0.55); font-size: 18px; margin: 0; }
-        @media (max-width: 1024px) { .shop-container { padding: 48px 32px 80px; } }
-        @media (max-width: 640px) {
-          .shop-container { padding: 36px 20px 64px; }
-          .shop-title { font-size: clamp(42px, 14vw, 58px); }
-          .shop-count { font-size: 16px; }
-        }
-      `}</style>
-
-      <div className="shop-page">
-        <div className="shop-container">
-
-          {/* Header */}
-          <div className="shop-header">
-            <p className="shop-label">{boxingDay ? "Boxing Day" : "Collection"}</p>
-            <h1 className="shop-title">All Products</h1>
-            <p className="shop-count">{products.length - soldOutIds.length} designs available · returns on unwashed pairs</p>
-            <Link
-              href="/bundle"
-              style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 20, background: "#2E8B28", color: "#fff", fontWeight: 800, fontSize: 13, letterSpacing: "0.1em", textTransform: "uppercase", padding: "14px 22px", borderRadius: 12, textDecoration: "none" }}
-            >
-              {boxingDay ? "Boxing Day: any 3 pairs for $50" : "Build your bundle: 3 pairs for $50"}
-            </Link>
-          </div>
-
-          {/* Guarantee bar */}
-          <div style={{
-            display: "flex", flexWrap: "wrap", gap: 24, alignItems: "center", justifyContent: "center",
-            background: "#0d1f12", border: "1px solid rgba(255,255,255,0.06)",
-            borderRadius: 12, padding: "16px 24px", marginBottom: 44,
-          }}>
-            {[
-              "✦  Returns on Unwashed Pairs",
-              "⚡  Ships in 24 Hours",
-              "🛡  Secure Checkout",
-              "✦  NZ-Owned",
-            ].map((item) => (
-              <span key={item} style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", fontWeight: 600, whiteSpace: "nowrap" }}>{item}</span>
-            ))}
-          </div>
-
-          {/* All products */}
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.3em", color: "#2E8B28", textTransform: "uppercase", marginBottom: 20 }}>1 pair $25, any 3 pairs $50, any 9 pairs $135</p>
-          <ShopGrid products={products} soldOutIds={soldOutIds} />
-
-          {/* Club CTA */}
-          <div style={{
-            marginTop: 64, padding: "40px 36px",
-            background: "rgba(46,139,40,0.06)", border: "1px solid rgba(46,139,40,0.2)",
-            borderRadius: 20, display: "flex", flexWrap: "wrap",
-            gap: 24, alignItems: "center", justifyContent: "space-between",
-          }}>
-            <div>
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.3em", color: "#2E8B28", textTransform: "uppercase", marginBottom: 10 }}>Clubs &amp; Teams</p>
-              <p style={{ fontSize: 20, fontWeight: 800, color: "#ffffff", marginBottom: 8 }}>Ordering for a team or club?</p>
-              <p style={{ fontSize: 14, color: "rgba(255,255,255,0.45)", lineHeight: 1.6, maxWidth: 440 }}>
-                Custom design free. MOQ 50 pairs. Your club keeps the margin, we send a free mockup first, no commitment required.
-              </p>
-            </div>
-            <Link
-              href="/clubs"
-              style={{
-                display: "inline-flex", alignItems: "center", gap: 8,
-                background: "#2E8B28", color: "#fff",
-                fontSize: 13, fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase",
-                padding: "0 28px", height: 52, borderRadius: 9999,
-                textDecoration: "none", whiteSpace: "nowrap", flexShrink: 0,
-              }}
-            >
-              Get a Free Mockup <ArrowUpRight style={{ width: 15, height: 15 }} />
-            </Link>
-          </div>
-
+      <section className="ptop" style={{ color: "#0c2c1c", paddingBottom: "clamp(100px, 13vw, 190px)" }}>
+        <Waves look="sage" shape="right" />
+        <span className="ghost" aria-hidden="true">GRIP</span>
+        <div className="wrap">
+          <h1>Every sock we make</h1>
+          <p>One pair is $25. Any 3 pairs are $50. Any 9 pairs are $135. Mix designs and sizes how you like.</p>
+          <Link href="/bundle" className="wbtn" style={{ marginTop: 28 }}>{boxingDay ? "Boxing Day: pick 3 pairs for $50" : "Pick 3 pairs for $50"}</Link>
         </div>
-      </div>
+      </section>
+
+      <section className="pbody">
+        <Edge fill="#edf3e6" />
+        <div className="wrap">
+          <ShopGrid products={products} soldOutIds={gone} />
+          <div className="shop-club">
+            <style>{`
+              .shop-club { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; margin-top: clamp(64px, 8vw, 110px); padding: clamp(28px, 4vw, 56px); border-radius: 34px; background: linear-gradient(150deg, #b3cbd6, #7ba2b5); color: #0b2532; }
+              .shop-club h2 { font-size: clamp(1.9rem, 3.4vw, 3rem); line-height: 1.05; }
+              .shop-club p { margin-top: 10px; font-size: 17px; line-height: 1.55; max-width: 34em; }
+            `}</style>
+            <div>
+              <h2>Ordering for a team or club?</h2>
+              <p>We design it for free and send a mockup first. Minimum 50 pairs in each size, and your club keeps the margin.</p>
+            </div>
+            <Link href="/clubs" className="wbtn">Get a free mockup</Link>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
