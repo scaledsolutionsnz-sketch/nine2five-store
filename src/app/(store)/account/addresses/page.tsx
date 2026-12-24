@@ -15,8 +15,8 @@ export default async function AddressesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display font-black text-2xl text-white mb-8">Addresses</h1>
-        <p className="text-white/40 text-sm -mt-6">Save your default shipping address for faster checkout</p>
+        <h1 className="font-display font-black text-2xl text-[#0a2a15] mb-8">Addresses</h1>
+        <p className="text-[#3d5645] text-sm -mt-6">Save your default shipping address for faster checkout</p>
       </div>
       <AddressForm customer={customer as Customer | null} />
     </div>

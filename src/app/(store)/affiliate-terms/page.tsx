@@ -6,40 +6,28 @@ export const metadata: Metadata = {
   description: "Nine2Five Ambassador Programme terms and conditions.",
 };
 
-const BG = "#06150C";
-const BORDER = "rgba(255,255,255,0.08)";
-const MUTED = "rgba(255,255,255,0.45)";
-const ACCENT = "#2f9b2f";
+const BG = "#edf3e6";
+const BORDER = "rgba(10,42,21,0.13)";
+const MUTED = "#3d5645";
+const ACCENT = "#1f6b2a";
 
 const EFFECTIVE_DATE = "2 June 2026";
 
 export default function AffiliateTermsPage() {
   return (
-    <div style={{ backgroundColor: BG, minHeight: "100vh", color: "#ffffff" }}>
+    <div style={{ backgroundColor: BG, minHeight: "100vh", color: "#0a2a15" }}>
 
-      {/* Nav */}
-      <header style={{ borderBottom: `1px solid ${BORDER}`, position: "sticky", top: 0, zIndex: 50, background: "rgba(6,21,12,0.88)", backdropFilter: "blur(12px)" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto", padding: "0 32px", height: 64, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Link href="/" className="font-display font-black" style={{ fontSize: 20, letterSpacing: "-0.03em", color: "#ffffff", textDecoration: "none" }}>
-            NINE<span style={{ color: ACCENT }}>2</span>FIVE
-          </Link>
-          <Link href="/join" style={{ fontSize: 13, color: MUTED, textDecoration: "none" }}>
-            ← Back to Apply
-          </Link>
-        </div>
-      </header>
-
-      <main style={{ maxWidth: 720, margin: "0 auto", padding: "56px 32px 80px" }}>
+      <main style={{ maxWidth: 720, margin: "0 auto", padding: "56px 24px clamp(120px, 14vw, 200px)" }}>
 
         {/* Header */}
         <div style={{ marginBottom: 48 }}>
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.25em", textTransform: "uppercase", color: ACCENT, marginBottom: 14 }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: ACCENT, marginBottom: 14 }}>
             Ambassador Programme
           </p>
-          <h1 className="font-display font-bold" style={{ fontSize: 36, letterSpacing: "-0.02em", color: "#ffffff", marginBottom: 12 }}>
+          <h1 className="font-display font-bold" style={{ fontSize: 36, letterSpacing: "-0.02em", color: "#0a2a15", marginBottom: 12 }}>
             Affiliate Terms & Conditions
           </h1>
-          <p style={{ fontSize: 14, color: MUTED }}>
+          <p style={{ fontSize: 15, color: MUTED }}>
             Effective date: {EFFECTIVE_DATE} · Applies to all Nine2Five ambassadors
           </p>
         </div>
@@ -67,7 +55,7 @@ export default function AffiliateTermsPage() {
           </Section>
 
           <Section title="5. Disclosure Requirements">
-            <P><strong style={{ color: "#ffffff" }}>You must clearly disclose the commercial relationship</strong> whenever you promote Nine2Five products using your referral link. This is required under the New Zealand Fair Trading Act 1986 and standard advertising ethics.</P>
+            <P><strong style={{ color: "#0a2a15" }}>You must clearly disclose the commercial relationship</strong> whenever you promote Nine2Five products using your referral link. This is required under the New Zealand Fair Trading Act 1986 and standard advertising ethics.</P>
             <P>Acceptable disclosures include: #ad, #sponsored, #affiliate, "I earn a commission if you buy through this link", or equivalent plain-language disclosure. The disclosure must be prominent, not buried in hashtags or small print.</P>
             <P>Failure to disclose is grounds for immediate suspension and forfeiture of unpaid commissions.</P>
           </Section>
@@ -84,7 +72,7 @@ export default function AffiliateTermsPage() {
                 "Offer unauthorised discounts, cashback, or incentives",
                 "Spam email lists, DMs, or comment sections with your referral link",
               ].map((item, i) => (
-                <li key={i} style={{ fontSize: 14, color: MUTED, lineHeight: 1.7 }}>{item}</li>
+                <li key={i} style={{ fontSize: 15, color: MUTED, lineHeight: 1.7 }}>{item}</li>
               ))}
             </ul>
           </Section>
@@ -121,10 +109,10 @@ export default function AffiliateTermsPage() {
 
         </div>
 
-        <div style={{ marginTop: 48, padding: "20px 24px", borderRadius: 14, background: "rgba(47,155,47,0.06)", border: "1px solid rgba(47,155,47,0.15)" }}>
-          <p style={{ fontSize: 13, color: MUTED, lineHeight: 1.7, margin: 0 }}>
+        <div style={{ marginTop: 48, padding: "20px 24px", borderRadius: 14, background: "rgba(31,107,42,0.1)", border: "1px solid rgba(31,107,42,0.15)" }}>
+          <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.7, margin: 0 }}>
             By ticking the acceptance checkbox on the application form, you confirm you have read and agree to these terms.{" "}
-            <Link href="/join" style={{ color: "#ffffff", textDecoration: "underline" }}>Apply now →</Link>
+            <Link href="/join" style={{ color: "#0a2a15", textDecoration: "underline" }}>Apply now →</Link>
           </p>
         </div>
 
@@ -136,7 +124,7 @@ export default function AffiliateTermsPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 style={{ fontSize: 16, fontWeight: 700, color: "#ffffff", marginBottom: 12, letterSpacing: "-0.01em" }}>{title}</h2>
+      <h2 style={{ fontSize: 16, fontWeight: 700, color: "#0a2a15", marginBottom: 12, letterSpacing: "-0.01em" }}>{title}</h2>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {children}
       </div>
@@ -146,7 +134,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function P({ children }: { children: React.ReactNode }) {
   return (
-    <p style={{ fontSize: 14, color: "rgba(255,255,255,0.5)", lineHeight: 1.8, margin: 0 }}>
+    <p style={{ fontSize: 15, color: "rgba(10,42,21,0.72)", lineHeight: 1.8, margin: 0 }}>
       {children}
     </p>
   );

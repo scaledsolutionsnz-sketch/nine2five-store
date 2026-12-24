@@ -33,26 +33,26 @@ export default async function DiscountPage() {
   const live = await codeIsLive();
 
   return (
-    <div className="bg-[#06150C] min-h-screen">
+    <div className="bg-[#edf3e6] min-h-screen">
       <div className="text-center" style={{ maxWidth: 440, margin: "0 auto", padding: "40px 24px 64px" }}>
 
-        <span className="inline-block bg-[#2f9b2f] text-[#06150C] font-display font-extrabold text-xs tracking-[0.2em] rounded-full" style={{ marginTop: 0, padding: "6px 14px" }}>
+        <span className="inline-block bg-[#1f6b2a] text-[#fff] font-display font-extrabold text-sm  rounded-full" style={{ marginTop: 0, padding: "6px 14px" }}>
           GLOBAL YOUTH SEVENS
         </span>
 
-        <h1 className="font-display font-black text-4xl uppercase leading-none text-white" style={{ marginTop: 20 }}>
-          <span className="text-[#4fd04f]" style={{ fontSize: 64, display: "block", lineHeight: 0.95 }}>15% off</span>
+        <h1 className="font-display font-black text-4xl  leading-none text-[#0a2a15]" style={{ marginTop: 20 }}>
+          <span className="text-[#1f6b2a]" style={{ fontSize: 64, display: "block", lineHeight: 0.95 }}>15% off</span>
           grip socks
         </h1>
 
         {live ? (
           <>
-            <p className="text-[#b9e5b9] text-[15px] leading-relaxed" style={{ margin: "16px 0 24px" }}>
+            <p className="text-[#1f6b2a] text-[15px] leading-relaxed" style={{ margin: "16px 0 24px" }}>
               Player parents discount code. Show this code at the Nine2Five stall to get your discount.
             </p>
             <DiscountCard code={CODE} />
-            <div className="text-left bg-white/5 rounded-2xl text-sm leading-7 text-white/70" style={{ marginTop: 24, padding: "16px 20px" }}>
-              <p className="text-white font-bold">How to use it at our stall</p>
+            <div className="text-left bg-white/70 rounded-2xl text-sm leading-7 text-[#3d5645]" style={{ marginTop: 24, padding: "16px 20px" }}>
+              <p className="text-[#0a2a15] font-bold">How to use it at our stall</p>
               <p>1. Pick your socks at the Nine2Five stall.</p>
               <p>2. Show us this code on your phone.</p>
               <p>3. The discount comes off your total.</p>
@@ -60,10 +60,10 @@ export default async function DiscountPage() {
           </>
         ) : (
           <>
-            <p className="text-[#b9e5b9] text-[15px] leading-relaxed" style={{ margin: "16px 0 24px" }}>
+            <p className="text-[#1f6b2a] text-[15px] leading-relaxed" style={{ margin: "16px 0 24px" }}>
               This discount has ended. Thanks for supporting the team.
             </p>
-            <span className="text-white/50 text-sm">See you at the next tournament.</span>
+            <span className="text-[#3d5645] text-sm">See you at the next tournament.</span>
           </>
         )}
       </div>

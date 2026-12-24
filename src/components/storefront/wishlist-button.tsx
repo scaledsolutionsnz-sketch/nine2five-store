@@ -61,7 +61,7 @@ export function WishlistButton({ productId }: { productId: string }) {
         "flex items-center justify-center h-10 w-10 rounded-xl border transition-colors",
         saved
           ? "border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20"
-          : "border-[#262626] bg-[#141414] text-[#737373] hover:text-white hover:border-[#404040]"
+          : "border-[#c3d0bd] bg-[#fbfdf8] text-[#3d5645] hover:text-[#0a2a15] hover:border-[#c3d0bd]"
       )}
     >
       <Heart className={cn("h-4 w-4", saved && "fill-current")} />

@@ -39,10 +39,10 @@ export default function DiscountCard({ code }: { code: string }) {
     c.height = 1080;
     const x = c.getContext("2d");
     if (!x) return;
-    x.fillStyle = "#06150C";
+    x.fillStyle = "#edf3e6";
     x.fillRect(0, 0, 1080, 1080);
     x.textAlign = "center";
-    x.fillStyle = "#4fd04f";
+    x.fillStyle = "#1f6b2a";
     x.font = "800 64px Arial";
     x.fillText("PLAYER PARENTS DISCOUNT", 540, 230);
     x.fillStyle = "#fff";
@@ -52,7 +52,7 @@ export default function DiscountCard({ code }: { code: string }) {
     x.fillStyle = "#0a5c1d";
     x.font = "700 38px Arial";
     x.fillText("YOUR CODE", 540, 410);
-    x.fillStyle = "#06150C";
+    x.fillStyle = "#edf3e6";
     x.font = "900 150px Arial";
     x.fillText(code, 540, 560);
     x.fillStyle = "#fff";
@@ -71,21 +71,21 @@ export default function DiscountCard({ code }: { code: string }) {
   return (
     <div>
       <div className="bg-white rounded-3xl text-[#06150C]" style={{ padding: "24px 16px" }}>
-        <p className="font-display font-bold text-xs tracking-[0.25em] text-[#0a5c1d]">YOUR CODE</p>
-        <p className="font-display font-black text-5xl tracking-[0.08em] select-all" style={{ marginTop: 4 }}>{code}</p>
+        <p className="font-display font-bold text-sm  text-[#0a5c1d]">YOUR CODE</p>
+        <p className="font-display font-black text-5xl  select-all" style={{ marginTop: 4 }}>{code}</p>
       </div>
       <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
-        <button onClick={share} className="font-display font-extrabold text-lg rounded-2xl bg-[#2f9b2f] text-[#06150C]" style={{ padding: "16px 0" }}>
+        <button onClick={share} className="font-display font-extrabold text-lg rounded-2xl bg-[#1f6b2a] text-[#fff]" style={{ padding: "16px 0" }}>
           Share code
         </button>
-        <button onClick={download} className="font-display font-extrabold text-lg rounded-2xl border-2 border-[#2f9b2f] text-white" style={{ padding: "16px 0" }}>
+        <button onClick={download} className="font-display font-extrabold text-lg rounded-2xl border-2 border-[#1f6b2a] text-[#0a2a15]" style={{ padding: "16px 0" }}>
           Download code
         </button>
-        <button onClick={copy} className="font-display font-extrabold text-lg rounded-2xl border-2 border-[#2f9b2f] text-white" style={{ padding: "16px 0" }}>
+        <button onClick={copy} className="font-display font-extrabold text-lg rounded-2xl border-2 border-[#1f6b2a] text-[#0a2a15]" style={{ padding: "16px 0" }}>
           Copy code
         </button>
       </div>
-      <p className="text-sm text-[#4fd04f]" style={{ height: 20, marginTop: 12 }}>{msg}</p>
+      <p className="text-sm text-[#1f6b2a]" style={{ height: 20, marginTop: 12 }}>{msg}</p>
     </div>
   );
 }

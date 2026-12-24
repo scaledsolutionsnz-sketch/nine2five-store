@@ -49,8 +49,8 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               marginBottom: 20,
               borderRadius: 18,
               overflow: "hidden",
-              border: "1px solid rgba(255,255,255,0.08)",
-              background: "#07180e",
+              border: "1px solid rgba(10,42,21,0.13)",
+              background: "#fbfdf8",
               cursor: "pointer",
               padding: 0,
               breakInside: "avoid",
@@ -70,7 +70,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               {/* Permanent brand tint */}
               <div style={{
                 position: "absolute", inset: 0, zIndex: 1,
-                background: "rgba(6,21,12,0.28)",
+                background: "rgba(251,253,248,0.9)",
                 mixBlendMode: "multiply",
               }} />
 
@@ -89,8 +89,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 transition: "opacity 0.3s ease, transform 0.3s ease",
               }} className="gallery-caption">
                 <span style={{
-                  fontSize: 10, fontWeight: 800, textTransform: "uppercase",
-                  letterSpacing: "0.14em", color: "#2E8B28",
+                  fontSize: 14, fontWeight: 700, color: "#1f6b2a",
                 }}>
                   View Image →
                 </span>
@@ -114,21 +113,21 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
           <button onClick={close} style={{
             position: "absolute", top: 20, right: 20,
             width: 44, height: 44, borderRadius: "50%",
-            background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)",
+            background: "rgba(255,255,255,0.65)", border: "1px solid rgba(10,42,21,0.2)",
             display: "flex", alignItems: "center", justifyContent: "center",
             cursor: "pointer", zIndex: 2,
           }}>
-            <X style={{ width: 20, height: 20, color: "#fff" }} />
+            <X style={{ width: 20, height: 20, color: "#0a2a15" }} />
           </button>
 
           <button onClick={(e) => { e.stopPropagation(); prev(); }} style={{
             position: "absolute", left: 20, top: "50%", transform: "translateY(-50%)",
             width: 48, height: 48, borderRadius: "50%",
-            background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)",
+            background: "rgba(255,255,255,0.65)", border: "1px solid rgba(10,42,21,0.2)",
             display: "flex", alignItems: "center", justifyContent: "center",
             cursor: "pointer", zIndex: 2,
           }}>
-            <ChevronLeft style={{ width: 22, height: 22, color: "#fff" }} />
+            <ChevronLeft style={{ width: 22, height: 22, color: "#0a2a15" }} />
           </button>
 
           <div onClick={(e) => e.stopPropagation()} style={{
@@ -149,18 +148,18 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
           <button onClick={(e) => { e.stopPropagation(); next(); }} style={{
             position: "absolute", right: 20, top: "50%", transform: "translateY(-50%)",
             width: 48, height: 48, borderRadius: "50%",
-            background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.2)",
+            background: "rgba(255,255,255,0.65)", border: "1px solid rgba(10,42,21,0.2)",
             display: "flex", alignItems: "center", justifyContent: "center",
             cursor: "pointer", zIndex: 2,
           }}>
-            <ChevronRight style={{ width: 22, height: 22, color: "#fff" }} />
+            <ChevronRight style={{ width: 22, height: 22, color: "#0a2a15" }} />
           </button>
 
           <div style={{
             position: "absolute", bottom: 20, left: "50%", transform: "translateX(-50%)",
             textAlign: "center", zIndex: 2,
           }}>
-            <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, letterSpacing: "0.04em" }}>
+            <p style={{ color: "rgba(10,42,21,0.72)", fontSize: 14, letterSpacing: "0.04em" }}>
               {lightbox + 1} / {items.length}
             </p>
           </div>

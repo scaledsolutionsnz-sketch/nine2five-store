@@ -34,19 +34,18 @@ export function CollapsibleDescription({ text }: { text: string | null }) {
         style={{
           display: "flex", alignItems: "center", justifyContent: "space-between",
           width: "100%", background: "none", border: "none", padding: "0 0 12px",
-          borderBottom: "1px solid rgba(255,255,255,0.10)",
+          borderBottom: "1px solid rgba(10,42,21,0.13)",
           cursor: "pointer",
         }}
       >
         <span style={{
-          fontSize: 11, fontWeight: 700, textTransform: "uppercase",
-          letterSpacing: "0.2em", color: "rgba(255,255,255,0.4)",
+          fontSize: 14, fontWeight: 700, color: "rgba(10,42,21,0.72)",
         }}>
           Description
         </span>
         <ChevronDown
           style={{
-            width: 16, height: 16, color: "rgba(255,255,255,0.4)",
+            width: 16, height: 16, color: "rgba(10,42,21,0.72)",
             transform: open ? "rotate(180deg)" : "rotate(0deg)",
             transition: "transform 0.2s ease",
           }}
@@ -55,7 +54,7 @@ export function CollapsibleDescription({ text }: { text: string | null }) {
       {open && (
         <div style={{ paddingTop: 16 }}>
           {paras.map((para, i) => (
-            <p key={i} style={{ marginBottom: 14, color: "rgba(255,255,255,0.72)", fontSize: 17, lineHeight: 1.7 }}>
+            <p key={i} style={{ marginBottom: 14, color: "rgba(10,42,21,0.82)", fontSize: 17, lineHeight: 1.7 }}>
               {para}
             </p>
           ))}

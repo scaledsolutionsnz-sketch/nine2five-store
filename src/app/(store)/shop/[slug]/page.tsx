@@ -1,5 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { Edge, Waves } from "@/components/wave/waves";
+import { LOOKS, sockLook } from "@/lib/sock-look";
+import { SockTile } from "@/components/wave/sock-tile";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import { AddToCart } from "@/components/storefront/add-to-cart";
@@ -76,13 +79,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     .filter((op) => op.slug !== slug && op.image_urls && op.image_urls[0])
     .slice(0, 6);
 
+  const look = sockLook(slug)?.look ?? "sage";
+  const ink = LOOKS[look].ink;
+
   return (
-    <div style={{ backgroundColor: "#06150C", minHeight: "100vh" }}>
+    <div className="pdp" style={{ color: ink }}>
+      <div className="pdp-bg"><Waves look={look} shape="page" /><span className="ghost" aria-hidden="true">GRIP</span><Edge fill="#edf3e6" /></div>
       <div
         style={{
           maxWidth: 1280,
           margin: "0 auto",
-          padding: "clamp(80px, 10vw, 128px) clamp(20px, 4vw, 48px) 96px",
+          padding: "clamp(24px, 3vw, 44px) clamp(20px, 4vw, 48px) clamp(120px, 14vw, 210px)",
         }}
       >
         <Link
@@ -91,29 +98,28 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             display: "inline-flex",
             alignItems: "center",
             gap: 6,
-            fontSize: 13,
-            color: "rgba(255,255,255,0.38)",
-            textDecoration: "none",
-            marginBottom: 40,
+            fontSize: 15,
+            color: "rgba(10,42,21,0.72)",
+            textDecoration: "underline",
+            textUnderlineOffset: 5,
+            marginBottom: 26,
             transition: "color 0.2s",
           }}
-          className="hover:text-white"
+          className="hover:text-[#0a2a15]"
         >
-          ← Back to Shop
+          Back to all socks
         </Link>
 
         <style>{`
-          .product-page-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr); gap: 64px; align-items: start; }
+          .product-page-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(400px, 0.96fr); gap: 64px; align-items: start; }
           @media (max-width: 900px) { .product-page-grid { grid-template-columns: 1fr; gap: 36px; } }
           .other-designs-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
           @media (max-width: 900px)  { .other-designs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
           @media (max-width: 640px)  { .other-designs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-          .other-design-card { border-radius: 14px; overflow: hidden; background: rgba(7,24,14,0.92); border: 1px solid rgba(255,255,255,0.10); cursor: pointer; transition: transform 0.25s ease, border-color 0.25s ease; text-decoration: none; display: block; }
-          .other-design-card:hover { transform: translateY(-2px); border-color: #2f9b2f; }
         `}</style>
         <div className="product-page-grid">
           {/* ── Left: Image Gallery ── */}
-          <div>
+          <div className="pdp-pics">
             <ProductGallery
               images={p.image_urls ?? []}
               name={p.name}
@@ -123,15 +129,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
 
           {/* ── Right: Details ── */}
-          <div style={{ maxWidth: 620 }}>
-            {/* Category */}
-            <p style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.25em", color: "#2E8B28", marginBottom: 12 }}>
-              Māori Grip Socks
-            </p>
-
+          <div className="pdp-card">
             {/* Title */}
             <h1
-              className="font-display font-black text-white"
+              className="font-display font-black text-[#0a2a15]"
               style={{ fontSize: "clamp(2.25rem, 4vw, 3.5rem)", lineHeight: 1, marginBottom: 14 }}
             >
               {p.name}
@@ -141,23 +142,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 16 }}>
               {extras.badges.map((badge) => (
                 <span key={badge} style={{
-                  fontSize: 10, fontWeight: 800, letterSpacing: "0.12em",
-                  textTransform: "uppercase", padding: "4px 10px", borderRadius: 999,
-                  background: badge === "Best Seller" ? "rgba(46,139,40,0.15)" : "rgba(255,255,255,0.06)",
-                  color: badge === "Best Seller" ? "#2E8B28" : badge === "Limited Edition" ? "#f59e0b" : "rgba(255,255,255,0.5)",
-                  border: `1px solid ${badge === "Best Seller" ? "rgba(46,139,40,0.3)" : badge === "Limited Edition" ? "rgba(245,158,11,0.3)" : "rgba(255,255,255,0.1)"}`,
+                  fontSize: 14, fontWeight: 700, padding: "4px 10px", borderRadius: 999,
+                  background: badge === "Best Seller" ? "rgba(31,107,42,0.15)" : "rgba(10,42,21,0.13)",
+                  color: badge === "Best Seller" ? "#1f6b2a" : badge === "Limited Edition" ? "#8a4a00" : "rgba(10,42,21,0.5)",
+                  border: `1px solid ${badge === "Best Seller" ? "rgba(31,107,42,0.3)" : badge === "Limited Edition" ? "rgba(245,158,11,0.3)" : "rgba(10,42,21,0.13)"}`,
                 }}>
                   {badge}
                 </span>
               ))}
               {extras.limitedStock && (
-                <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", padding: "4px 10px", borderRadius: 999, background: "rgba(245,158,11,0.1)", color: "#f59e0b", border: "1px solid rgba(245,158,11,0.25)", display: "flex", alignItems: "center", gap: 5 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#f59e0b", display: "inline-block" }} />
+                <span style={{ fontSize: 14, fontWeight: 700, padding: "4px 10px", borderRadius: 999, background: "rgba(245,158,11,0.1)", color: "#8a4a00", border: "1px solid rgba(245,158,11,0.25)", display: "flex", alignItems: "center", gap: 5 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#8a4a00", display: "inline-block" }} />
                   Low Stock
                 </span>
               )}
               {extras.soldCount && (
-                <span style={{ fontSize: 11, color: "rgba(255,255,255,0.25)", fontWeight: 600 }}>
+                <span style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", fontWeight: 600 }}>
                   {extras.soldCount} sold
                 </span>
               )}
@@ -165,67 +165,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
             {/* Price */}
             <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 20 }}>
-              <span style={{ fontSize: 28, fontWeight: 800, color: "#ffffff" }}>
-                ${(p.price / 100).toFixed(2)} <span style={{ fontSize: 16, fontWeight: 600, color: "rgba(255,255,255,0.5)" }}>NZD</span>
+              <span style={{ fontSize: 28, fontWeight: 700, color: "#0a2a15" }}>
+                ${(p.price / 100).toFixed(2)} <span style={{ fontSize: 16, fontWeight: 600, color: "rgba(10,42,21,0.72)" }}>NZD</span>
               </span>
               {isOnSale && (
-                <span style={{ fontSize: 18, color: "rgba(255,255,255,0.3)", textDecoration: "line-through" }}>
+                <span style={{ fontSize: 18, color: "rgba(10,42,21,0.72)", textDecoration: "line-through" }}>
                   ${(p.compare_at_price! / 100).toFixed(2)}
                 </span>
               )}
             </div>
 
             <BoxingDayLine />
-
-            {/* Description */}
-            <CollapsibleDescription text={p.description} />
-
-            {/* Size guide */}
-            <details style={{ marginBottom: 20, maxWidth: 600 }}>
-              <summary style={{
-                listStyle: "none", display: "flex", justifyContent: "space-between",
-                alignItems: "center", padding: "10px 0", cursor: "pointer",
-                borderBottom: "1px solid rgba(255,255,255,0.08)",
-                fontSize: 11, fontWeight: 700, textTransform: "uppercase",
-                letterSpacing: "0.2em", color: "rgba(255,255,255,0.4)",
-              }}>
-                <span>Size Guide</span>
-                <span style={{ fontSize: 16, fontWeight: 400, color: "rgba(255,255,255,0.25)" }}>+</span>
-              </summary>
-              <div style={{ paddingTop: 14, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                {[
-                  { size: "6–9", nz: "NZ/AU 6–9", eu: "EU 39–43", us: "US M 6–9 / W 7–10" },
-                  { size: "10–13", nz: "NZ/AU 10–13", eu: "EU 44–48", us: "US M 10–13" },
-                ].map(({ size, nz, eu, us }) => (
-                  <div key={size} style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 10, padding: "12px 14px" }}>
-                    <p style={{ fontSize: 14, fontWeight: 800, color: "#fff", marginBottom: 6 }}>{size}</p>
-                    <p style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", lineHeight: 1.7, margin: 0 }}>{nz}<br />{eu}<br />{us}</p>
-                  </div>
-                ))}
-              </div>
-              <p style={{ fontSize: 11, color: "rgba(255,255,255,0.25)", marginTop: 10, lineHeight: 1.6 }}>
-                Between sizes? Go up. The compression fit adjusts to your foot.
-              </p>
-            </details>
-
-            {/* Specs & Care */}
-            <div style={{ marginBottom: 28 }}>
-              <div style={{
-                display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px 24px",
-                padding: "16px 0", borderTop: "1px solid rgba(255,255,255,0.08)",
-                borderBottom: "1px solid rgba(255,255,255,0.08)", marginBottom: 14,
-              }}>
-                {extras.specs.map(({ label, value }) => (
-                  <div key={label}>
-                    <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: 3 }}>{label}</p>
-                    <p style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", lineHeight: 1.4 }}>{value}</p>
-                  </div>
-                ))}
-              </div>
-              <p style={{ fontSize: 11, color: "rgba(255,255,255,0.3)", lineHeight: 1.7 }}>
-                Care: {extras.care.join(" · ")}
-              </p>
-            </div>
 
             {/* Add to cart + wishlist */}
             <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
@@ -235,11 +185,62 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <WishlistButton productId={p.id} />
             </div>
 
+            <div style={{ height: 30 }} />
+
+            {/* Description */}
+            <CollapsibleDescription text={p.description} />
+
+            {/* Size guide */}
+            <details style={{ marginBottom: 20, maxWidth: 600 }}>
+              <summary style={{
+                listStyle: "none", display: "flex", justifyContent: "space-between",
+                alignItems: "center", padding: "10px 0", cursor: "pointer",
+                borderBottom: "1px solid rgba(10,42,21,0.13)",
+                fontSize: 14, fontWeight: 700, color: "rgba(10,42,21,0.72)",
+              }}>
+                <span>Size Guide</span>
+                <span style={{ fontSize: 16, fontWeight: 400, color: "rgba(10,42,21,0.72)" }}>+</span>
+              </summary>
+              <div style={{ paddingTop: 14, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+                {[
+                  { size: "6–9", nz: "NZ/AU 6–9", eu: "EU 39–43", us: "US M 6–9 / W 7–10" },
+                  { size: "10–13", nz: "NZ/AU 10–13", eu: "EU 44–48", us: "US M 10–13" },
+                ].map(({ size, nz, eu, us }) => (
+                  <div key={size} style={{ background: "rgba(255,255,255,0.58)", border: "1px solid rgba(10,42,21,0.13)", borderRadius: 10, padding: "12px 14px" }}>
+                    <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15", marginBottom: 6 }}>{size}</p>
+                    <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", lineHeight: 1.7, margin: 0 }}>{nz}<br />{eu}<br />{us}</p>
+                  </div>
+                ))}
+              </div>
+              <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", marginTop: 10, lineHeight: 1.6 }}>
+                Between sizes? Go up. The compression fit adjusts to your foot.
+              </p>
+            </details>
+
+            {/* Specs & Care */}
+            <div style={{ marginBottom: 28 }}>
+              <div style={{
+                display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px 24px",
+                padding: "16px 0", borderTop: "1px solid rgba(10,42,21,0.13)",
+                borderBottom: "1px solid rgba(10,42,21,0.13)", marginBottom: 14,
+              }}>
+                {extras.specs.map(({ label, value }) => (
+                  <div key={label}>
+                    <p style={{ fontSize: 14, fontWeight: 700, color: "rgba(10,42,21,0.72)", marginBottom: 3 }}>{label}</p>
+                    <p style={{ fontSize: 14, color: "rgba(10,42,21,0.8)", lineHeight: 1.4 }}>{value}</p>
+                  </div>
+                ))}
+              </div>
+              <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", lineHeight: 1.7 }}>
+                Care: {extras.care.join(" · ")}
+              </p>
+            </div>
+
             {/* Trust badges */}
             <div
               style={{
                 marginTop: 32, paddingTop: 28,
-                borderTop: "1px solid rgba(255,255,255,0.07)",
+                borderTop: "1px solid rgba(10,42,21,0.13)",
                 display: "grid", gridTemplateColumns: "repeat(3, 1fr)",
                 gap: 16,
               }}
@@ -250,25 +251,25 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 { icon: RotateCcw, label: "Size exchanges", sub: "Unworn & unwashed only" },
               ].map(({ icon: Icon, label, sub }) => (
                 <div key={label} style={{ textAlign: "center" }}>
-                  <Icon style={{ width: 20, height: 20, color: "#2E8B28", margin: "0 auto 8px" }} />
-                  <p style={{ fontSize: 12, fontWeight: 600, color: "#ffffff", marginBottom: 3 }}>{label}</p>
-                  <p style={{ fontSize: 11, color: "rgba(255,255,255,0.38)" }}>{sub}</p>
+                  <Icon style={{ width: 20, height: 20, color: "#1f6b2a", margin: "0 auto 8px" }} />
+                  <p style={{ fontSize: 14, fontWeight: 600, color: "#0a2a15", marginBottom: 3 }}>{label}</p>
+                  <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)" }}>{sub}</p>
                 </div>
               ))}
             </div>
 
             {/* Shipping + payment */}
             <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 12 }}>
-              <p style={{ fontSize: 12, color: "rgba(255,255,255,0.3)", lineHeight: 1.6, margin: 0 }}>
-                NZ shipping from <strong style={{ color: "rgba(255,255,255,0.5)" }}>$6.68</strong> · Australia from <strong style={{ color: "rgba(255,255,255,0.5)" }}>$15.00</strong>
+              <p style={{ fontSize: 14, color: "rgba(10,42,21,0.72)", lineHeight: 1.6, margin: 0 }}>
+                NZ shipping from <strong style={{ color: "rgba(10,42,21,0.72)" }}>$6.68</strong> · Australia from <strong style={{ color: "rgba(10,42,21,0.72)" }}>$15.00</strong>
               </p>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                 {["VISA", "MC", "AMEX", "Apple Pay", "Google Pay"].map((method) => (
                   <span key={method} style={{
-                    fontSize: 10, fontWeight: 700, letterSpacing: "0.05em",
-                    color: "rgba(255,255,255,0.3)",
-                    background: "rgba(255,255,255,0.05)",
-                    border: "1px solid rgba(255,255,255,0.08)",
+                    fontSize: 14, fontWeight: 700,
+                    color: "rgba(10,42,21,0.72)",
+                    background: "rgba(255,255,255,0.6)",
+                    border: "1px solid rgba(10,42,21,0.13)",
                     borderRadius: 5, padding: "3px 8px",
                   }}>
                     {method}
@@ -279,16 +280,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
             {/* FAQ */}
             <div style={{ marginTop: 32 }}>
-              <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.2em", color: "rgba(255,255,255,0.35)", marginBottom: 14 }}>
+              <p style={{ fontSize: 14, fontWeight: 700, color: "rgba(10,42,21,0.72)", marginBottom: 14 }}>
                 Common Questions
               </p>
               <style>{`
-                .pdp-faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 14px 0; cursor: pointer; border-top: 1px solid rgba(255,255,255,0.07); font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8); }
+                .pdp-faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 14px 0; cursor: pointer; border-top: 1px solid rgba(10,42,21,0.13); font-size: 15px; font-weight: 600; color: rgba(10,42,21,0.9); }
                 .pdp-faq summary::-webkit-details-marker { display: none; }
-                .pdp-faq summary::after { content: "+"; font-size: 18px; font-weight: 400; color: rgba(255,255,255,0.3); flex-shrink: 0; margin-left: 12px; }
+                .pdp-faq summary::after { content: "+"; font-size: 18px; font-weight: 400; color: rgba(10,42,21,0.72); flex-shrink: 0; margin-left: 12px; }
                 .pdp-faq details[open] summary::after { content: "−"; }
-                .pdp-faq details[open] summary { color: #fff; }
-                .pdp-faq .faq-answer { padding: 0 0 14px; font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.7; }
+                .pdp-faq details[open] summary { color: #0a2a15; }
+                .pdp-faq .faq-answer { padding: 0 0 14px; font-size: 15px; color: rgba(10,42,21,0.72); line-height: 1.7; }
               `}</style>
               <div className="pdp-faq">
                 {[
@@ -315,25 +316,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         {/* Other designs — below both columns */}
         {otherDesigns.length > 0 && (
           <div style={{ marginTop: 64 }}>
-            <p style={{ color: "#fff", fontSize: 12, fontWeight: 800, letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 14 }}>
-              Other Designs
-            </p>
+            <h2 style={{ fontSize: "clamp(1.9rem, 3.4vw, 3rem)", lineHeight: 1.05, marginBottom: 24 }}>More designs</h2>
             <div className="other-designs-grid">
-              {otherDesigns.map((od) => (
+              {otherDesigns.map((od, i) => (
                 <Link key={od.slug} href={`/shop/${od.slug}`} className="other-design-card">
-                  <div style={{ position: "relative", width: "100%", aspectRatio: "1/0.8", overflow: "hidden" }}>
-                    <Image
-                      src={od.image_urls?.[0] ?? ""}
-                      alt={od.name}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 50vw, 220px"
-                    />
-                  </div>
-                  <div style={{ padding: "10px 10px 12px" }}>
-                    <p style={{ color: "#fff", fontSize: 11, fontWeight: 800, margin: "0 0 3px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{od.name}</p>
-                    <p style={{ color: "#2f9b2f", fontSize: 11, fontWeight: 800, margin: 0 }}>${(od.price / 100).toFixed(2)}</p>
-                  </div>
+                  <span><SockTile name={od.slug} photo={od.image_urls?.[0]} shape={i} sizes="(max-width: 640px) 40vw, 180px" /></span>
+                  <strong>{od.name}</strong>
+                  <em>${(od.price / 100).toFixed(2)}</em>
                 </Link>
               ))}
             </div>

@@ -43,18 +43,18 @@ function LoginForm() {
 
   const inputStyle: React.CSSProperties = {
     width: "100%", height: 52, padding: "0 18px",
-    borderRadius: 14, fontSize: 14,
-    backgroundColor: "rgba(255,255,255,0.04)",
-    border: "1px solid rgba(255,255,255,0.10)",
-    color: "#ffffff", outline: "none",
+    borderRadius: 14, fontSize: 15,
+    backgroundColor: "rgba(255,255,255,0.59)",
+    border: "1px solid rgba(10,42,21,0.13)",
+    color: "#0a2a15", outline: "none",
     transition: "border-color 0.2s",
   };
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 24px", backgroundColor: "#06150C" }}>
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "0 24px", backgroundColor: "#edf3e6" }}>
 
       {/* Background glow */}
-      <div style={{ position: "fixed", top: "20%", left: "50%", transform: "translateX(-50%)", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(47,155,47,0.08) 0%, transparent 70%)", pointerEvents: "none" }} />
+      <div style={{ position: "fixed", top: "20%", left: "50%", transform: "translateX(-50%)", width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(31,107,42,0.1) 0%, transparent 70%)", pointerEvents: "none" }} />
 
       <div style={{ width: "100%", maxWidth: 380, position: "relative" }}>
 
@@ -62,17 +62,17 @@ function LoginForm() {
         <div style={{ textAlign: "center", marginBottom: 40 }}>
           <p
             className="font-display font-black"
-            style={{ fontSize: 36, letterSpacing: "-0.04em", color: "#ffffff", lineHeight: 1, marginBottom: 10 }}
+            style={{ fontSize: 36, letterSpacing: "-0.04em", color: "#0a2a15", lineHeight: 1, marginBottom: 10 }}
           >
-            NINE<span style={{ color: "#2f9b2f" }}>2</span>FIVE
+            NINE<span style={{ color: "#1f6b2a" }}>2</span>FIVE
           </p>
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(255,255,255,0.25)" }}>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "rgba(10,42,21,0.72)" }}>
             Ambassador Portal
           </p>
         </div>
 
         {/* Card */}
-        <div style={{ padding: 28, borderRadius: 22, backgroundColor: "rgba(7,24,14,0.9)", border: "1px solid rgba(255,255,255,0.08)", backdropFilter: "blur(12px)" }}>
+        <div style={{ padding: 28, borderRadius: 22, backgroundColor: "rgba(251,253,248,0.9)", border: "1px solid rgba(10,42,21,0.13)", backdropFilter: "blur(12px)" }}>
 
           {mode === "login" ? (
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -85,8 +85,8 @@ function LoginForm() {
                   required
                   autoComplete="email"
                   style={inputStyle}
-                  onFocus={e => (e.target.style.borderColor = "rgba(47,155,47,0.6)")}
-                  onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.10)")}
+                  onFocus={e => (e.target.style.borderColor = "rgba(31,107,42,0.6)")}
+                  onBlur={e => (e.target.style.borderColor = "rgba(10,42,21,0.13)")}
                 />
               </div>
 
@@ -99,13 +99,13 @@ function LoginForm() {
                   required
                   autoComplete="current-password"
                   style={{ ...inputStyle, paddingRight: 48 }}
-                  onFocus={e => (e.target.style.borderColor = "rgba(47,155,47,0.6)")}
-                  onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.10)")}
+                  onFocus={e => (e.target.style.borderColor = "rgba(31,107,42,0.6)")}
+                  onBlur={e => (e.target.style.borderColor = "rgba(10,42,21,0.13)")}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw(v => !v)}
-                  style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.3)", padding: 0, display: "flex" }}
+                  style={{ position: "absolute", right: 14, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "rgba(10,42,21,0.72)", padding: 0, display: "flex" }}
                 >
                   {showPw ? <EyeOff style={{ width: 16, height: 16 }} /> : <Eye style={{ width: 16, height: 16 }} />}
                 </button>
@@ -115,16 +115,16 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => { setMode("forgot"); setError(""); }}
-                  style={{ background: "none", border: "none", cursor: "pointer", fontSize: 12, color: "rgba(255,255,255,0.3)", padding: 0, transition: "color 0.2s" }}
-                  onMouseEnter={e => (e.currentTarget.style.color = "rgba(255,255,255,0.6)")}
-                  onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.3)")}
+                  style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: "rgba(10,42,21,0.72)", padding: 0, transition: "color 0.2s" }}
+                  onMouseEnter={e => (e.currentTarget.style.color = "rgba(10,42,21,0.72)")}
+                  onMouseLeave={e => (e.currentTarget.style.color = "rgba(10,42,21,0.72)")}
                 >
                   Forgot password?
                 </button>
               </div>
 
               {error && (
-                <p style={{ fontSize: 12, color: "#f87171", paddingLeft: 4 }}>{error}</p>
+                <p style={{ fontSize: 14, color: "#b3261e", paddingLeft: 4 }}>{error}</p>
               )}
 
               <button
@@ -132,8 +132,8 @@ function LoginForm() {
                 disabled={loading}
                 style={{
                   width: "100%", height: 52, borderRadius: 999, border: "none",
-                  fontSize: 13, fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase",
-                  backgroundColor: loading ? "rgba(47,155,47,0.4)" : "#2f9b2f",
+                  fontSize: 15, fontWeight: 700,
+                  backgroundColor: loading ? "rgba(31,107,42,0.4)" : "#1f6b2a",
                   color: "#ffffff", cursor: loading ? "not-allowed" : "pointer",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                   transition: "background 0.2s", marginTop: 4,
@@ -144,16 +144,16 @@ function LoginForm() {
             </form>
           ) : resetSent ? (
             <div style={{ textAlign: "center", padding: "8px 0" }}>
-              <div style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(47,155,47,0.12)", border: "1px solid rgba(47,155,47,0.3)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
+              <div style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(31,107,42,0.12)", border: "1px solid rgba(31,107,42,0.3)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}>
                 <span style={{ fontSize: 22 }}>✓</span>
               </div>
-              <p style={{ fontSize: 15, fontWeight: 700, color: "#ffffff", marginBottom: 8 }}>Check your email</p>
-              <p style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", lineHeight: 1.6 }}>
-                We sent a password reset link to <span style={{ color: "rgba(255,255,255,0.7)" }}>{email}</span>
+              <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15", marginBottom: 8 }}>Check your email</p>
+              <p style={{ fontSize: 15, color: "rgba(10,42,21,0.72)", lineHeight: 1.6 }}>
+                We sent a password reset link to <span style={{ color: "rgba(10,42,21,0.8)" }}>{email}</span>
               </p>
               <button
                 onClick={() => { setMode("login"); setResetSent(false); }}
-                style={{ marginTop: 20, background: "none", border: "none", cursor: "pointer", fontSize: 13, color: "rgba(255,255,255,0.35)", display: "flex", alignItems: "center", gap: 6, margin: "20px auto 0" }}
+                style={{ marginTop: 20, background: "none", border: "none", cursor: "pointer", fontSize: 15, color: "rgba(10,42,21,0.72)", display: "flex", alignItems: "center", gap: 6, margin: "20px auto 0" }}
               >
                 <ArrowLeft style={{ width: 14, height: 14 }} /> Back to sign in
               </button>
@@ -163,15 +163,15 @@ function LoginForm() {
               <button
                 type="button"
                 onClick={() => { setMode("login"); setError(""); }}
-                style={{ background: "none", border: "none", cursor: "pointer", fontSize: 12, color: "rgba(255,255,255,0.35)", display: "flex", alignItems: "center", gap: 6, padding: 0, marginBottom: 4, transition: "color 0.2s" }}
-                onMouseEnter={e => (e.currentTarget.style.color = "rgba(255,255,255,0.7)")}
-                onMouseLeave={e => (e.currentTarget.style.color = "rgba(255,255,255,0.35)")}
+                style={{ background: "none", border: "none", cursor: "pointer", fontSize: 14, color: "rgba(10,42,21,0.72)", display: "flex", alignItems: "center", gap: 6, padding: 0, marginBottom: 4, transition: "color 0.2s" }}
+                onMouseEnter={e => (e.currentTarget.style.color = "rgba(10,42,21,0.8)")}
+                onMouseLeave={e => (e.currentTarget.style.color = "rgba(10,42,21,0.72)")}
               >
                 <ArrowLeft style={{ width: 14, height: 14 }} /> Back to sign in
               </button>
 
-              <p style={{ fontSize: 15, fontWeight: 700, color: "#ffffff", marginBottom: 4 }}>Reset your password</p>
-              <p style={{ fontSize: 13, color: "rgba(255,255,255,0.4)", marginBottom: 8, lineHeight: 1.6 }}>
+              <p style={{ fontSize: 15, fontWeight: 700, color: "#0a2a15", marginBottom: 4 }}>Reset your password</p>
+              <p style={{ fontSize: 15, color: "rgba(10,42,21,0.72)", marginBottom: 8, lineHeight: 1.6 }}>
                 Enter your email and we&apos;ll send you a link to reset your password.
               </p>
 
@@ -183,12 +183,12 @@ function LoginForm() {
                 required
                 autoComplete="email"
                 style={inputStyle}
-                onFocus={e => (e.target.style.borderColor = "rgba(47,155,47,0.6)")}
-                onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.10)")}
+                onFocus={e => (e.target.style.borderColor = "rgba(31,107,42,0.6)")}
+                onBlur={e => (e.target.style.borderColor = "rgba(10,42,21,0.13)")}
               />
 
               {error && (
-                <p style={{ fontSize: 12, color: "#f87171", paddingLeft: 4 }}>{error}</p>
+                <p style={{ fontSize: 14, color: "#b3261e", paddingLeft: 4 }}>{error}</p>
               )}
 
               <button
@@ -196,8 +196,8 @@ function LoginForm() {
                 disabled={loading}
                 style={{
                   width: "100%", height: 52, borderRadius: 999, border: "none",
-                  fontSize: 13, fontWeight: 900, letterSpacing: "0.14em", textTransform: "uppercase",
-                  backgroundColor: loading ? "rgba(47,155,47,0.4)" : "#2f9b2f",
+                  fontSize: 15, fontWeight: 700,
+                  backgroundColor: loading ? "rgba(31,107,42,0.4)" : "#1f6b2a",
                   color: "#ffffff", cursor: loading ? "not-allowed" : "pointer",
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
                   transition: "background 0.2s", marginTop: 4,
@@ -209,9 +209,9 @@ function LoginForm() {
           )}
         </div>
 
-        <p style={{ marginTop: 20, textAlign: "center", fontSize: 12, color: "rgba(255,255,255,0.25)" }}>
+        <p style={{ marginTop: 20, textAlign: "center", fontSize: 14, color: "rgba(10,42,21,0.72)" }}>
           Want to become an ambassador?{" "}
-          <Link href="/join" style={{ color: "rgba(255,255,255,0.45)", textDecoration: "underline" }}>
+          <Link href="/join" style={{ color: "rgba(10,42,21,0.72)", textDecoration: "underline" }}>
             Apply here
           </Link>
         </p>
