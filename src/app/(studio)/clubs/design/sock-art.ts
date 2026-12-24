@@ -93,12 +93,14 @@ export const METHODS = [
   { id: "patch", label: "Embroidered patch", note: "Sewn on top of the sock, slightly raised. Best for crests and small detail." },
 ] as const;
 
-/** One image on the sock: a customer's own, or a piece of our artwork. */
+/** One thing on the sock: a customer's own image, a piece of our artwork, or words. */
 export interface Picture {
   id: string;
   name: string;
-  file: File | null; // null for our own artwork
-  img: HTMLImageElement;
+  file: File | null; // the customer's own file
+  source: string | null; // or a piece of our artwork
+  text: string | null; // or words they typed
+  img: HTMLImageElement | null; // null for words
   art: HTMLCanvasElement; // a working copy, never huge
   cleared: boolean | null; // has the plain background been taken out? null when there is none
   ink: string | null; // one colour artwork can be any colour
@@ -118,7 +120,9 @@ export interface Design {
   rings: Rings;
   grip: Grip;
   pictures: Picture[];
-  base: string | null; // the sock of ours it started from
+  club: { main: string; second: string }; // the club's two colours
+  style: string | null; // the quick style it started from
+  base: string | null; // or the sock of ours it started from
   size: { id: SizeId; show: boolean; colour: string | null }; // null picks black or white to suit
 }
 
@@ -180,6 +184,18 @@ export function clearBackground(src: HTMLCanvasElement): HTMLCanvasElement | nul
   for (let i = 3; i < d.length; i += 4) if (d[i] > 128) left++;
   if (left < w * h * 0.004) return null; // nothing would be left to see
   ctx.putImageData(px, 0, 0);
+  return c;
+}
+
+/** Words as a picture, trimmed to the letters. */
+export function textArt(text: string, font: string): HTMLCanvasElement {
+  const SIZE = 170, face = `800 ${SIZE}px ${font}`;
+  const [, probe] = makeCanvas(1, 1);
+  probe.font = face;
+  const m = probe.measureText(text.trim() || " ");
+  const [c, ctx] = makeCanvas(m.actualBoundingBoxLeft + m.actualBoundingBoxRight + 4, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + 4);
+  ctx.font = face;
+  ctx.fillText(text.trim(), m.actualBoundingBoxLeft + 2, m.actualBoundingBoxAscent + 2);
   return c;
 }
 
@@ -875,7 +891,7 @@ export function drawThumb(canvas: HTMLCanvasElement, p: Pick<Picture, "art" | "i
 /* ───────────────────────── the wrap ───────────────────────── */
 
 /** Where each ring starts and ends along the sock, 0 to 1. */
-function ringSpans(r: Rings): Array<{ from: number; to: number; colour: string }> {
+export function ringSpans(r: Rings): Array<{ from: number; to: number; colour: string }> {
   const { length } = sockShape();
   return Array.from({ length: r.count }, (_, i) => {
     const from = r.start + (i * (r.width + r.gap)) / length;
@@ -1035,9 +1051,9 @@ export function details(d: Design): string[] {
   if (!d.pictures.length) out.push("Images: none");
   d.pictures.forEach((p, i) => {
     const how = p.method === "patch" ? `embroidered patch, ${label(PATCH_SHAPES, p.patch.shape).toLowerCase()}, ${p.patch.fill.toUpperCase()} with ${p.patch.edge.toUpperCase()} edge` : "stitched in";
-    const what = p.file ? p.file.name : `our ${p.name} artwork`;
+    const what = p.text !== null ? `the words "${p.text.trim()}"` : p.file ? p.file.name : `our ${p.name} artwork`;
     out.push(
-      `Image ${i + 1}: ${what}${p.ink ? ` in ${p.ink.toUpperCase()}` : ""}, ${how}, about ${p.width.toFixed(1)} cm wide on the preview` +
+      `${p.text !== null ? "Text" : "Image"} ${i + 1}: ${what}${p.ink ? ` in ${p.ink.toUpperCase()}` : ""}, ${how}, about ${p.width.toFixed(1)} cm wide on the preview` +
         `${p.rotate ? `, turned ${p.rotate} degrees` : ""}${copies(p).length > 1 ? (p.flip ? ", mirrored on the other side" : ", on both sides") : ""}`,
     );
   });

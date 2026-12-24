@@ -193,6 +193,24 @@ export function patchEdge(part: "heel" | "sole"): Array<{ u: number; s: number }
   ];
 }
 
+/** Which part of the sock a spot is on. */
+export function partAt(u: number, s: number): "body" | "cuff" | "heel" | "toe" | "sole" {
+  const { cuff, toe } = sockShape().marks, x = Math.min(u, 1 - u);
+  if (s < cuff) return "cuff";
+  if (s >= toe) return "toe";
+  for (const part of ["heel", "sole"] as const) {
+    const edge = patchEdge(part);
+    const shape = [...edge, { u: 0.51, s: edge[edge.length - 1].s }, { u: 0.51, s: edge[0].s }];
+    let inside = false;
+    shape.forEach((a, i) => {
+      const b = shape[(i + 1) % shape.length];
+      if (a.s > s !== b.s > s && x < a.u + ((s - a.s) / (b.s - a.s)) * (b.u - a.u)) inside = !inside;
+    });
+    if (inside) return part;
+  }
+  return "body";
+}
+
 /** How many cm one full unit of u and of s cover at a spot, so artwork is not stretched there. */
 export function scaleAt(u: number, s: number): { cmPerU: number; cmPerS: number } {
   const { points, s: ss, girth, rows, cols } = sockShape();

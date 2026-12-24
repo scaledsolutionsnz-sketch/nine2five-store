@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CUSTOM_GRIP_EXTRA, money, readOrder, SIZES } from "@/app/(store)/clubs/design/order";
+import { CUSTOM_GRIP_EXTRA, money, readOrder, SIZES } from "@/app/(studio)/clubs/design/order";
 import { FROM_EMAIL, getResend, REPLY_TO } from "@/lib/email";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 

@@ -9,8 +9,8 @@ import { makeKnit } from "./sock-knit";
 import { buildSock, ringMarks, RIBS, sockShape, THICK, type SockShape } from "./sock-shape";
 
 export type View = "design" | "grip";
-export type Angle = "hero" | "left" | "right" | "back" | "top" | "sole" | "current";
-type Fixed = Exclude<Angle, "current">;
+export type Angle = "hero" | "front" | "left" | "right" | "back" | "top" | "sole" | "current";
+export type Fixed = Exclude<Angle, "current">;
 
 const PIVOT = new THREE.Vector3(12.9, 11.4, 0.2);
 const SOLE_PIVOT = new THREE.Vector3(13.1, 2, 0.4);
@@ -20,6 +20,7 @@ const FOV = 26;
 interface Shot { polar: number; azimuth: number; target: THREE.Vector3; fitW: number; fitH: number }
 const ANGLES: Record<Fixed, Shot> = {
   hero: { polar: 1.24, azimuth: Math.PI - 0.5, target: PIVOT, fitW: 29, fitH: 30 },
+  front: { polar: 1.22, azimuth: Math.PI / 2, target: PIVOT, fitW: 25, fitH: 31 },
   left: { polar: 1.36, azimuth: Math.PI - 0.12, target: PIVOT, fitW: 29, fitH: 30 },
   right: { polar: 1.36, azimuth: 0.12, target: PIVOT, fitW: 29, fitH: 30 },
   back: { polar: 1.36, azimuth: -Math.PI / 2 - 0.35, target: PIVOT, fitW: 25, fitH: 30 },
@@ -30,7 +31,8 @@ const ANGLES: Record<Fixed, Shot> = {
 export interface SceneEvents {
   onPick(id: string): void; // a picture on the sock was pressed
   onMove(id: string, u: number, s: number): void;
-  onSpin(): void; // the person turned the sock by hand
+  onTurn(): void; // the person is turning the sock by hand
+  onTap(u: number, s: number): void; // they tapped a spot on it
 }
 
 export class SockScene {
@@ -57,6 +59,7 @@ export class SockScene {
   private move: { t: number; from: { p: number; a: number; d: number; tgt: THREE.Vector3 }; to: { p: number; a: number; d: number; tgt: THREE.Vector3 } } | null = null;
   private raf = 0;
   private dirty = true;
+  private room = 1; // how much of the height is clear of the buttons, set by padding on the host
   private visible = true;
   private last = 0;
   private calm: boolean;
@@ -78,7 +81,7 @@ export class SockScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.toneMapping = THREE.NoToneMapping; // keeps picked colours true
     const el = this.renderer.domElement;
-    el.style.cssText = "display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab";
+    el.style.cssText = "position:absolute;inset:0;width:100%;height:100%;outline:none;touch-action:none;cursor:grab";
     el.setAttribute("aria-hidden", "true");
     host.appendChild(el);
 
@@ -169,17 +172,13 @@ export class SockScene {
     this.controls.addEventListener("start", () => {
       this.move = null;
       el.style.cursor = "grabbing";
-      if (this.spin) this.events.onSpin();
+      this.events.onTurn();
     });
     this.controls.addEventListener("end", () => { el.style.cursor = "grab"; });
     this.controls.addEventListener("change", () => { this.dirty = true; });
 
-    /* a plain scroll should move the page, not zoom the sock */
-    const wheel = (e: WheelEvent) => { if (!e.ctrlKey) e.stopPropagation(); };
-    host.addEventListener("wheel", wheel, { capture: true });
-    this.cleanups.push(() => host.removeEventListener("wheel", wheel, { capture: true }));
-
     this.bindPictureDrag();
+    this.bindTap();
 
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(host);
@@ -241,21 +240,21 @@ export class SockScene {
 
   /* ── camera ── */
 
-  private fit(a: { fitW: number; fitH: number }, aspect: number) {
+  private fit(a: { fitW: number; fitH: number }, aspect = this.camera.aspect, room = this.room) {
     const t = Math.tan((FOV * Math.PI) / 360);
-    return Math.max(a.fitH / 2 / t, a.fitW / 2 / (t * aspect)) + 5;
+    return Math.max(a.fitH / 2 / t / room, a.fitW / 2 / (t * aspect)) + 5;
   }
 
   private place(a: Shot) {
     this.controls.target.copy(a.target);
-    this.camera.position.copy(a.target).add(new THREE.Vector3().setFromSphericalCoords(this.fit(a, this.camera.aspect), a.polar, a.azimuth));
+    this.camera.position.copy(a.target).add(new THREE.Vector3().setFromSphericalCoords(this.fit(a), a.polar, a.azimuth));
     this.camera.lookAt(a.target);
     this.limitZoom(a);
     this.dirty = true;
   }
 
   private limitZoom(a: { fitW: number; fitH: number }) {
-    const d = this.fit(a, this.camera.aspect);
+    const d = this.fit(a);
     this.controls.minDistance = d * 0.42;
     this.controls.maxDistance = d * 1.35;
   }
@@ -284,7 +283,7 @@ export class SockScene {
     this.move = {
       t: 0,
       from: { p: from.phi, a: from.theta, d: from.radius, tgt: this.controls.target.clone() },
-      to: { p: a.polar, a: az, d: this.fit(a, this.camera.aspect), tgt: a.target },
+      to: { p: a.polar, a: az, d: this.fit(a), tgt: a.target },
     };
     this.dirty = true;
   }
@@ -314,12 +313,12 @@ export class SockScene {
   private resize() {
     const w = this.host.clientWidth, h = this.host.clientHeight;
     if (!w || !h) return;
-    const old = this.camera.aspect;
+    const a = ANGLES[this.view === "grip" ? "sole" : "hero"], old = this.fit(a);
+    const pad = getComputedStyle(this.host), top = parseFloat(pad.paddingTop) || 0, bottom = parseFloat(pad.paddingBottom) || 0;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    const a = ANGLES[this.view === "grip" ? "sole" : "hero"];
-    const k = this.fit(a, w / h) / this.fit(a, old);
+    this.room = Math.max((h - top - bottom) / h, 0.3);
+    this.camera.setViewOffset(w, h, 0, (bottom - top) / 2, w, h); // the sock sits in the middle of the clear part
+    const k = this.fit(a) / old;
     this.limitZoom(a);
     if (Math.abs(k - 1) > 0.001) this.zoom(k);
     this.dirty = true;
@@ -392,7 +391,7 @@ export class SockScene {
       this.events.onPick(p.id);
       this.move = null;
       el.style.cursor = "move";
-      if (this.spin) this.events.onSpin();
+      this.events.onTurn();
     };
     const move = (e: PointerEvent) => {
       if (!this.drag) {
@@ -416,6 +415,17 @@ export class SockScene {
     this.cleanups.push(() => this.host.removeEventListener("pointerdown", down, { capture: true }));
   }
 
+  private bindTap() {
+    const el = this.renderer.domElement;
+    let from: { x: number; y: number; at: number } | null = null;
+    el.addEventListener("pointerdown", (e) => { from = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, at: e.timeStamp } : null; });
+    el.addEventListener("pointerup", (e) => {
+      if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 6 || e.timeStamp - from.at > 500) return;
+      const at = this.pick(e.clientX, e.clientY);
+      if (at) this.events.onTap(at.u, at.s);
+    });
+  }
+
   /* ── pictures ── */
 
   /** Renders one picture. With no background the canvas is see through. */
@@ -425,13 +435,13 @@ export class SockScene {
     const target = angle === "current" ? this.controls.target : ANGLES[angle].target;
     if (angle === "current") {
       const a = ANGLES[this.view === "grip" ? "sole" : "hero"];
-      const k = this.fit(a, cam.aspect) / this.fit(a, this.camera.aspect);
+      const k = this.fit(a, cam.aspect, 1) / this.fit(a);
       const off = this.camera.position.clone().sub(this.controls.target).multiplyScalar(k);
       cam.position.copy(this.controls.target).add(off);
       cam.quaternion.copy(this.camera.quaternion);
     } else {
       const a = ANGLES[angle];
-      cam.position.copy(a.target).add(new THREE.Vector3().setFromSphericalCoords(this.fit(a, cam.aspect), a.polar, a.azimuth));
+      cam.position.copy(a.target).add(new THREE.Vector3().setFromSphericalCoords(this.fit(a, cam.aspect, 1), a.polar, a.azimuth));
       cam.lookAt(a.target);
     }
     const ratio = this.renderer.getPixelRatio();
