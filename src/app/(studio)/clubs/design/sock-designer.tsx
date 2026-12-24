@@ -5,12 +5,12 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  AlignJustify, ArrowLeft, ArrowRight, ClipboardList, Download, FileDown, Footprints, Image as ImageIcon, ImagePlus, Minus, Palette, Plus, Redo2, Rotate3d, RotateCcw, Send, Shuffle, Sparkles, Trash2, Type, Undo2,
+  ArrowLeft, ArrowRight, ClipboardList, Download, FileDown, Footprints, Image as ImageIcon, ImagePlus, Minus, Palette, Plus, Redo2, Rotate3d, RotateCcw, Send, Shuffle, Sparkles, Trash2, Type, Undo2,
 } from "lucide-react";
 import { CUSTOM_GRIP_EXTRA, MIN_PAIRS, money, NO_PAIRS, readOrder, SIZES, type Quantities, type SizeId } from "./order";
 import {
-  ART_LAYOUTS, clearBackground, COVERS, describe, drawSheet, gripMask, inkOn, MAX_RINGS, METHODS, PARTS, PATCH_SHAPES, PATTERNS, sizeInk, textArt, workingCopy,
-  type Design, type Grip, type GripArt, type PartKey, type Picture, type Rings,
+  ART_LAYOUTS, clearBackground, COVERS, cuffEnd, describe, drawSheet, drawTemplate, flatSize, gripMask, inkOn, LAYOUTS, METHODS, PARTS, PATCH_SHAPES, PATTERNS, readyArt, repeats, sizeInk, textArt, workingCopy,
+  type Design, type Grip, type GripArt, type Layout, type PartKey, type Picture,
 } from "./sock-art";
 import { partAt } from "./sock-shape";
 import { MODELS, openModel } from "./models";
@@ -27,8 +27,7 @@ const BACKDROP = "#0e2314";
 const STEPS = [
   { id: "style", label: "Style", icon: Sparkles, title: "Pick your style", lead: "Choose your club colours, then tap a style. You can change everything after." },
   { id: "colours", label: "Colours", icon: Palette, title: "Colour each part", lead: "Tap a part below, or tap it on the sock." },
-  { id: "rings", label: "Rings", icon: AlignJustify, title: "Rings around the sock", lead: "Add stripes or hoops, and put them where you want." },
-  { id: "logos", label: "Logos", icon: ImageIcon, title: "Logos and text", lead: "Add your crest, sponsors or club name. Drag them around on the sock." },
+  { id: "art", label: "Artwork", icon: ImageIcon, title: "Add your own artwork", lead: "Upload a logo, a pattern or a full design, and choose how it goes on the sock." },
   { id: "grip", label: "Grip", icon: Footprints, title: "Grip on the sole", lead: "Pick a pattern and put your club name under your feet." },
   { id: "order", label: "Order", icon: ClipboardList, title: "Get a quote", lead: "Tell us how many pairs. We help with the design for free, then come back with a proper mockup and a price." },
 ] as const;
@@ -47,7 +46,7 @@ const DEFAULT: Design = {
   style: STYLES[0].id,
   base: null,
   colours: FIRST.colours,
-  rings: FIRST.rings,
+  deepCuff: FIRST.deepCuff,
   grip: {
     pattern: "nine2five", size: 100, spacing: 100, weight: 100, angle: 0, cover: "full", colour: FIRST.gripColour,
     text: ["NINE2FIVE", "ETU MAORI"], textSize: 100, gap: 100, textColour: null, art: null,
@@ -103,6 +102,7 @@ const wording = (err: unknown) => (err instanceof Error ? err.message : "We coul
 
 /** Their own things stay on when they switch to another sock. */
 const theirs = (p: Picture) => p.file !== null || p.text !== null;
+const pick = ({ u, s, both, rotate }: (typeof PLACES)[number]) => ({ u, s, both, rotate });
 const near = (a: number, b: number) => Math.abs(((a - b + 1.5) % 1) - 0.5);
 
 export function SockDesigner() {
@@ -115,7 +115,6 @@ export function SockDesigner() {
   const [angle, setAngle] = useState<Fixed | "">("");
   const [spin, setSpin] = useState(false);
   const [team, setTeam] = useState("");
-  const [mixedRings, setMixedRings] = useState(false);
   const [imageError, setImageError] = useState("");
   const [picked, setPicked] = useState("");
   const [opening, setOpening] = useState("");
@@ -142,7 +141,7 @@ export function SockDesigner() {
   const stepRef = useRef(step);
   const opened = useRef(false); // the saved design has been looked for
 
-  const { colours, rings, grip, pictures, size } = design;
+  const { colours, deepCuff, grip, pictures, size } = design;
   const view: View = angle === "sole" ? "grip" : "design";
   const pic = pictures.find((p) => p.id === picked) ?? pictures[pictures.length - 1];
   const own = pictures.filter((p) => p.file);
@@ -150,7 +149,6 @@ export function SockDesigner() {
 
   const patch = useCallback((p: Partial<Design>) => setDesign((d) => ({ ...d, ...p })), [setDesign]);
   const patchPicture = useCallback((id: string, p: Partial<Picture>) => setDesign((d) => ({ ...d, pictures: d.pictures.map((x) => (x.id === id ? { ...x, ...p } : x)) })), [setDesign]);
-  const patchRings = (p: Partial<Rings>) => setDesign((d) => ({ ...d, rings: { ...d.rings, ...p } }));
   const patchGrip = (p: Partial<Grip>) => setDesign((d) => ({ ...d, grip: { ...d.grip, ...p } }));
   const patchArt = (p: Partial<GripArt>) => setDesign((d) => (d.grip.art ? { ...d, grip: { ...d.grip, art: { ...d.grip.art, ...p } } } : d));
   const patchSize = (p: Partial<Design["size"]>) => setDesign((d) => ({ ...d, size: { ...d.size, ...p } }));
@@ -190,7 +188,7 @@ export function SockDesigner() {
   /* images only move by hand in their own step, so turning the sock never shifts one by mistake */
   useEffect(() => {
     stepRef.current = step;
-    sceneRef.current?.setGrab(step === "logos");
+    sceneRef.current?.setGrab(step === "art");
   }, [step, status]);
 
   /* start the 3D once, in the browser only */
@@ -209,7 +207,6 @@ export function SockDesigner() {
         reset(draft.design);
         setPairs(draft.pairs);
         setTeam(draft.team);
-        setMixedRings(new Set(draft.design.rings.colours).size > 1);
         setWelcome(describe(draft.design).join() !== describe(DEFAULT).join());
       }
       try {
@@ -219,7 +216,7 @@ export function SockDesigner() {
           onPick: setPicked,
           onMove: (id, u, s) => patchPicture(id, { u, s }),
           onTurn: () => { turn(false); setAngle((a) => (a === "sole" ? a : "")); },
-          onTap: (u, s) => { if (stepRef.current === "colours") setPart(partAt(u, s)); },
+          onTap: (u, s) => { if (stepRef.current === "colours") setPart(partAt(u, s, cuffEnd(designRef.current.deepCuff))); },
         });
         sceneRef.current = scene;
         setStatus("ready");
@@ -269,7 +266,6 @@ export function SockDesigner() {
   function applyStyle(style: string, main = design.club.main, second = design.club.second) {
     wanted.current = "";
     setOpening("");
-    setMixedRings(false);
     setDesign((d) => {
       const { gripColour, ...look } = styleLook(style, main, second);
       return { ...d, ...look, club: { main, second }, style, base: null, pictures: d.pictures.filter(theirs), grip: { ...d.grip, pattern: d.grip.pattern === "none" ? "nine2five" : d.grip.pattern, colour: gripColour, textColour: null }, size: { ...d.size, colour: null } };
@@ -285,7 +281,6 @@ export function SockDesigner() {
     wanted.current = "";
     setOpening("");
     setDesign(() => DEFAULT);
-    setMixedRings(false);
     setWelcome(false);
     setPart("");
     setClub("");
@@ -313,7 +308,6 @@ export function SockDesigner() {
           size: { ...next.size, id: d.size.id },
         };
       });
-      setMixedRings(false);
       spot(model.look);
     } catch (err) {
       console.error("Could not open that sock:", err);
@@ -322,13 +316,13 @@ export function SockDesigner() {
     if (wanted.current === id) setOpening("");
   }
 
-  /* ── logos and text ── */
+  /* ── artwork and text ── */
   /** The first place with nothing on it yet. */
   function freePlace(placed: Picture[]) {
-    const taken = (u: number, s: number) => placed.some((p) => Math.abs(p.s - s) < 0.1 && [p.u, p.both ? 1 - p.u : p.u].some((v) => near(v, u) < 0.15));
+    const taken = (u: number, s: number) => placed.some((p) => p.layout === "spot" && Math.abs(p.s - s) < 0.1 && [p.u, p.both ? 1 - p.u : p.u].some((v) => near(v, u) < 0.15));
     return PLACES.find((x) => !taken(x.u, x.s)) ?? PLACES[0];
   }
-  const blankPatch = { shape: "cut", fill: "#ffffff", edge: "#ffffff" } as const;
+  const fresh = { flip: false, layout: "spot", gap: 1, stagger: false, over: false, method: "stitched", patch: { shape: "cut", fill: "#ffffff", edge: "#ffffff" } } as const;
 
   async function addImages(files: File[], at?: { x: number; y: number }) {
     setImageError("");
@@ -343,15 +337,17 @@ export function SockDesigner() {
     for (const file of files.slice(0, Math.max(room, 0))) {
       try {
         const img = await openImage(file);
-        const art = workingCopy(img), clear = clearBackground(art);
         const ratio = img.naturalHeight / img.naturalWidth;
+        /* our blank template comes back the same shape, so it can go straight round the sock */
+        const { w, h } = flatSize(), layout: Layout = old ? (old.text === null ? old.layout : "spot") : Math.abs(ratio / (h / w) - 1) < 0.01 ? "full" : "spot";
+        const plain = clearBackground(workingCopy(img)) !== null, cleared = plain ? layout !== "full" : null;
         const hit = at && view === "design" ? sceneRef.current?.pick(at.x, at.y) : null;
         const free = freePlace([...now, ...added]);
         const { u, s, both, rotate, size: wide } = hit ? { ...hit, both: false, rotate: 0, size: 4.6 } : free;
         added.push({
-          u, s, both, rotate, method: "stitched", patch: blankPatch, width: Math.max(Math.min(wide, wide / ratio), 1.5),
-          ...(old && { u: old.u, s: old.s, width: old.width, rotate: old.rotate, both: old.both, method: old.method, patch: old.patch }),
-          id: crypto.randomUUID(), name: file.name, file, source: null, text: null, img, art: clear ?? art, cleared: clear ? true : null, ink: null, flip: false, ratio,
+          ...fresh, u, s, both, rotate, layout, over: layout === "full", width: Math.max(Math.min(wide, wide / ratio), 1.5),
+          ...(old && { u: old.u, s: old.s, width: old.width, rotate: old.rotate, both: old.both, method: old.method, patch: old.patch, gap: old.gap, stagger: old.stagger, over: old.over }),
+          id: crypto.randomUUID(), name: file.name, file, source: null, text: null, img, art: readyArt(img, layout, cleared), cleared, ink: null, ratio,
         });
       } catch (err) {
         problems.push(wording(err));
@@ -362,10 +358,11 @@ export function SockDesigner() {
       setDesign((d) => ({ ...d, pictures: old ? d.pictures.map((p) => (p.id === old.id ? last : p)) : [...d.pictures, ...added] }));
       setPicked(last.id);
       turn(false);
-      if (!at) spot(last.u);
+      if (last.layout !== "spot") show("hero");
+      else if (!at) spot(last.u);
     }
     setImageError(problems.join(" "));
-    if (step !== "logos") go("logos", added.length > 0);
+    if (step !== "art") go("art", added.length > 0);
   }
   const chooseImage = (swap = "") => {
     swapping.current = swap;
@@ -373,16 +370,25 @@ export function SockDesigner() {
   };
   function clearBack(p: Picture, on: boolean) {
     if (!p.img) return;
-    const art = workingCopy(p.img);
-    patchPicture(p.id, { art: (on && clearBackground(art)) || art, cleared: on });
+    patchPicture(p.id, { art: readyArt(p.img, p.layout, on), cleared: on });
+  }
+  /** Changes how a piece of artwork goes on, with settings that suit. */
+  function setLayout(p: Picture, layout: Layout) {
+    if (layout === p.layout) return;
+    const cleared = p.cleared === null ? null : layout !== "full";
+    const spotless = layout === "spot" ? { ...pick(PLACES[0]), width: Math.min(p.width, 6) } : { u: 0, s: 0.2, rotate: 0, both: false };
+    patchPicture(p.id, { ...spotless, layout, cleared, method: "stitched", gap: 1, stagger: layout === "repeat", over: layout === "full", ...(p.img && { art: readyArt(p.img, layout, cleared) }) });
+    turn(false);
+    if (layout === "spot") spot(PLACES[0].u);
+    else show("hero");
   }
   function addWords() {
     const text = (team.trim() || "YOUR CLUB").toUpperCase().slice(0, 24), art = textArt(text, fontRef.current), ratio = art.height / art.width;
     const { u, s, both, rotate } = freePlace(pictures), body = colours.body;
     const ink = inkOn(design.club.second) !== inkOn(body) ? design.club.second : inkOn(body);
     const words: Picture = {
-      u, s, both, rotate, id: crypto.randomUUID(), name: "Text", file: null, source: null, text, img: null, art, cleared: null, ink, ratio,
-      width: Math.min(5.4, 1.3 / ratio), flip: false, method: "stitched", patch: blankPatch,
+      ...fresh, u, s, both, rotate, id: crypto.randomUUID(), name: "Text", file: null, source: null, text, img: null, art, cleared: null, ink, ratio,
+      width: Math.min(5.4, 1.3 / ratio),
     };
     patch({ pictures: [...pictures, words] });
     setPicked(words.id);
@@ -422,10 +428,11 @@ export function SockDesigner() {
     const views = s && { left: s.picture("left", 900, 1300), right: s.picture("right", 900, 1300), back: s.picture("back", 900, 1300), top: s.picture("top", 900, 1300) };
     return drawSheet(design, views, team.trim(), order, fontRef.current);
   }
-  async function download(kind: "image" | "template") {
+  async function download(kind: "image" | "template" | "blank") {
     setBusy(kind);
     try {
       if (kind === "template") save(await toBlob(sheet(), "image/png"), "nine2five-sock-template.png");
+      else if (kind === "blank") save(await toBlob(drawTemplate(fontRef.current), "image/png"), "nine2five-blank-sock.png");
       else if (sceneRef.current) save(await toBlob(sceneRef.current.picture("current", 1800, 1800, BACKDROP), "image/png"), `nine2five-sock-${view === "grip" ? "grip" : "design"}.png`);
     } catch (err) {
       console.error(err);
@@ -551,7 +558,7 @@ export function SockDesigner() {
               <button type="button" className="sd-pinch" title="Zoom out" aria-label="Zoom out" onClick={() => sceneRef.current?.zoom(1.18)}><Minus size={17} /></button>
               <button type="button" title="Spin" aria-label="Spin the sock by itself" aria-pressed={spin} onClick={() => { if (view === "grip") show("hero"); turn(!spin); }}><Rotate3d size={17} /></button>
             </div>
-            <p className="sd-hint">{step === "logos" && pictures.length && view === "design" ? "Drag a logo to move it. Drag the sock to turn it." : step === "colours" ? "Tap a part of the sock to colour it" : "Drag to turn, scroll to zoom"}</p>
+            <p className="sd-hint">{step === "art" && pictures.some((p) => p.layout === "spot") && view === "design" ? "Drag a logo to move it. Drag the sock to turn it." : step === "colours" ? "Tap a part of the sock to colour it" : "Drag to turn, scroll to zoom"}</p>
             <div className="sd-bar sd-views" role="group" aria-label="Views">
               {VIEWS.map((v) => <button key={v.id} type="button" aria-pressed={angle === v.id} onClick={() => { turn(false); show(v.id); }}>{v.label}</button>)}
             </div>
@@ -587,12 +594,14 @@ export function SockDesigner() {
                   const look = styleLook(s.id, design.club.main, design.club.second);
                   return (
                     <button key={s.id} type="button" className="sd-tile" aria-pressed={design.style === s.id} onClick={() => applyStyle(s.id)}>
-                      <div className="sd-flat"><SockThumb colours={look.colours} rings={look.rings} /></div>
+                      <div className="sd-flat"><SockThumb colours={look.colours} deepCuff={look.deepCuff} /></div>
                       <span>{s.name}</span>
                     </button>
                   );
                 })}
               </div>
+              <h3>Got your own design?</h3>
+              <DropButton title="Upload your artwork" note="A logo, a pattern or a full sock design" onClick={() => chooseImage()} onFiles={(files) => addImages(files)} />
               <h3>Or start from one of ours</h3>
               <div className="sd-tiles">
                 {MODELS.map((m) => (
@@ -629,46 +638,26 @@ export function SockDesigner() {
                   onChange={(v) => setPartColour(p.key, v)}
                 />
               ))}
+              <div style={{ paddingTop: 8 }}><Check checked={deepCuff} onChange={(on) => { patch({ deepCuff: on }); seeSock(); }}>Deep cuff colour</Check></div>
             </div>
           )}
 
-          {step === "rings" && (
-            <div className="sd-stack">
-              <div className="sd-count"><Choices label="How many rings" options={Array.from({ length: MAX_RINGS + 1 }, (_, n) => ({ id: n, label: n ? String(n) : "None" }))} value={rings.count} onChange={(count) => { patchRings({ count }); seeSock(); }} /></div>
-              {rings.count > 0 && (
-                <>
-                  <div className="sd-colours">
-                    {!mixedRings && <Colour label="Ring colour" value={rings.colours[0]} onChange={(v) => patchRings({ colours: rings.colours.map(() => v) })} />}
-                    {mixedRings && rings.colours.slice(0, rings.count).map((c, i) => (
-                      <Colour key={i} label={`Ring ${i + 1}`} value={c} onChange={(v) => patchRings({ colours: rings.colours.map((was, k) => (k === i ? v : was)) })} />
-                    ))}
-                  </div>
-                  {rings.count > 1 && (
-                    <Check checked={mixedRings} onChange={(on) => { setMixedRings(on); if (!on) patchRings({ colours: rings.colours.map(() => rings.colours[0]) }); }}>A different colour for each ring</Check>
-                  )}
-                  <Slider label="Thickness" min={0.2} max={4} step={0.1} value={rings.width} show={`${rings.width.toFixed(1)} cm`} onChange={(width) => patchRings({ width })} />
-                  {rings.count > 1 && <Slider label="Gap" min={0.1} max={4} step={0.1} value={rings.gap} show={`${rings.gap.toFixed(1)} cm`} onChange={(gap) => patchRings({ gap })} />}
-                  <Slider label="Up / down" min={0} max={0.8} step={0.005} value={rings.start} onChange={(start) => patchRings({ start })} />
-                </>
-              )}
-            </div>
-          )}
-
-          {step === "logos" && (
+          {step === "art" && (
             <>
               <div className="sd-cards">
                 <DropArea onFiles={(files) => addImages(files)}>
-                  <button type="button" className="sd-drop" disabled={own.length >= MAX_IMAGES} onClick={() => chooseImage()}><ImagePlus size={24} style={{ color: "#6fdc6a" }} /><strong>Add a logo</strong><span>{own.length >= MAX_IMAGES ? `${MAX_IMAGES} is the most` : "PNG, JPG or SVG"}</span></button>
+                  <button type="button" className="sd-drop" disabled={own.length >= MAX_IMAGES} onClick={() => chooseImage()}><ImagePlus size={24} style={{ color: "#6fdc6a" }} /><strong>Upload artwork</strong><span>{own.length >= MAX_IMAGES ? `${MAX_IMAGES} is the most` : "PNG, JPG or SVG"}</span></button>
                 </DropArea>
                 <button type="button" className="sd-drop" disabled={pictures.filter((p) => p.text !== null).length >= MAX_WORDS} onClick={addWords}><Type size={24} style={{ color: "#6fdc6a" }} /><strong>Add text</strong><span>Club name or slogan</span></button>
               </div>
+              <button type="button" className="sd-btn sd-blank" disabled={!!busy || status === "loading"} onClick={() => download("blank")}><FileDown size={15} /> {busy === "blank" ? "Saving..." : "Blank sock template to draw on"}</button>
               {imageError && <p role="alert" className="sd-error">{imageError}</p>}
               {pictures.length > 0 && (
                 <>
                   <h3>On your sock</h3>
                   <div className="sd-tiles sd-names">
                     {pictures.map((p) => (
-                      <button key={p.id} type="button" className="sd-tile" aria-pressed={p.id === pic?.id} onClick={() => { setPicked(p.id); turn(false); spot(p.u); }}>
+                      <button key={p.id} type="button" className="sd-tile" aria-pressed={p.id === pic?.id} onClick={() => { setPicked(p.id); turn(false); if (p.layout === "spot") spot(p.u); else show("hero"); }}>
                         <Thumb picture={p} back={colours.body} />
                         <span>{p.text ?? p.name}</span>
                       </button>
@@ -679,16 +668,40 @@ export function SockDesigner() {
               {pic && (
                 <div key={pic.id} className="sd-stack" style={{ marginTop: 16 }}>
                   {pic.text !== null && <input className="sd-input" aria-label="Your text" placeholder="Your text" maxLength={24} value={pic.text} onChange={(e) => retype(pic, e.target.value)} />}
-                  <Choices label="Where it goes" options={PLACES} value={place?.id ?? ""} onChange={(id) => { const { u, s, both, rotate } = PLACES.find((x) => x.id === id)!; patchPicture(pic.id, { u, s, both, rotate }); turn(false); spot(u); }} />
-                  <Slider label="Size" min={1.5} max={14} step={0.1} value={pic.width} show={`${pic.width.toFixed(1)} cm`} onChange={(width) => patchPicture(pic.id, { width })} />
-                  <div className="sd-cards">
-                    {METHODS.map((m) => (
-                      <button key={m.id} type="button" aria-pressed={pic.method === m.id} onClick={() => { patchPicture(pic.id, { method: m.id }); seeSock(); }}>
-                        <strong>{m.label}</strong>
-                        <span>{m.note}</span>
+                  <div className="sd-cards" role="group" aria-label="How it goes on">
+                    {LAYOUTS.filter((l) => l.id !== "full" || pic.text === null).map((l) => (
+                      <button key={l.id} type="button" aria-pressed={pic.layout === l.id} onClick={() => setLayout(pic, l.id)}>
+                        <strong>{l.label}</strong>
+                        <span>{l.note}</span>
                       </button>
                     ))}
                   </div>
+                  {pic.layout === "spot" && (
+                    <>
+                      <Choices label="Where it goes" options={PLACES} value={place?.id ?? ""} onChange={(id) => { const to = PLACES.find((x) => x.id === id)!; patchPicture(pic.id, pick(to)); turn(false); spot(to.u); }} />
+                      <Slider label="Size" min={1.5} max={14} step={0.1} value={pic.width} show={`${pic.width.toFixed(1)} cm`} onChange={(width) => patchPicture(pic.id, { width })} />
+                      <div className="sd-cards">
+                        {METHODS.map((m) => (
+                          <button key={m.id} type="button" aria-pressed={pic.method === m.id} onClick={() => { patchPicture(pic.id, { method: m.id }); seeSock(); }}>
+                            <strong>{m.label}</strong>
+                            <span>{m.note}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {(pic.layout === "band" || pic.layout === "repeat") && (
+                    <>
+                      <Slider label="Size" min={1.5} max={24} step={0.1} value={pic.width} show={`${repeats(pic).width.toFixed(1)} cm`} onChange={(width) => patchPicture(pic.id, { width })} />
+                      <Slider label="Gap" min={0} max={8} step={0.1} value={pic.gap} show={`${repeats(pic).gap.toFixed(1)} cm`} onChange={(gap) => patchPicture(pic.id, { gap })} />
+                      <Slider label="Up / down" min={0.03} max={0.95} step={0.005} value={pic.s} onChange={(s) => patchPicture(pic.id, { s })} />
+                      <Slider label="Rotate" min={-180} max={180} step={1} value={pic.rotate} show={`${pic.rotate}\u00b0`} onChange={(rotate) => patchPicture(pic.id, { rotate })} />
+                      {pic.layout === "repeat" && <Check checked={pic.stagger} onChange={(stagger) => patchPicture(pic.id, { stagger })}>Offset every second row</Check>}
+                    </>
+                  )}
+                  {pic.layout === "full" && <p className="sd-note">The middle of your artwork goes down the front, and it joins at the back. Use our blank template to line it up exactly.</p>}
+                  {(pic.layout === "repeat" || pic.layout === "full") && <Check checked={pic.over} onChange={(over) => patchPicture(pic.id, { over })}>Cover the heel, toe and sole too</Check>}
+                  {pic.layout !== "spot" && pic.cleared !== null && <Check checked={pic.cleared} onChange={(on) => clearBack(pic, on)}>Clear the plain background</Check>}
                   <div className="sd-colours">
                     {pic.ink && <Colour label="Colour" value={pic.ink} onChange={(ink) => patchPicture(pic.id, { ink })} />}
                     {pic.method === "patch" && (
@@ -708,17 +721,19 @@ export function SockDesigner() {
                     {pic.text === null && <button type="button" className="sd-btn" onClick={() => chooseImage(pic.id)}>Swap image</button>}
                     <button type="button" className="sd-btn" style={{ color: "#fca5a5" }} onClick={() => patch({ pictures: pictures.filter((p) => p.id !== pic.id) })}><Trash2 size={15} /> Remove</button>
                   </div>
-                  <More title="Fine tune">
-                    <Slider label="Around" min={0} max={1} step={0.005} value={pic.u} onChange={(u) => { patchPicture(pic.id, { u }); turn(false); seeSock(); sceneRef.current?.face(u); }} />
-                    <Slider label="Up / down" min={0.03} max={0.95} step={0.005} value={pic.s} onChange={(s) => patchPicture(pic.id, { s })} />
-                    <Slider label="Rotate" min={-180} max={180} step={1} value={pic.rotate} show={`${pic.rotate}\u00b0`} onChange={(rotate) => patchPicture(pic.id, { rotate })} />
-                    {pic.cleared !== null && <Check checked={pic.cleared} onChange={(on) => clearBack(pic, on)}>Clear the plain background</Check>}
-                    <Check checked={pic.both} onChange={(both) => patchPicture(pic.id, { both })}>Same on both sides</Check>
-                    {pic.both && pic.text === null && <Check checked={pic.flip} onChange={(flip) => patchPicture(pic.id, { flip })}>Mirror it on the other side</Check>}
-                  </More>
+                  {pic.layout === "spot" && (
+                    <More title="Fine tune">
+                      <Slider label="Around" min={0} max={1} step={0.005} value={pic.u} onChange={(u) => { patchPicture(pic.id, { u }); turn(false); seeSock(); sceneRef.current?.face(u); }} />
+                      <Slider label="Up / down" min={0.03} max={0.95} step={0.005} value={pic.s} onChange={(s) => patchPicture(pic.id, { s })} />
+                      <Slider label="Rotate" min={-180} max={180} step={1} value={pic.rotate} show={`${pic.rotate}\u00b0`} onChange={(rotate) => patchPicture(pic.id, { rotate })} />
+                      {pic.cleared !== null && <Check checked={pic.cleared} onChange={(on) => clearBack(pic, on)}>Clear the plain background</Check>}
+                      <Check checked={pic.both} onChange={(both) => patchPicture(pic.id, { both })}>Same on both sides</Check>
+                      {pic.both && pic.text === null && <Check checked={pic.flip} onChange={(flip) => patchPicture(pic.id, { flip })}>Mirror it on the other side</Check>}
+                    </More>
+                  )}
                 </div>
               )}
-              <p className="sd-note" style={{ marginTop: 14 }}>Your logos stay in this browser until you send us the design.</p>
+              <p className="sd-note" style={{ marginTop: 14 }}>Your artwork stays in this browser until you send us the design.</p>
             </>
           )}
 
@@ -854,7 +869,7 @@ export function SockDesigner() {
                 {order.lines.map((l) => <Line key={l.size} left={`Size ${l.size}`} right={`${l.pairs} pairs`} />)}
                 {order.lines.length > 1 && <Line left="Total" right={`${order.total} pairs`} />}
                 <Line left="Style" right={design.base ?? STYLES.find((s) => s.id === design.style)?.name ?? "Your own"} />
-                {own.length > 0 && <Line left="Your logos" right={String(own.length)} />}
+                {own.length > 0 && <Line left="Your artwork" right={String(own.length)} />}
                 <Line left="Grip" right={art ? `Your own design, +${money(extra)} a pair` : PATTERNS.find((p) => p.id === grip.pattern)!.label} />
                 {art && !order.problem && <Line left="Custom grip on this order" right={money(extra * order.total)} />}
               </div>

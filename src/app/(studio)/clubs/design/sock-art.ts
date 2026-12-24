@@ -35,15 +35,18 @@ export const PARTS = [
 ] as const;
 export type PartKey = (typeof PARTS)[number]["key"];
 
-/** The bands that go round the sock. Measurements are in cm. */
-export interface Rings {
-  count: number;
-  width: number;
-  gap: number;
-  start: number; // where the first one sits, 0 cuff to 1 toe
-  colours: string[]; // one per ring
-}
-export const MAX_RINGS = 8;
+/** How far down the cuff colour goes on a deep cuff, in cm. */
+const DEEP_CUFF = 3.4;
+export const cuffEnd = (deep: boolean) => (deep ? DEEP_CUFF / sockShape().length : sockShape().marks.cuff);
+
+/** The ways artwork can go on a sock. */
+export const LAYOUTS = [
+  { id: "spot", label: "One spot", note: "A crest, sponsor or name, placed where you want it." },
+  { id: "band", label: "Around the leg", note: "Repeats in a band all the way round." },
+  { id: "repeat", label: "All over", note: "Repeats as a pattern over the sock." },
+  { id: "full", label: "Full design", note: "One big artwork wrapped round the whole sock." },
+] as const;
+export type Layout = (typeof LAYOUTS)[number]["id"];
 
 export const COVERS = [
   { id: "full", label: "Whole sole" },
@@ -111,13 +114,17 @@ export interface Picture {
   rotate: number; // degrees
   both: boolean; // repeat it on the other side
   flip: boolean; // the one on the other side is a mirror image
+  layout: Layout;
+  gap: number; // cm between copies, when it repeats
+  stagger: boolean; // every second row moves across by half
+  over: boolean; // covers the heel, toe and sole too
   method: (typeof METHODS)[number]["id"];
   patch: { shape: (typeof PATCH_SHAPES)[number]["id"]; fill: string; edge: string };
 }
 
 export interface Design {
   colours: Record<PartKey, string>;
-  rings: Rings;
+  deepCuff: boolean; // the cuff colour goes further down
   grip: Grip;
   pictures: Picture[];
   club: { main: string; second: string }; // the club's two colours
@@ -185,6 +192,12 @@ export function clearBackground(src: HTMLCanvasElement): HTMLCanvasElement | nul
   if (left < w * h * 0.004) return null; // nothing would be left to see
   ctx.putImageData(px, 0, 0);
   return c;
+}
+
+/** An image ready for the sock. A full design keeps more detail because it covers so much. */
+export function readyArt(img: HTMLImageElement, layout: Layout, cleared: boolean | null): HTMLCanvasElement {
+  const art = workingCopy(img, layout === "full" ? 2200 : 1100);
+  return (cleared && clearBackground(art)) || art;
 }
 
 /** Words as a picture, trimmed to the letters. */
@@ -844,7 +857,96 @@ function copies(p: Picture): Copy[] {
 }
 
 /** Knitted pictures are part of the sock, so patches always sit on top of them. */
-const stacked = (list: Picture[]) => [...list.filter((p) => p.method === "stitched"), ...list.filter((p) => p.method === "patch")];
+const stacked = (list: Picture[]) => {
+  const spots = list.filter((p) => p.layout === "spot");
+  return [...spots.filter((p) => p.method === "stitched"), ...spots.filter((p) => p.method === "patch")];
+};
+
+/* ───────────────────────── artwork that covers the sock ───────────────────────── */
+
+/** The sock opened out flat, in cm. The width is once round the leg. */
+export const flatSize = () => ({ w: scaleAt(0, 0.2).cmPerU, h: sockShape().length });
+
+/** Whole copies only, so the pattern meets itself with no join. The size moves a little to suit. */
+export function repeats(p: Picture): { count: number; width: number; gap: number } {
+  const a = (p.rotate * Math.PI) / 180, h = p.width * p.ratio;
+  const wide = Math.abs(p.width * Math.cos(a)) + Math.abs(h * Math.sin(a));
+  const count = Math.max(1, Math.round(flatSize().w / (wide + p.gap)));
+  const k = flatSize().w / count / (wide + p.gap);
+  return { count, width: p.width * k, gap: p.gap * k };
+}
+
+const covers = new WeakMap<HTMLCanvasElement, Map<string, HTMLCanvasElement>>();
+
+/** The whole flat sock with this artwork knitted over it. The front is at the edges, the same as the wrap. */
+function coverArt(p: Picture): HTMLCanvasElement {
+  const key = JSON.stringify([p.layout, p.width, p.ratio, p.rotate, p.ink, p.gap, p.stagger, p.u, p.s]);
+  let kept = covers.get(p.art);
+  if (!kept) covers.set(p.art, (kept = new Map()));
+  const old = kept.get(key);
+  if (old) return old;
+  const { w: W, h: H } = flatSize(), FINE = 3;
+  const cols = Math.round(W / STITCH.w), rows = Math.round(H / STITCH.h);
+  const art = p.ink ? tint(p.art, p.ink) : p.art;
+  // draw it larger first, then average down, so thin strokes are not lost
+  const [big, ctx] = makeCanvas(cols * FINE, rows * FINE);
+  ctx.scale(big.width / W, big.height / H);
+  if (p.layout === "full") {
+    /* the middle of the artwork goes down the front, and the join is at the back */
+    const k = Math.max(W / art.width, H / art.height), sw = W / k, sh = H / k;
+    for (const x of [W / 2, -W / 2]) ctx.drawImage(art, (art.width - sw) / 2, (art.height - sh) / 2, sw, sh, x, 0, W, H);
+  } else {
+    const { count, width: w, gap } = repeats(p), h = w * p.ratio, a = (p.rotate * Math.PI) / 180;
+    const across = W / count, down = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a)) + gap;
+    const y0 = p.s * H, first = p.layout === "band" ? 0 : -Math.ceil(y0 / down) - 1, last = p.layout === "band" ? 0 : Math.ceil((H - y0) / down) + 1;
+    for (let r = first; r <= last; r++)
+      for (let c = -2; c <= count + 1; c++) {
+        ctx.save();
+        ctx.translate((p.u % (1 / count)) * W + (c + (p.stagger && r % 2 ? 0.5 : 0)) * across, y0 + r * down);
+        ctx.rotate(a);
+        ctx.drawImage(art, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+  }
+  const [small, sctx] = makeCanvas(cols, rows);
+  sctx.drawImage(big, 0, 0, cols, rows);
+  const px = sctx.getImageData(0, 0, cols, rows);
+  for (let i = 3; i < px.data.length; i += 4) px.data[i] = px.data[i] > 105 ? 255 : 0;
+  sctx.putImageData(px, 0, 0);
+  if (kept.size > 5) kept.clear();
+  kept.set(key, small);
+  return small;
+}
+
+/** A blank sock to draw on. It lines up exactly when it comes back as a full design. */
+export function drawTemplate(font: string): HTMLCanvasElement {
+  const { w, h } = flatSize(), { marks } = sockShape();
+  const [c, ctx] = makeCanvas(2400, (2400 * h) / w);
+  const W = c.width, H = c.height;
+  ctx.strokeStyle = ctx.fillStyle = "#7d8a83";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(2.5, 2.5, W - 5, H - 5);
+  for (const x of [W / 2, -W / 2]) {
+    ctx.save();
+    ctx.translate(x, 0);
+    for (const part of ["heel", "sole"] as const) { partPath(ctx, W, H, part); ctx.stroke(); }
+    ctx.restore();
+  }
+  ctx.beginPath();
+  for (const s of [marks.cuff, marks.ribEnd, marks.toe]) { ctx.moveTo(0, s * H); ctx.lineTo(W, s * H); }
+  ctx.stroke();
+  ctx.textAlign = "center";
+  const text = (t: string, x: number, s: number, size = 58) => { ctx.font = `700 ${size}px ${font}`; ctx.fillText(t, x * W, s * H); };
+  text("FRONT OF LEG", 0.5, 0.17, 70);
+  text("RIGHT", 0.25, 0.17);
+  text("LEFT", 0.75, 0.17);
+  for (const x of [0.07, 0.93]) { text("BACK", x, 0.17); text("HEEL", x, 0.42); text("SOLE", x, 0.72); }
+  text("TOP OF FOOT", 0.5, 0.6, 70);
+  text("TOE", 0.5, 0.965);
+  text("Put your artwork on a layer under this one.", 0.5, 0.24, 44);
+  text("Hide this layer, then save the same size and upload it.", 0.5, 0.262, 44);
+  return c;
+}
 
 interface Print { colour: HTMLCanvasElement; relief: HTMLCanvasElement | null; w: number; h: number; strips: number }
 const prints = new WeakMap<HTMLCanvasElement, Map<string, Print>>();
@@ -889,15 +991,6 @@ export function drawThumb(canvas: HTMLCanvasElement, p: Pick<Picture, "art" | "i
 }
 
 /* ───────────────────────── the wrap ───────────────────────── */
-
-/** Where each ring starts and ends along the sock, 0 to 1. */
-export function ringSpans(r: Rings): Array<{ from: number; to: number; colour: string }> {
-  const { length } = sockShape();
-  return Array.from({ length: r.count }, (_, i) => {
-    const from = r.start + (i * (r.width + r.gap)) / length;
-    return { from, to: from + r.width / length, colour: r.colours[i] ?? r.colours[0] };
-  });
-}
 
 /* The same chunky knitted numbers that are on our socks. */
 const DIGITS: Record<string, string> = {
@@ -958,23 +1051,40 @@ export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d:
   partPath(ctx, W, H, "sole");
   ctx.fill();
   ctx.fillStyle = c.cuff;
-  ctx.fillRect(0, 0, W, marks.cuff * H);
-  for (const r of ringSpans(d.rings)) {
-    ctx.fillStyle = r.colour;
-    ctx.fillRect(0, r.from * H, W, (r.to - r.from) * H);
-  }
+  ctx.fillRect(0, 0, W, cuffEnd(d.deepCuff) * H);
   ctx.fillStyle = c.toe;
   ctx.fillRect(0, marks.toe * H, W, H);
   partPath(ctx, W, H, "heel");
   ctx.fillStyle = c.heel;
   ctx.fill();
 
+  /* a full design goes on first, then patterns, then bands, so nothing gets hidden */
+  for (const layout of ["full", "repeat", "band"] as const)
+    for (const p of d.pictures.filter((x) => x.layout === layout)) {
+      ctx.save();
+      if (layout !== "band" && !p.over) {
+        const top = cuffEnd(d.deepCuff) * H;
+        ctx.beginPath();
+        ctx.rect(0, top, W, marks.toe * H - top);
+        ctx.clip();
+        for (const part of ["heel", "sole"] as const) {
+          partPath(ctx, W, H, part);
+          ctx.rect(0, 0, W, H);
+          ctx.clip("evenodd"); // everywhere but this part
+        }
+      }
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(coverArt(p), 0, 0, W, H);
+      ctx.restore();
+    }
+
   if (seams) {
+    partPath(ctx, W, H, "heel");
     ctx.strokeStyle = "rgba(0,0,0,0.16)";
     ctx.lineWidth = Math.max(0.07 * cm, 1);
     ctx.stroke();
     ctx.beginPath();
-    for (const s of [marks.cuff, marks.ribEnd, marks.toe]) { ctx.moveTo(0, s * H); ctx.lineTo(W, s * H); }
+    for (const s of [cuffEnd(d.deepCuff), marks.ribEnd, marks.toe]) { ctx.moveTo(0, s * H); ctx.lineTo(W, s * H); }
     ctx.stroke();
   }
 
@@ -1014,14 +1124,11 @@ export function hitPicture(list: Picture[], u: number, s: number): { picture: Pi
 
 /** Every colour in the design, with the name we give it on the factory sheet. */
 export function swatches(d: Design): Array<[string, string]> {
-  const { rings, grip } = d;
-  const used = rings.colours.slice(0, rings.count);
-  const same = used.every((c) => c === used[0]);
+  const { grip } = d;
   const bare = grip.pattern === "none" && !grip.art;
   const hasCentre = grip.art ? grip.art.layout === "centre" : !bare && grip.text.some((t) => t.trim());
   return [
     ...PARTS.map((p): [string, string] => [p.label, d.colours[p.key]]),
-    ...(rings.count ? (same ? [["Rings", used[0]] as [string, string]] : used.map((c, i): [string, string] => [`Ring ${i + 1}`, c])) : []),
     ...(bare ? [] : [["Grip", grip.colour] as [string, string]]),
     ...(hasCentre && grip.textColour && grip.textColour !== grip.colour ? [["Grip middle", grip.textColour] as [string, string]] : []),
     ...(d.size.show ? [["Size mark", sizeInk(d)] as [string, string]] : []),
@@ -1030,11 +1137,11 @@ export function swatches(d: Design): Array<[string, string]> {
 
 /** Everything about the design that is not a colour. */
 export function details(d: Design): string[] {
-  const { rings, grip } = d;
+  const { grip } = d;
   const label = <T extends { id: string; label: string }>(list: readonly T[], id: string) => list.find((x) => x.id === id)!.label;
   const out: string[] = [];
   if (d.base) out.push(`Started from: ${d.base}`);
-  out.push(rings.count ? `Rings: ${rings.count}, each ${rings.width.toFixed(1)} cm wide${rings.count > 1 ? ` with ${rings.gap.toFixed(1)} cm between` : ""}` : "Rings: none");
+  if (d.deepCuff) out.push(`Cuff: deep, the cuff colour goes about ${DEEP_CUFF} cm down`);
   const { art } = grip;
   const text = grip.text.map((t) => t.trim()).filter(Boolean).join(" / ");
   if (art) out.push(`Custom grip: ${art.file.name}, ${label(ART_LAYOUTS, art.layout).toLowerCase()}, size ${art.size}%${art.rotate ? `, turned ${art.rotate} degrees` : ""} (adds ${money(CUSTOM_GRIP_EXTRA)} a pair)`);
@@ -1048,14 +1155,19 @@ export function details(d: Design): string[] {
     );
   if (art?.layout !== "fill" && (art?.layout === "repeat" || !["nine2five", "none"].includes(grip.pattern)) && grip.cover !== "full") out.push(`Grip covers: ${label(COVERS, grip.cover).toLowerCase()}`);
   if (art ? art.layout === "repeat" : grip.pattern !== "none") out.push(`Sole text: ${text || "none"}${text && grip.textSize !== 100 ? `, size ${grip.textSize}%` : ""}${text && grip.pattern !== "nine2five" && grip.gap !== 100 ? `, gap round it ${grip.gap}%` : ""}`);
-  if (!d.pictures.length) out.push("Images: none");
+  if (!d.pictures.length) out.push("Artwork: none");
   d.pictures.forEach((p, i) => {
-    const how = p.method === "patch" ? `embroidered patch, ${label(PATCH_SHAPES, p.patch.shape).toLowerCase()}, ${p.patch.fill.toUpperCase()} with ${p.patch.edge.toUpperCase()} edge` : "stitched in";
     const what = p.text !== null ? `the words "${p.text.trim()}"` : p.file ? p.file.name : `our ${p.name} artwork`;
-    out.push(
-      `${p.text !== null ? "Text" : "Image"} ${i + 1}: ${what}${p.ink ? ` in ${p.ink.toUpperCase()}` : ""}, ${how}, about ${p.width.toFixed(1)} cm wide on the preview` +
-        `${p.rotate ? `, turned ${p.rotate} degrees` : ""}${copies(p).length > 1 ? (p.flip ? ", mirrored on the other side" : ", on both sides") : ""}`,
-    );
+    const start = `${p.text !== null ? "Text" : "Artwork"} ${i + 1}: ${what}${p.ink ? ` in ${p.ink.toUpperCase()}` : ""}, `;
+    const over = p.over ? "including the heel, toe and sole" : "but not the heel, toe or sole";
+    if (p.layout === "full") return out.push(`${start}one design wrapped round the whole sock, ${over}`);
+    const turn = p.rotate ? `, turned ${p.rotate} degrees` : "";
+    if (p.layout !== "spot") {
+      const { count, width } = repeats(p);
+      return out.push(`${start}${p.layout === "band" ? `repeated ${count} times round the leg` : `repeated all over, ${over}, ${count} times round`}, each about ${width.toFixed(1)} cm wide on the preview${turn}`);
+    }
+    const how = p.method === "patch" ? `embroidered patch, ${label(PATCH_SHAPES, p.patch.shape).toLowerCase()}, ${p.patch.fill.toUpperCase()} with ${p.patch.edge.toUpperCase()} edge` : "stitched in";
+    out.push(`${start}${how}, about ${p.width.toFixed(1)} cm wide on the preview${turn}${copies(p).length > 1 ? (p.flip ? ", mirrored on the other side" : ", on both sides") : ""}`);
   });
   out.push(d.size.show ? "Size on the foot: yes, above the toe, each size with its own number" : "Size on the foot: no");
   return out;

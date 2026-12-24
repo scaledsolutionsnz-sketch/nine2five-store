@@ -200,7 +200,7 @@ export class SockScene {
     this.uniforms.uGripColour.value.set(grip.colour);
     this.uniforms.uGripText.value.set(grip.textColour ?? grip.colour);
     this.insideMat.color.set(design.colours.cuff).multiply(new THREE.Color(0.788, 0.78, 0.761));
-    const wrapKey = JSON.stringify([design.colours, design.rings, design.size, design.pictures.map((p) => ({ ...p, img: 0, art: 0, file: 0 }))]);
+    const wrapKey = JSON.stringify([design.colours, design.deepCuff, design.size, design.pictures.map((p) => ({ ...p, img: 0, art: 0, file: 0 }))]);
     if (wrapKey !== this.wrapKey) {
       this.wrapKey = wrapKey;
       this.wrapPending = true; // painted once per frame, however fast the slider moves

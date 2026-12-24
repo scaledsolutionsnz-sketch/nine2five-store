@@ -79,14 +79,14 @@ export async function openModel(model: Model, blank: Design): Promise<Design> {
       const { img, art } = await artwork(id);
       return {
         id: `${model.id}-${i}`, name: ARTWORK[id].name, file: null, source: id, text: null, img, art, cleared: null, ratio: art.height / art.width,
-        rotate: 0, both: false, flip: false, method: "stitched", ...at,
+        rotate: 0, both: false, flip: false, layout: "spot", gap: 1, stagger: false, over: false, method: "stitched", ...at,
         ink: ARTWORK[id].ink ? (at.ink ?? BLACK) : null, patch: { shape: "cut", fill: fill ?? WHITE, edge: edge ?? WHITE },
       };
     }),
   );
   return {
     colours: model.colours,
-    rings: { ...blank.rings, count: 0 },
+    deepCuff: false,
     grip: { ...blank.grip, ...model.grip },
     size: { ...blank.size, colour: model.sizeColour ?? null },
     pictures,

@@ -1,6 +1,6 @@
 /* A small flat drawing of the sock from the side, cut from the same shape as the 3D one. */
 import type { Design } from "./sock-art";
-import { ringSpans } from "./sock-art";
+import { cuffEnd } from "./sock-art";
 import { patchEdge, sockShape } from "./sock-shape";
 
 type P = [number, number];
@@ -30,17 +30,16 @@ function make() {
     return path([...edge.map((p) => spot(p.u, p.s)), ...Array.from({ length: 25 }, (_, i) => spot(0.5, last + ((first - last) * i) / 24))]);
   };
   const ribs = [0.07, 0.13, 0.19, 0.25, 0.31, 0.37, 0.43].map((u) => "M" + Array.from({ length: 9 }, (_, i) => spot(u, marks.cuff + ((marks.ribEnd - marks.cuff) * i) / 8).map((v) => v.toFixed(2)).join(" ")).join("L"));
-  return { slice, all: slice(0, 1), cuff: slice(0, marks.cuff), toe: slice(marks.toe, 1), leg: slice(0, marks.ribEnd), heel: part("heel"), sole: part("sole"), ribs: ribs.join("") };
+  return { slice, all: slice(0, 1), toe: slice(marks.toe, 1), leg: slice(0, marks.ribEnd), heel: part("heel"), sole: part("sole"), ribs: ribs.join("") };
 }
 
-export default function SockThumb({ colours, rings }: Pick<Design, "colours" | "rings">) {
+export default function SockThumb({ colours, deepCuff }: Pick<Design, "colours" | "deepCuff">) {
   const d = drawn();
   return (
     <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" style={{ display: "block", width: "100%", height: "auto" }}>
       <path d={d.all} fill={colours.body} />
       <path d={d.sole} fill={colours.sole} />
-      <path d={d.cuff} fill={colours.cuff} />
-      {ringSpans(rings).map((r, i) => <path key={i} d={d.slice(r.from, r.to)} fill={r.colour} />)}
+      <path d={d.slice(0, cuffEnd(deepCuff))} fill={colours.cuff} />
       <path d={d.toe} fill={colours.toe} />
       <path d={d.heel} fill={colours.heel} />
       <path d={d.ribs} fill="none" stroke="#000" strokeOpacity={0.13} strokeWidth={0.16} />

@@ -194,8 +194,8 @@ export function patchEdge(part: "heel" | "sole"): Array<{ u: number; s: number }
 }
 
 /** Which part of the sock a spot is on. */
-export function partAt(u: number, s: number): "body" | "cuff" | "heel" | "toe" | "sole" {
-  const { cuff, toe } = sockShape().marks, x = Math.min(u, 1 - u);
+export function partAt(u: number, s: number, cuff = sockShape().marks.cuff): "body" | "cuff" | "heel" | "toe" | "sole" {
+  const { toe } = sockShape().marks, x = Math.min(u, 1 - u);
   if (s < cuff) return "cuff";
   if (s >= toe) return "toe";
   for (const part of ["heel", "sole"] as const) {

@@ -3,7 +3,7 @@
   It stays in the browser. Nothing goes anywhere until the design is sent to us.
 */
 import type { Quantities } from "./order";
-import { clearBackground, gripMask, textArt, workingCopy, type Design, type GripArt, type Picture } from "./sock-art";
+import { gripMask, readyArt, textArt, type Design, type GripArt, type Picture } from "./sock-art";
 import { artwork, isArtwork } from "./models";
 
 export interface Draft { design: Design; pairs: Quantities; team: string }
@@ -13,6 +13,7 @@ type KeptPicture = Omit<Picture, "img" | "art">;
 type KeptArt = Omit<GripArt, "img" | "mask">;
 type Kept = Omit<Draft, "design"> & { v: number; design: Omit<Design, "pictures" | "grip"> & { pictures: KeptPicture[]; grip: Omit<Design["grip"], "art"> & { art: KeptArt | null } } };
 const VERSION = 1;
+const PLAIN = { layout: "spot", gap: 1, stagger: false, over: false } as const; // designs saved before artwork could cover the sock
 
 function store<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   return new Promise((ok, fail) => {
@@ -59,13 +60,14 @@ export async function openDraft(font: string): Promise<Draft | null> {
   const kept = (await store("readonly", (s) => s.get("latest"))) as Kept | undefined;
   if (!kept || kept.v !== VERSION) return null;
   const pictures = await Promise.all(
-    kept.design.pictures.map(async (p): Promise<Picture | null> => {
+    kept.design.pictures.map(async (old): Promise<Picture | null> => {
+      const p = { ...PLAIN, ...old };
       try {
         if (p.text !== null) return { ...p, img: null, art: textArt(p.text, font) };
         if (p.source && isArtwork(p.source)) return { ...p, ...(await artwork(p.source)) };
         if (!p.file) return null;
-        const img = await load(p.file), art = workingCopy(img);
-        return { ...p, img, art: (p.cleared && clearBackground(art)) || art };
+        const img = await load(p.file);
+        return { ...p, img, art: readyArt(img, p.layout, p.cleared) };
       } catch {
         return null;
       }
@@ -77,5 +79,5 @@ export async function openDraft(font: string): Promise<Draft | null> {
     const img = await load(old.file).catch(() => null), mask = img && gripMask(img, old.invert);
     if (img && mask) art = { ...old, img, mask };
   }
-  return { pairs: kept.pairs, team: kept.team, design: { ...kept.design, pictures: pictures.filter((p) => p !== null), grip: { ...kept.design.grip, art } } };
+  return { pairs: kept.pairs, team: kept.team, design: { ...kept.design, deepCuff: kept.design.deepCuff ?? false, pictures: pictures.filter((p) => p !== null), grip: { ...kept.design.grip, art } } };
 }

@@ -179,8 +179,6 @@ html, body { overflow: hidden; background: #06150c; }
 .sd-total { color: #86e781; font-weight: 700; font-size: 15px; margin-top: 12px; }
 .sd-choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .sd-choices button { flex: 1 1 auto; min-width: 40px; height: 42px; padding: 0 11px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13.5px; color: #fff; background: rgba(255,255,255,0.05); border: 2px solid transparent; }
-.sd-count > div { display: grid; grid-template-columns: minmax(42px, 1.6fr) repeat(8, minmax(0, 1fr)); gap: 5px; }
-.sd-count button { min-width: 0; padding: 0; }
 .sd-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sd-cards button { text-align: left; padding: 11px 12px; border-radius: 10px; cursor: pointer; color: #fff; background: rgba(255,255,255,0.05); border: 2px solid transparent; }
 .sd-cards strong { display: block; font-size: 14px; margin-bottom: 3px; }
@@ -228,6 +226,7 @@ html, body { overflow: hidden; background: #06150c; }
 .sd-drop { width: 100%; display: grid; justify-items: center; gap: 4px; border: 2px dashed rgba(255,255,255,0.28); border-radius: 12px; padding: 16px 14px; text-align: center; cursor: pointer; background: transparent; color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.4; }
 .sd-drop:hover { border-color: #55c24e; }
 .sd-drop strong { color: #fff; font-size: 15px; }
+.sd-blank { width: 100%; margin-top: 8px; }
 .sd-own { margin-top: 22px; padding: 14px; border-radius: 12px; background: rgba(46,139,40,0.16); }
 .sd-own h3 { margin: 0; }
 .sd-price { flex-shrink: 0; padding: 5px 10px; border-radius: 99px; background: ${GREEN}; color: #fff; font-weight: 700; font-size: 13px; }
@@ -293,7 +292,7 @@ html, body { overflow: hidden; background: #06150c; }
   .sd-app[data-step=order] :is(.sd-edit, .sd-zoom, .sd-views) { display: none; }
   .sd-app[data-step=order] .sd-host { padding: 0; }
   .sd-back { top: auto; bottom: 48px; }
-  .sd-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 4px; border: none; border-block: 1px solid rgba(255,255,255,0.09); }
+  .sd-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 4px; border: none; border-block: 1px solid rgba(255,255,255,0.09); }
   .sd-rail button { height: 49px; gap: 3px; border-radius: 9px; font-size: 11.5px; }
   .sd-rail svg { width: 18px; height: 18px; }
   .sd-panel { border: none; }
