@@ -53,7 +53,7 @@ export function boxingDayOn(now: Date = new Date()): boolean {
   const key = nzKey(now);
   return !STORE_CLOSED && key >= 2026122500 && key < 2027010100;
 }
-export const BOXING_DAY_NOTICE = "Boxing Day at Nine2Five: any 3 pairs for $50. Mix designs and sizes.";
+export const BOXING_DAY_NOTICE = "Boxing Day at Nine2Five is on now: any 3 pairs for $50. Mix designs and sizes.";
 
 export function shippingNotice(now: Date = new Date()): string | null {
   if (STORE_CLOSED) return STORE_CLOSED_MESSAGE;
@@ -67,9 +67,6 @@ export function shippingNotice(now: Date = new Date()): string | null {
   }
   if (key < 2026122500) {
     return `Meri Kirihimete from the Nine2Five whānau. ${DEAL_NOTICE} Orders placed now will arrive after Christmas Day.`;
-  }
-  if (key < 2026122600) {
-    return `Meri Kirihimete from the Nine2Five whānau. Boxing Day deal: any 3 pairs for $50. Orders placed now will arrive after Christmas Day.`;
   }
   if (boxingDayOn(now)) return BOXING_DAY_NOTICE;
   return DEAL_NOTICE;
