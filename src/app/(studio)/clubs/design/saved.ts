@@ -79,5 +79,5 @@ export async function openDraft(font: string): Promise<Draft | null> {
     const img = await load(old.file).catch(() => null), mask = img && gripMask(img, old.invert);
     if (img && mask) art = { ...old, img, mask };
   }
-  return { pairs: kept.pairs, team: kept.team, design: { ...kept.design, deepCuff: kept.design.deepCuff ?? false, pictures: pictures.filter((p) => p !== null), grip: { ...kept.design.grip, art } } };
+  return { pairs: kept.pairs, team: kept.team, design: { ...kept.design, deepCuff: kept.design.deepCuff ?? false, packaging: kept.design.packaging ?? "ours", pictures: pictures.filter((p) => p !== null), grip: { ...kept.design.grip, art } } };
 }

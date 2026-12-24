@@ -8,6 +8,9 @@ export type SizeId = (typeof SIZES)[number];
 export const MIN_PAIRS = 50;
 /** Added to every pair when a team uses its own artwork as the grip. */
 export const CUSTOM_GRIP_EXTRA = 1.5;
+/** Added to every pair for a team's own packaging. Ours is free. */
+export const CUSTOM_PACK_EXTRA = 1;
+export type Packaging = "ours" | "custom";
 
 export type Quantities = Record<SizeId, string>;
 export const NO_PAIRS = Object.fromEntries(SIZES.map((s) => [s, ""])) as Quantities;

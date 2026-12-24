@@ -2,7 +2,7 @@
   All the 2D artwork: the wrap that goes round the sock, the grip mould for the
   sole, and the flat template sheet for the factory.
 */
-import { CUSTOM_GRIP_EXTRA, money, type Order, type SizeId } from "./order";
+import type { Order, Packaging, SizeId } from "./order";
 import { patchEdge, scaleAt, sockShape } from "./sock-shape";
 
 /* ───────────────────────── design data ───────────────────────── */
@@ -130,6 +130,7 @@ export interface Design {
   club: { main: string; second: string }; // the club's two colours
   style: string | null; // the quick style it started from
   base: string | null; // or the sock of ours it started from
+  packaging: Packaging;
   size: { id: SizeId; show: boolean; colour: string | null }; // null picks black or white to suit
 }
 
@@ -1144,7 +1145,7 @@ export function details(d: Design): string[] {
   if (d.deepCuff) out.push(`Cuff: deep, the cuff colour goes about ${DEEP_CUFF} cm down`);
   const { art } = grip;
   const text = grip.text.map((t) => t.trim()).filter(Boolean).join(" / ");
-  if (art) out.push(`Custom grip: ${art.file.name}, ${label(ART_LAYOUTS, art.layout).toLowerCase()}, size ${art.size}%${art.rotate ? `, turned ${art.rotate} degrees` : ""} (adds ${money(CUSTOM_GRIP_EXTRA)} a pair)`);
+  if (art) out.push(`Custom grip: ${art.file.name}, ${label(ART_LAYOUTS, art.layout).toLowerCase()}, size ${art.size}%${art.rotate ? `, turned ${art.rotate} degrees` : ""}`);
   if (art?.layout !== "fill" && art?.layout !== "repeat")
     out.push(
       grip.pattern === "none"
@@ -1170,6 +1171,7 @@ export function details(d: Design): string[] {
     out.push(`${start}${how}, about ${p.width.toFixed(1)} cm wide on the preview${turn}${copies(p).length > 1 ? (p.flip ? ", mirrored on the other side" : ", on both sides") : ""}`);
   });
   out.push(d.size.show ? "Size on the foot: yes, above the toe, each size with its own number" : "Size on the foot: no");
+  out.push(d.packaging === "custom" ? "Packaging: custom, with the team's own design" : "Packaging: Nine2Five");
   return out;
 }
 

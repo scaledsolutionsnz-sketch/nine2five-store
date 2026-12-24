@@ -7,7 +7,7 @@ import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, ClipboardList, Download, FileDown, Footprints, Image as ImageIcon, ImagePlus, Minus, Palette, Plus, Redo2, Rotate3d, RotateCcw, Send, Shuffle, Sparkles, Trash2, Type, Undo2,
 } from "lucide-react";
-import { CUSTOM_GRIP_EXTRA, MIN_PAIRS, money, NO_PAIRS, readOrder, SIZES, type Quantities, type SizeId } from "./order";
+import { CUSTOM_GRIP_EXTRA, CUSTOM_PACK_EXTRA, MIN_PAIRS, money, NO_PAIRS, readOrder, SIZES, type Quantities, type SizeId } from "./order";
 import {
   ART_LAYOUTS, clearBackground, COVERS, cuffEnd, describe, drawSheet, drawTemplate, flatSize, gripMask, inkOn, LAYOUTS, METHODS, PARTS, PATCH_SHAPES, PATTERNS, readyArt, repeats, sizeInk, textArt, workingCopy,
   type Design, type Grip, type GripArt, type Layout, type PartKey, type Picture,
@@ -52,6 +52,7 @@ const DEFAULT: Design = {
     text: ["NINE2FIVE", "ETU MAORI"], textSize: 100, gap: 100, textColour: null, art: null,
   },
   pictures: [],
+  packaging: "ours",
   size: { id: "10-13", show: true, colour: null },
 };
 
@@ -141,7 +142,7 @@ export function SockDesigner() {
   const stepRef = useRef(step);
   const opened = useRef(false); // the saved design has been looked for
 
-  const { colours, deepCuff, grip, pictures, size } = design;
+  const { colours, deepCuff, grip, pictures, packaging, size } = design;
   const view: View = angle === "sole" ? "grip" : "design";
   const pic = pictures.find((p) => p.id === picked) ?? pictures[pictures.length - 1];
   const own = pictures.filter((p) => p.file);
@@ -305,6 +306,7 @@ export function SockDesigner() {
           ...next,
           pictures: [...next.pictures, ...d.pictures.filter(theirs)],
           grip: { ...next.grip, art: d.grip.art, text: typed ? d.grip.text : next.grip.text },
+          packaging: d.packaging,
           size: { ...next.size, id: d.size.id },
         };
       });
@@ -492,6 +494,7 @@ export function SockDesigner() {
         await attach("gripart", "grip design file", grip.art.file, grip.art.img);
         body.append("customgrip", "1");
       }
+      body.append("packaging", packaging);
       if (notes.length) body.append("note", notes.join(" "));
       for (const id of SIZES) body.append(`pairs_${id}`, pairs[id].trim());
       body.append("details", describe(design).join("\n"));
@@ -864,6 +867,19 @@ export function SockDesigner() {
                 )}
               </div>
 
+              <h3>Packaging</h3>
+              <div className="sd-cards" role="group" aria-label="Packaging">
+                <button type="button" aria-pressed={packaging === "ours"} onClick={() => patch({ packaging: "ours" })}>
+                  <strong>Nine2Five packaging</strong>
+                  <span>Free with every order.</span>
+                </button>
+                <button type="button" aria-pressed={packaging === "custom"} onClick={() => patch({ packaging: "custom" })}>
+                  <strong>Custom packaging</strong>
+                  <span>Your own club design. +{money(CUSTOM_PACK_EXTRA)} a pair.</span>
+                </button>
+              </div>
+              {packaging === "custom" && <p className="sd-note" style={{ marginTop: 8 }}>We will email you about your packaging design.</p>}
+
               <h3>Your order</h3>
               <div className="sd-order">
                 {order.lines.map((l) => <Line key={l.size} left={`Size ${l.size}`} right={`${l.pairs} pairs`} />)}
@@ -872,6 +888,8 @@ export function SockDesigner() {
                 {own.length > 0 && <Line left="Your artwork" right={String(own.length)} />}
                 <Line left="Grip" right={art ? `Your own design, +${money(extra)} a pair` : PATTERNS.find((p) => p.id === grip.pattern)!.label} />
                 {art && !order.problem && <Line left="Custom grip on this order" right={money(extra * order.total)} />}
+                <Line left="Packaging" right={packaging === "custom" ? `Custom, +${money(CUSTOM_PACK_EXTRA)} a pair` : "Nine2Five, free"} />
+                {packaging === "custom" && !order.problem && <Line left="Custom packaging on this order" right={money(CUSTOM_PACK_EXTRA * order.total)} />}
               </div>
               <div style={{ height: 14 }} />
               {isSent ? (

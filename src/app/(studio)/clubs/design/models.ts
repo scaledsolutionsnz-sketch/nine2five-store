@@ -87,6 +87,7 @@ export async function openModel(model: Model, blank: Design): Promise<Design> {
   return {
     colours: model.colours,
     deepCuff: false,
+    packaging: blank.packaging,
     grip: { ...blank.grip, ...model.grip },
     size: { ...blank.size, colour: model.sizeColour ?? null },
     pictures,

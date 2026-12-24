@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CUSTOM_GRIP_EXTRA, money, readOrder, SIZES } from "@/app/(studio)/clubs/design/order";
+import { CUSTOM_GRIP_EXTRA, CUSTOM_PACK_EXTRA, money, readOrder, SIZES } from "@/app/(studio)/clubs/design/order";
 import { FROM_EMAIL, getResend, REPLY_TO } from "@/lib/email";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
   const team = oneLine(text("team", 120));
   const order = readOrder(Object.fromEntries(SIZES.map((s) => [s, text(`pairs_${s}`, 10)])));
   const customGrip = text("customgrip", 1) === "1" || form.has("gripart");
+  const customPack = text("packaging", 10) === "custom";
   const details = text("details", 8000);
   const note = text("note", 3000);
   if (!name || !team || !details) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
@@ -106,6 +107,7 @@ export async function POST(req: NextRequest) {
               ${order.lines.map((l) => row(`Size ${l.size}`, `${l.pairs} pairs`)).join("")}
               ${row("Total", `<strong>${order.total} pairs</strong>`)}
               ${customGrip ? row("Custom grip", `<strong>+${money(CUSTOM_GRIP_EXTRA)} a pair, ${money(CUSTOM_GRIP_EXTRA * order.total)} on this order</strong>`) : ""}
+              ${row("Packaging", customPack ? `<strong>Custom, +${money(CUSTOM_PACK_EXTRA)} a pair, ${money(CUSTOM_PACK_EXTRA * order.total)} on this order</strong>` : "Nine2Five, free")}
             </table>
             ${has("sock-left") ? `<img src="cid:sock-left" alt="Sock from the left" width="540" style="width:100%;border-radius:8px;margin:16px 0 8px">` : ""}
             ${has("sock-grip") ? `<img src="cid:sock-grip" alt="Sole and grip" width="540" style="width:100%;border-radius:8px;margin:0 0 16px">` : ""}
