@@ -12,18 +12,18 @@ export type View = "design" | "grip";
 export type Angle = "hero" | "left" | "right" | "back" | "top" | "sole" | "current";
 type Fixed = Exclude<Angle, "current">;
 
-const PIVOT = new THREE.Vector3(12, 10.9, 0.2);
+const PIVOT = new THREE.Vector3(12, 8.7, 0.2);
 const SOLE_PIVOT = new THREE.Vector3(12.5, 2.2, 0.3);
 const FOV = 26;
 
 /* polar is the tilt from straight up, azimuth is measured the way OrbitControls does */
 interface Shot { polar: number; azimuth: number; target: THREE.Vector3; fitW: number; fitH: number }
 const ANGLES: Record<Fixed, Shot> = {
-  hero: { polar: 1.24, azimuth: Math.PI - 0.5, target: PIVOT, fitW: 27.5, fitH: 29 },
-  left: { polar: 1.36, azimuth: Math.PI - 0.12, target: PIVOT, fitW: 28, fitH: 29 },
-  right: { polar: 1.36, azimuth: 0.12, target: PIVOT, fitW: 28, fitH: 29 },
-  back: { polar: 1.36, azimuth: -Math.PI / 2 - 0.35, target: PIVOT, fitW: 26, fitH: 29 },
-  top: { polar: 0.86, azimuth: Math.PI / 2 + 0.42, target: new THREE.Vector3(14.4, 6.6, 0.3), fitW: 21, fitH: 24 },
+  hero: { polar: 1.24, azimuth: Math.PI - 0.5, target: PIVOT, fitW: 27.5, fitH: 24.5 },
+  left: { polar: 1.36, azimuth: Math.PI - 0.12, target: PIVOT, fitW: 28, fitH: 24.5 },
+  right: { polar: 1.36, azimuth: 0.12, target: PIVOT, fitW: 28, fitH: 24.5 },
+  back: { polar: 1.36, azimuth: -Math.PI / 2 - 0.35, target: PIVOT, fitW: 24, fitH: 24.5 },
+  top: { polar: 0.86, azimuth: Math.PI / 2 + 0.42, target: new THREE.Vector3(12.6, 8, 0.3), fitW: 21, fitH: 30 },
   sole: { polar: 2.98, azimuth: Math.PI, target: SOLE_PIVOT, fitW: 28.5, fitH: 15 },
 };
 
@@ -88,23 +88,23 @@ export class SockScene {
     const room = new RoomEnvironment();
     const env = pmrem.fromScene(room, 0.04);
     this.scene.environment = env.texture;
-    this.scene.environmentIntensity = 0.34;
+    this.scene.environmentIntensity = 0.27;
     room.dispose();
     pmrem.dispose();
     this.cleanups.push(() => env.dispose());
 
     /* studio lights that follow the camera, so the sole is lit as well as the leg */
-    const key = new THREE.DirectionalLight(0xffffff, 2.1);
-    key.position.set(-17, 16, 22);
+    const key = new THREE.DirectionalLight(0xfffaf3, 3.0);
+    key.position.set(-21, 19, 15);
     key.castShadow = true;
     key.shadow.mapSize.setScalar(small ? 1024 : 2048);
     key.shadow.radius = 5;
     key.shadow.bias = -0.0006;
     key.shadow.normalBias = 0.12;
     Object.assign(key.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 70 });
-    const fill = new THREE.DirectionalLight(0xffffff, 0.45);
+    const fill = new THREE.DirectionalLight(0xe4ecff, 0.42);
     fill.position.set(18, 1, 16);
-    const rim = new THREE.DirectionalLight(0xffffff, 1.5);
+    const rim = new THREE.DirectionalLight(0xf2f6ff, 1.7);
     rim.position.set(15, 12, -20);
     for (const l of [key, fill, rim]) this.lights.add(l, l.target);
     this.scene.add(this.lights);
@@ -144,12 +144,13 @@ export class SockScene {
       uRelief: { value: this.reliefTex },
       uKnit: { value: knit },
       uMarks: { value: new THREE.Vector4(marks.cuff, marks.ribEnd, marks.heelEnd, marks.toe) },
-      uHeel: { value: new THREE.Vector2(marks.heelTop, marks.heelMid) },
+      uHeel: { value: marks.heelMid },
       uLength: { value: length },
     };
 
-    const geo = sockGeometry(fineShape(RIBS * (small ? 6 : 8)), true);
-    const fabric = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f4, map: this.wrapTex, roughness: 0.95, sheen: 0.22, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xffffff) });
+    const fine = fineShape(RIBS * (small ? 6 : 8));
+    const geo = sockGeometry(fine, true);
+    const fabric = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f4, map: this.wrapTex, roughness: 0.95, sheen: 0.3, sheenRoughness: 0.7, sheenColor: new THREE.Color(0xffffff) });
     fabric.onBeforeCompile = (shader) => patchFabric(shader, this.uniforms);
     const sock = new THREE.Mesh(geo, fabric);
     sock.castShadow = sock.receiveShadow = true;
@@ -159,10 +160,12 @@ export class SockScene {
 
     this.insideMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
     this.scene.add(new THREE.Mesh(geo, this.insideMat));
-    this.liningMat = new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide, vertexColors: true });
-    const lining = new THREE.Mesh(liningGeometry(), this.liningMat);
+    this.liningMat = new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide, vertexColors: true, bumpMap: knit, bumpScale: 3 });
+    const lining = new THREE.Mesh(liningGeometry(fine), this.liningMat);
     lining.castShadow = true;
     this.scene.add(lining);
+
+    this.scene.add(fuzz(fine, small ? 9000 : 26000, this.uniforms, this.wrapTex, this.renderer.getPixelRatio() > 1.4 ? 1 : 0.5));
 
     this.shadow = floorShadow();
     this.scene.add(this.shadow);
@@ -490,6 +493,9 @@ function ribbing(u: number, s: number): number {
 }
 const archBand = (heelEnd: number, toe: number): [number, number] => [heelEnd + (toe - heelEnd) * 0.2, heelEnd + (toe - heelEnd) * 0.52];
 
+const LIFT = 0.075; // cm, how far the ribs stand out
+const ribLift = (u: number, s: number) => ribbing(u, s) * LIFT * (Math.pow(0.5 + 0.5 * Math.cos(u * Math.PI * 2 * RIBS), 0.6) - 0.6);
+
 function sockGeometry({ rows, cols, points, s, sole, soleEnd, girth }: SockShape, ribbed: boolean): THREE.BufferGeometry {
   const n = (rows + 1) * (cols + 1);
   const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), onSole = new Float32Array(n * 2);
@@ -529,37 +535,52 @@ function sockGeometry({ rows, cols, points, s, sole, soleEnd, girth }: SockShape
   if (!ribbed) return geo;
   // Push the ribs out for real, so they show along the edges. The shading still uses the smooth surface.
   const lift = new Float32Array(n);
+  // x: how shut in a spot is, so folds and the ankle bend go darker. y: cm round the sock.
+  const spot = new Float32Array(n * 2);
+  const v = (r: number, c: number) => points[Math.min(Math.max(r, 0), rows)][(c + cols) % cols];
+  for (const [d, k] of [[Math.round(cols / 60), 1.5], [Math.round(cols / 22), 0.75]] as const)
+    for (let r = 0, j = 0; r <= rows; r++)
+      for (let c = 0; c <= cols; c++, j++) {
+        const at = points[r][c], ring = [v(r - d, c), v(r + d, c), v(r, c - d), v(r, c + d)];
+        const dot = [nor.getX(j), nor.getY(j), nor.getZ(j)].reduce((sum, m, q) => sum + m * ((ring[0][q] + ring[1][q] + ring[2][q] + ring[3][q]) / 4 - at[q]), 0);
+        const span = Math.hypot(...[0, 1, 2].map((q) => ring[0][q] - ring[1][q])) + 0.2;
+        spot[j * 2] += Math.max(dot, -0.03) * (k * 4 / span) * (r < d || r > rows - d * 2 ? 0 : 1);
+        spot[j * 2 + 1] = girth[r];
+      }
+  geo.setAttribute("aSpot", new THREE.BufferAttribute(spot, 2));
   const at = geo.attributes.position as THREE.BufferAttribute;
   for (let r = 0, j = 0; r <= rows; r++)
     for (let c = 0; c <= cols; c++, j++) {
       const u = c / cols;
-      lift[j] = ribbing(u, s[r]) * 0.1 * (Math.pow(0.5 + 0.5 * Math.cos(u * Math.PI * 2 * RIBS), 0.6) - 0.6);
+      lift[j] = ribLift(u, s[r]);
       at.setXYZ(j, at.getX(j) + nor.getX(j) * lift[j], at.getY(j) + nor.getY(j) * lift[j], at.getZ(j) + nor.getZ(j) * lift[j]);
     }
   geo.setAttribute("aLift", new THREE.BufferAttribute(lift, 1));
   return geo;
 }
 
-/** The rolled top edge and the fabric you see just inside the cuff. */
-function liningGeometry(): THREE.BufferGeometry {
-  const { cols, points } = sockShape();
+/** The rolled top edge and the fabric you see just inside the cuff. It follows the ribs. */
+function liningGeometry({ cols, points }: SockShape): THREE.BufferGeometry {
   const top = points[0];
   const cx = (top[0][0] + top[cols / 2][0]) / 2;
-  const T = 0.16;
+  const T = 0.13;
   const steps: Array<{ inset: number; y: number; shade: number }> = [];
   for (let i = 0; i <= 8; i++) {
     const a = (i / 8) * Math.PI;
-    steps.push({ inset: T * (1 - Math.cos(a)), y: T * Math.sin(a), shade: 1 - 0.25 * (i / 8) });
+    steps.push({ inset: T * (1 - Math.cos(a)), y: T * 1.15 * Math.sin(a), shade: 0.92 - 0.3 * (i / 8) });
   }
-  for (let i = 1; i <= 8; i++) steps.push({ inset: T * 2 + i * 0.16, y: -i * 0.7, shade: Math.max(0.75 - i * 0.085, 0.1) });
-  const pos: number[] = [], col: number[] = [], index: number[] = [];
+  for (let i = 1; i <= 8; i++) steps.push({ inset: T * 2 + i * 0.12, y: -i * 0.7, shade: Math.max(0.6 - i * 0.085, 0.05) });
+  const pos: number[] = [], col: number[] = [], uv: number[] = [], index: number[] = [];
   steps.forEach((st, r) => {
     for (let c = 0; c <= cols; c++) {
-      const [x, y, z] = top[c];
+      const [x, y, z] = top[c], u = c / cols;
       const len = Math.hypot(x - cx, z) || 1;
-      const k = 1 - st.inset / len;
-      pos.push(cx + (x - cx) * k, y + st.y, z * k);
-      col.push(st.shade, st.shade, st.shade);
+      const rib = ribLift(u, 0) * (r <= 8 ? 1 - r / 5.5 : -0.5);
+      const k = 1 - (st.inset - rib) / len;
+      pos.push(cx + (x - cx) * k, y + st.y + rib * 0.5, z * k);
+      const shade = st.shade * (1 + (rib / LIFT) * 0.3);
+      col.push(shade, shade, shade);
+      uv.push((u * STITCHES) / TILE, r * 0.09);
       if (r < steps.length - 1 && c < cols) {
         const a = r * (cols + 1) + c;
         index.push(a, a + cols + 1, a + 1, a + 1, a + cols + 1, a + cols + 2);
@@ -569,9 +590,70 @@ function liningGeometry(): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(index);
   geo.computeVertexNormals();
   return geo;
+}
+
+/** Loose fibres standing off the yarn. They soften the outline the way real cotton does. */
+function fuzz({ rows, cols, points, s, girth, sole, soleEnd }: SockShape, count: number, uniforms: Record<string, THREE.IUniform>, wrap: THREE.Texture, strength: number): THREE.LineSegments {
+  const { ribEnd } = sockShape().marks;
+  const pos: number[] = [], nor: number[] = [], uv: number[] = [], under: number[] = [];
+  const widest = Math.max(...girth);
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3(), t = new THREE.Vector3(), p = new THREE.Vector3();
+  const mouldW = soleEnd * 0.955, mouldH = (mouldW * GRIP_UNITS.h) / GRIP_UNITS.w;
+  for (let made = 0, tries = 0; made < count && tries < count * 6; tries++) {
+    const at = rnd(), r = Math.min(Math.max(s.findIndex((v) => v >= at), 1), rows - 1), c = Math.floor(rnd() * cols);
+    if (rnd() * widest > girth[r]) continue;
+    const plush = s[r] > ribEnd;
+    if (!plush && rnd() < 0.45) continue;
+    p.set(...points[r][c]);
+    e1.set(...points[r + 1][c]).sub(e2.set(...points[r - 1][c]));
+    e2.set(...points[r][(c + 1) % cols]).sub(t.set(...points[r][(c + cols - 1) % cols]));
+    n.crossVectors(e1, e2).normalize();
+    if (!n.lengthSq()) continue;
+    const a = rnd() * Math.PI * 2;
+    t.copy(e1.normalize()).multiplyScalar(Math.cos(a)).addScaledVector(e2.normalize(), Math.sin(a));
+    const len = (plush ? 0.05 : 0.035) + Math.pow(rnd(), 4) * (plush ? 0.17 : 0.1), up = 0.35 + rnd() * 0.65, curl = 0.3 + rnd() * 0.9;
+    const pts = [0, 0.5, 1].map((k) => p.clone().addScaledVector(n, 0.03 + len * up * Math.sin(k * 1.9)).addScaledVector(t, len * curl * k));
+    for (const i of [0, 1, 1, 2]) {
+      pos.push(...pts[i].toArray());
+      nor.push(n.x, n.y, n.z);
+      uv.push(c / cols, 1 - s[r]);
+      under.push(0.5 - (sole[r] - soleEnd * 0.5) / mouldW, 0.5 + ((0.5 - c / cols) * girth[r]) / mouldH);
+    }
+    made++;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute("aSole", new THREE.Float32BufferAttribute(under, 2));
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uWrap: { value: wrap }, uGrip: uniforms.uGrip, uStrength: { value: strength } }, // a hair is one dot wide, so it is fainter where the dots are big
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+attribute vec2 aSole;
+varying vec2 vUv; varying vec2 vSole; varying vec3 vN; varying vec3 vV;
+void main() { vUv = uv; vSole = aSole; vec4 m = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }`,
+    fragmentShader: /* glsl */ `
+uniform sampler2D uWrap; uniform sampler2D uGrip; uniform float uStrength;
+varying vec2 vUv; varying vec2 vSole; varying vec3 vN; varying vec3 vV;
+void main() {
+  // the lights sit still next to the camera, so this can match them without the full sums
+  float lit = max(dot(vN, normalize(vec3(-21.0, 19.0, 15.0))), 0.0) * 0.8 + max(dot(vN, normalize(vec3(15.0, 12.0, -20.0))), 0.0) * 0.4 + 0.24;
+  float edge = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+  float rubber = vSole.x > 0.0 && vSole.y > 0.0 && vSole.x < 1.0 && vSole.y < 1.0 ? texture2D(uGrip, vSole, 1.0).r + texture2D(uGrip, vSole, 1.0).g : 0.0;
+  gl_FragColor = vec4((texture2D(uWrap, vUv).rgb * 0.93 + 0.03) * lit, mix(0.04, 0.4, edge * edge) * uStrength * (1.0 - min(rubber * 1.5, 1.0)));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`,
+  });
+  return new THREE.LineSegments(geo, mat);
 }
 
 /** A soft shadow in the shape of the foot. */
@@ -613,22 +695,54 @@ function floorShadow(): THREE.Mesh {
 
 /* ───────────────────────── fabric ───────────────────────── */
 
-/** A small repeating tile of knit stitches, as a height map. */
+const TILE = 8; // stitches across and down the repeating tile
+const STITCHES = RIBS * 5; // once round the sock
+const ROWS = 9.5; // rows to a cm
+
+/** A repeating tile of knitted stitches, down to the fibres in the yarn. Light is high. */
 function knitTile(): HTMLCanvasElement {
+  const n = 512, w = n / TILE;
   const c = document.createElement("canvas");
-  c.width = c.height = 64;
+  c.width = c.height = n;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#3a3a3a";
-  ctx.fillRect(0, 0, 64, 64);
+  ctx.fillStyle = "#1c1c1c";
+  ctx.fillRect(0, 0, n, n);
   ctx.lineCap = "round";
-  for (const [w, col] of [[17, "#777"], [11, "#b4b4b4"], [5, "#ececec"]] as const) {
-    ctx.strokeStyle = col;
-    ctx.lineWidth = w;
-    for (const y of [-64, 0, 64]) {
-      ctx.beginPath(); ctx.moveTo(7, y + 8); ctx.lineTo(25, y + 52); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(57, y + 8); ctx.lineTo(39, y + 52); ctx.stroke();
+  let seed = 11;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const jitter = Array.from({ length: TILE * TILE * 2 }, () => [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]);
+  const leg = (x: number, y: number, side: number, [jx, jy, tone]: number[], fibres: number) => {
+    // each stitch is a V: two fat strands of yarn, tucked into the stitch below
+    const at = (k: number, off: number): [number, number] => {
+      const bow = Math.sin(k * Math.PI) * 0.09;
+      return [x + side * w * (0.07 + k * 0.33 + bow) + off * 0.92 + jx * 4, y + w * (1.2 - k * 1.28) + side * off * 0.4 + jy * 4];
+    };
+    const strand = (off: number, from = 0, to = 1) => {
+      ctx.beginPath();
+      for (let k = 0; k <= 6; k++) ctx.lineTo(...at(from + ((to - from) * k) / 6, off));
+      ctx.stroke();
+    };
+    for (let i = 0; i <= 7; i++) {
+      const v = 46 + 158 * Math.sqrt(1 - Math.pow(1 - i / 7, 2)) + tone * 26;
+      ctx.strokeStyle = `rgb(${v},${v},${v})`;
+      ctx.lineWidth = w * 0.47 * (1 - i / 8.5);
+      strand(0);
     }
-  }
+    for (let i = 0; i < fibres; i++) {
+      const off = (rnd() - 0.5) * w * 0.4, from = rnd() * 0.5;
+      const v = rnd() < 0.5 ? 255 : 30;
+      ctx.strokeStyle = `rgba(${v},${v},${v},${v ? 0.1 + rnd() * 0.16 : 0.1})`;
+      ctx.lineWidth = 0.8 + rnd() * 1.6;
+      strand(off, from, from + 0.5);
+    }
+  };
+  for (let row = -2; row <= TILE; row++)
+    for (let col = -1; col <= TILE; col++)
+      for (const side of [-1, 1]) {
+        const id = (((row + TILE) % TILE) * TILE + ((col + TILE) % TILE)) * 2 + (side > 0 ? 1 : 0);
+        seed = 101 + id * 7919; // the same stitch looks the same where the tile meets itself
+        leg((col + 0.5) * w, row * w, side, jitter[id], 16);
+      }
   return c;
 }
 
@@ -638,8 +752,8 @@ function patchFabric(shader: THREE.WebGLProgramParametersWithUniforms, uniforms:
   const f = (n: number) => n.toFixed(5);
   Object.assign(shader.uniforms, uniforms);
   shader.vertexShader = shader.vertexShader
-    .replace("#include <common>", "#include <common>\nattribute vec2 aSole;\nattribute float aLift;\nuniform sampler2D uRelief;\nvarying vec2 vSole;\nvarying vec2 vWrap;\nvarying vec3 vSmooth;\nvarying vec3 vSpot;")
-    .replace("#include <uv_vertex>", "#include <uv_vertex>\nvSole = aSole;\nvWrap = vec2(uv.x, 1.0 - uv.y);\nvSpot = position;\nvSmooth = (modelViewMatrix * vec4(position - normal * aLift, 1.0)).xyz;")
+    .replace("#include <common>", "#include <common>\nattribute vec2 aSole;\nattribute float aLift;\nattribute vec2 aSpot;\nvarying vec2 vInfo;\nuniform sampler2D uRelief;\nvarying vec2 vSole;\nvarying vec2 vWrap;\nvarying vec3 vSmooth;\nvarying vec3 vSpot;")
+    .replace("#include <uv_vertex>", "#include <uv_vertex>\nvSole = aSole;\nvWrap = vec2(uv.x, 1.0 - uv.y);\nvSpot = position;\nvInfo = aSpot;\nvSmooth = (modelViewMatrix * vec4(position - normal * aLift, 1.0)).xyz;")
     // a sewn patch lies flat across the ribs
     .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += normal * (0.05 - aLift) * smoothstep(0.08, 0.35, texture2D(uRelief, uv).r);");
 
@@ -648,7 +762,8 @@ function patchFabric(shader: THREE.WebGLProgramParametersWithUniforms, uniforms:
 varying vec2 vSole;
 varying vec2 vWrap;
 varying vec3 vSmooth;
-varying vec3 vSpot; // cm, so the plush does not bunch up at the toe
+varying vec3 vSpot; // cm
+varying vec2 vInfo; // how shut in it is, cm round the sock
 uniform sampler2D uGrip;
 uniform sampler2D uKnit;
 uniform sampler2D uRelief;
@@ -657,7 +772,7 @@ uniform vec2 uGripSize;
 uniform vec3 uGripColour;
 uniform vec3 uGripText;
 uniform vec4 uMarks; // cuff, end of ribs, end of heel, toe
-uniform vec2 uHeel; // top of heel, middle of heel
+uniform float uHeel; // middle of the heel
 uniform float uLength;
 
 float hash(vec3 p) { p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -671,36 +786,43 @@ float noise(vec3 p) {
   What the fabric is at a spot, as on our own socks:
   x ribbed (leg and arch band), y open mesh (top of the foot), z plush (heel, sole, toe)
 */
-vec3 zones(vec2 p) {
+vec3 zones(vec2 p, float w) { // w is how soft the edges are
   float side = abs(p.x - 0.5);
-  float over = smoothstep(${f(SOLE_REACH)}, ${f(SOLE_REACH + 0.012)}, side);
-  float leg = 1.0 - smoothstep(uMarks.y - 0.003, uMarks.y + 0.003, p.y);
-  float arch = smoothstep(${f(archA - 0.003)}, ${f(archA + 0.003)}, p.y) * (1.0 - smoothstep(${f(archB - 0.003)}, ${f(archB + 0.003)}, p.y)) * over;
-  float d = side / ${f(HEEL_REACH)};
-  float lens = 1.0 - pow(min(d, 1.0), 1.5);
-  float heel = smoothstep(-0.003, 0.003, p.y - (uHeel.y - (uHeel.y - uHeel.x) * lens)) * smoothstep(-0.003, 0.003, uHeel.y + (uMarks.z - uHeel.y) * lens - p.y) * step(d, 1.0);
-  float toe = smoothstep(uMarks.w - 0.003, uMarks.w + 0.003, p.y);
-  float sole = (1.0 - over) * smoothstep(uMarks.y - 0.003, uMarks.y + 0.003, p.y); // runs up the back of the heel too
-  float plush = max(max(heel, toe), sole);
+  float reach = mix(${f(HEEL_REACH)}, ${f(SOLE_REACH + 0.006)}, smoothstep(uHeel, uHeel + 0.07, p.y)); // the thick part is widest at the heel
+  float over = smoothstep(reach - w * 2.0, reach + w * 2.0, side);
+  float leg = 1.0 - smoothstep(uMarks.y - w, uMarks.y + w, p.y);
+  float arch = smoothstep(${f(archA)} - w, ${f(archA)} + w, p.y) * (1.0 - smoothstep(${f(archB)} - w, ${f(archB)} + w, p.y)) * over;
+  float toe = smoothstep(uMarks.w - w, uMarks.w + w, p.y);
+  float under = (1.0 - over) * smoothstep(uMarks.y - w, uMarks.y + w, p.y); // runs up the back of the heel too
+  float plush = max(toe, under);
   float plain = smoothstep(uMarks.w - 0.022, uMarks.w - 0.016, p.y);
   float mesh = over * (1.0 - leg) * (1.0 - arch) * (1.0 - plush) * (1.0 - plain);
   return vec3(max(leg, arch), mesh, plush);
 }
 // 1 on top of a rib, 0 down in the groove. Wide ribs, narrow grooves.
-float rib(float u) { return pow(0.5 + 0.5 * cos(u * 6.2831853 * ${RIBS.toFixed(1)}), 0.45); }
-// Little holes: one row down each groove on the ribs, a staggered grid on the mesh.
+float rib(float u) { return pow(0.5 + 0.5 * cos(u * 6.2831853 * ${RIBS.toFixed(1)}), 0.4); }
+// The knit. Where the sock narrows to the toe the stitches drop away in steps, so they never bunch up.
+float stitches(vec2 p) {
+  float lv = max(log2(19.0 / max(vInfo.y, 0.4)), 0.0), k = floor(lv);
+  float down = p.y * uLength * ${(ROWS / TILE).toFixed(4)};
+  float a = texture2D(uKnit, vec2(p.x * ${(STITCHES / TILE).toFixed(1)} * exp2(-k), down)).r;
+  if (lv < 0.01) return a;
+  return mix(a, texture2D(uKnit, vec2(p.x * ${(STITCHES / TILE).toFixed(1)} * exp2(-k - 1.0), down)).r, smoothstep(0.35, 0.65, lv - k));
+}
+// Little holes: a fine ladder down each groove on the ribs, a staggered grid on the mesh. No two are quite the same.
 float holes(vec2 p, vec3 z) {
-  vec2 g = vec2(p.x * ${RIBS.toFixed(1)} - 0.5, p.y * uLength * 4.2);
+  vec2 g = vec2(p.x * ${RIBS.toFixed(1)} - 0.5, p.y * uLength * ${(ROWS / 2).toFixed(2)});
   vec2 a = fract(g) - 0.5;
-  float ribHole = 1.0 - smoothstep(0.28, 0.42, length(a * vec2(4.6, 1.0)));
-  ribHole *= 1.0 - smoothstep(0.3, 0.7, fwidth(g.y));
-  vec2 m = vec2(p.x * 84.0, p.y * uLength * 3.7);
+  float ribHole = (1.0 - smoothstep(0.16, 0.42, length(a * vec2(6.5, 1.0)))) * (0.35 + 0.65 * hash(vec3(floor(g), 3.0)));
+  ribHole = mix(ribHole, 0.3 * (1.0 - smoothstep(0.03, 0.09, abs(a.x))), smoothstep(0.3, 0.7, fwidth(g.y)));
+  vec2 m = vec2(p.x * ${(STITCHES / 2).toFixed(1)}, p.y * uLength * ${(ROWS / 2).toFixed(2)});
+  vec2 raw = m;
   m.x += 0.5 * mod(floor(m.y), 2.0);
-  vec2 b = fract(m) - 0.5;
-  float meshHole = 1.0 - smoothstep(0.2, 0.4, length(b * vec2(1.0, 1.15)));
-  vec2 raw = vec2(p.x * 84.0, p.y * uLength * 3.7);
-  meshHole = mix(meshHole, 0.28, smoothstep(0.3, 0.75, max(fwidth(raw.x), fwidth(raw.y))));
-  return max(ribHole * z.x, meshHole * z.y);
+  vec3 cell = vec3(floor(m), 1.0);
+  vec2 b = fract(m) - 0.5 + (vec2(hash(cell), hash(cell + 5.0)) - 0.5) * 0.16;
+  float meshHole = (1.0 - smoothstep(0.1, 0.36, length(b * vec2(1.0 + b.y * 0.9, 1.1)))) * (0.55 + 0.45 * hash(cell + 9.0));
+  meshHole = mix(meshHole, 0.16, smoothstep(0.3, 0.75, max(fwidth(raw.x), fwidth(raw.y))));
+  return max(ribHole * z.x * 0.6, meshHole * z.y);
 }
 // Smooth (b-spline) lookup, so the shine on the rubber has no steps in it. Row 0 is the top.
 float rubber(vec2 q) {
@@ -718,21 +840,22 @@ float rubber(vec2 q) {
 float patchHeight(vec2 p) { return texture2D(uRelief, vec2(p.x, 1.0 - p.y)).r; }
 // Height of the surface in cm.
 float height(vec2 p, vec2 q, vec3 at) {
-  vec3 z = zones(p);
+  vec3 z = zones(p, 0.0026);
   float soft = rubber(q);
   float bare = 1.0 - smoothstep(0.3, 0.55, soft);
-  float knit = texture2D(uKnit, p * vec2(168.0, uLength * 7.2)).r;
-  float fluff = z.z > 0.01 ? noise(at * 7.5) * 0.55 + noise(at * 16.0 + 7.0) * 0.45 : 0.0;
-  float h = rib(p.x) * z.x * 0.1;
-  h += knit * mix(0.016, 0.007, z.z) * bare;
-  h += z.z * (0.055 + fluff * 0.03 * bare);
-  h -= holes(p, z) * 0.028;
-  float welt = 1.0 - smoothstep(0.0, 0.0032, abs(p.y - uMarks.x));
-  float seam = 1.0 - smoothstep(0.0, 0.0028, abs(p.y - uMarks.w));
-  h -= welt * 0.05 + seam * 0.05;
+  float h = rib(p.x) * z.x * 0.075;
+  h += stitches(p) * mix(0.03, 0.036, z.z) * bare;
+  // cotton never lies perfectly flat
+  h += (noise(at * 0.85) * 0.09 + noise(at * 2.1 + 4.0) * 0.045) * mix(0.55, 1.0, z.z);
+  h += z.z * 0.07;
+  h -= holes(p, z) * 0.034;
+  float welt = 1.0 - smoothstep(0.0, 0.0075, abs(p.y - uMarks.x));
+  float seam = 1.0 - smoothstep(0.0, 0.004, abs(p.y - uMarks.w));
+  h += seam * 0.045 - welt * 0.035;
   float sewn = patchHeight(p);
   h = mix(h, 0.1 + sewn * 0.16, smoothstep(0.08, 0.4, sewn));
-  h += smoothstep(0.12, 1.0, soft) * 0.13;
+  // poured rubber: thick, rounded, a touch uneven
+  h += smoothstep(0.1, 1.0, soft) * (0.17 + 0.008 * noise(at * 3.0));
   return h;
 }
 vec3 bumped(vec3 pos, vec3 n, float face) {
@@ -752,22 +875,28 @@ vec3 bumped(vec3 pos, vec3 n, float face) {
       "#include <map_fragment>",
       /* glsl */ `#include <map_fragment>
   float sewnOn = smoothstep(0.08, 0.35, patchHeight(vWrap));
-  vec3 zone = zones(vWrap) * (1.0 - sewnOn);
-  float knit = texture2D(uKnit, vWrap * vec2(168.0, uLength * 7.2)).r;
+  vec3 zone = zones(vWrap, 0.0026) * (1.0 - sewnOn);
+  float knit = stitches(vWrap);
   // the light that does not reach down into the knit
-  diffuseColor.rgb *= 1.0 - zone.x * pow(1.0 - rib(vWrap.x), 1.6) * 0.3;
-  diffuseColor.rgb *= 1.0 - holes(vWrap, zone) * 0.36;
-  diffuseColor.rgb *= mix(0.9 + 0.13 * knit, 1.0, max(zone.z * 0.6, sewnOn));
+  diffuseColor.rgb *= 1.0 - zone.x * pow(1.0 - rib(vWrap.x), 1.5) * 0.3;
+  diffuseColor.rgb *= 1.0 - holes(vWrap, zone) * 0.62;
+  diffuseColor.rgb *= mix(mix(0.7, 1.06, knit), 0.97, sewnOn);
+  // the thick heel, sole and toe cast a soft edge on the thinner fabric beside them
+  float rise = zones(vWrap, 0.011).z;
+  diffuseColor.rgb *= 1.0 - 0.3 * rise * (1.0 - zone.z) * (1.0 - sewnOn);
+  // folds hold shadow, and yarn is never one flat tone
+  diffuseColor.rgb *= clamp(1.0 - vInfo.x * 1.2, 0.6, 1.05);
+  diffuseColor.rgb *= 0.93 + 0.045 * noise(vSpot * 1.3) + 0.04 * noise(vSpot * vec3(6.0, 9.0, 6.0));
   // a shaded edge round the patch, where it sits on the sock
   diffuseColor.rgb *= 1.0 - 0.32 * smoothstep(0.0, 0.3, texture2D(uRelief, vec2(vWrap.x, 1.0 - vWrap.y), 3.5).r) * (1.0 - sewnOn);
   vec2 gripTwo = texture2D(uGrip, vSole).rg;
   float gripOn = smoothstep(0.3, 0.7, max(gripTwo.r, gripTwo.g));
   vec2 gripFar = texture2D(uGrip, vSole, 2.5).rg;
   // a soft contact edge where the rubber meets the fabric
-  diffuseColor.rgb *= 1.0 - 0.28 * max(gripFar.r, gripFar.g) * (1.0 - gripOn);
+  diffuseColor.rgb *= 1.0 - 0.42 * max(gripFar.r, gripFar.g) * (1.0 - gripOn);
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(uGripColour, uGripText, step(gripTwo.r, gripTwo.g)), gripOn);`,
     )
-    .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.62, sewnOn), 0.3, gripOn);")
+    .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.62, sewnOn), 0.22 + 0.06 * noise(vSpot * 9.0), gripOn);")
     .replace("#include <normal_fragment_maps>", "normal = bumped(vSmooth, normal, faceDirection);")
     .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n  material.sheenColor *= 1.0 - max(gripOn, sewnOn);\n  material.specularF90 *= mix(mix(0.15, 0.5, sewnOn), 1.0, gripOn); // knit does not reflect, rubber does");
 }

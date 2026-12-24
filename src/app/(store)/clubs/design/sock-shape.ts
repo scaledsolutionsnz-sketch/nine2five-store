@@ -40,13 +40,13 @@ function toeCap(): Section[] {
 
 /* Measured off photos of our own socks being worn: ribbed leg, slim ankle, low toe. */
 const KEYS: Section[] = [
-  { f: [9.55, 23.4], b: [-0.75, 23.4], w: 4.6, nf: 2, nb: 2, taper: 0 },
-  { f: [9.45, 21.6], b: [-0.65, 21.6], w: 4.56, nf: 2, nb: 2, taper: 0 },
-  { f: [9.2, 19.0], b: [-0.3, 19.0], w: 4.34, nf: 2, nb: 2, taper: 0 },
-  { f: [8.85, 16.5], b: [0.15, 16.3], w: 4.02, nf: 2, nb: 2, taper: 0 },
-  { f: [8.5, 14.2], b: [0.62, 13.6], w: 3.68, nf: 2, nb: 2, taper: 0 },
-  { f: [8.35, 12.4], b: [0.92, 11.0], w: 3.42, nf: 2, nb: 2, taper: 0.02 },
-  { f: [8.5, 11.05], b: [0.85, 8.6], w: 3.3, nf: 2, nb: 2, taper: 0.05 },
+  { f: [9.2, 18.8], b: [-0.3, 18.8], w: 4.36, nf: 2, nb: 2, taper: 0 },
+  { f: [9.16, 17.5], b: [-0.24, 17.4], w: 4.33, nf: 2, nb: 2, taper: 0 },
+  { f: [8.98, 16.0], b: [0.02, 15.6], w: 4.16, nf: 2, nb: 2, taper: 0 },
+  { f: [8.72, 14.5], b: [0.38, 13.6], w: 3.9, nf: 2, nb: 2, taper: 0 },
+  { f: [8.5, 13.1], b: [0.7, 11.7], w: 3.64, nf: 2, nb: 2, taper: 0 },
+  { f: [8.4, 11.95], b: [0.86, 10.0], w: 3.44, nf: 2, nb: 2, taper: 0.02 },
+  { f: [8.52, 10.95], b: [0.76, 8.2], w: 3.32, nf: 2, nb: 2, taper: 0.05 },
   { f: [8.95, 9.95], b: [0.35, 6.2], w: 3.26, nf: 2, nb: 2.05, taper: 0.1 },
   { f: [9.6, 9.05], b: [-0.2, 4.0], w: 3.24, nf: 2, nb: 2.1, taper: 0.17 },
   { f: [10.35, 8.3], b: [-0.1, 1.9], w: 3.26, nf: 2, nb: 2.2, taper: 0.24 },
@@ -145,7 +145,7 @@ const ease = (a: number, b: number, x: number) => {
   lifts on the inside, the ankle bones show and the fabric creases at the ankle.
   The inside of the foot is +z.
 */
-function sculpt([x, y, z]: V3, u: number, s: number, w: number): V3 {
+function sculpt([x, y, z]: V3, u: number, s: number, w: number, p: number): V3 {
   const foot = ease(9, 0.5, y);
   const lean = ease(15.5, 25.4, x);
   const front = 0.5 + 0.5 * Math.cos(u * Math.PI * 2);
@@ -157,13 +157,26 @@ function sculpt([x, y, z]: V3, u: number, s: number, w: number): V3 {
   // ankle bones
   const side = Math.pow(Math.abs(z) / Math.max(w, 0.5), 2);
   nz += Math.sign(z) * side * (z > 0 ? 0.42 * bell(x - 5.9, 1.35) * bell(y - 8.3, 1.4) : 0.38 * bell(x - 4.9, 1.3) * bell(y - 7.3, 1.35));
-  // soft creases across the front of the ankle, and a little slack in the leg
-  const sway = 0.012 * Math.sin(u * 12.6 + 0.8);
-  const crease = front * front * (0.05 * bell(s - 0.405 - sway, 0.012) - 0.04 * bell(s - 0.38 - sway, 0.011) + 0.035 * bell(s - 0.45 + sway, 0.013) - 0.03 * bell(s - 0.427 + sway, 0.01));
-  const slack = 0.05 * Math.sin(u * 6.283 * 2 + s * 21) * Math.sin(s * 17 + 1) * ease(0.02, 0.1, s) * ease(0.6, 0.4, s);
-  const k = crease + slack;
-  return [x + k * front, ny + k * front * 0.45, nz + (k * z) / Math.max(w, 1)];
+  // folds where the ankle bends, a little slack in the leg, and a cuff that is not quite level
+  const d = Math.min(u, 1 - u); // 0 at the front, 0.5 at the back
+  const side1 = u < 0.5 ? 1 : -1;
+  let k = 0;
+  for (const [at, slope, size, wide, reach, lean1] of FOLDS)
+    k += size * bell(p - at - slope * d - lean1 * side1 * d - 0.05 * Math.sin(u * 23 + at * 9), wide) * ease(reach, reach * 0.35, d);
+  k += 0.075 * Math.sin(u * 6.283 * 2 + s * 24) * Math.sin(s * 19 + 1) * ease(0.02, 0.12, s) * ease(0.62, 0.4, s);
+  k += 0.05 * Math.sin(u * 6.283 * 3 + 1.1 + s * 9) * ease(0.5, 0.05, s);
+  const rim = ease(1.6, 0, p) * (0.13 * Math.cos(u * 6.283 - 0.5) + 0.06 * Math.sin(u * 6.283 * 3 + 0.9));
+  return [x + k * front, ny + k * front * 0.45 + rim, nz + (k * z) / Math.max(w, 1)];
 }
+
+/* Folds across the front of the ankle: where, how much they drop towards the back, height in cm, width, how far round, lean. */
+const FOLDS = [
+  [6.35, 1.2, 0.055, 0.2, 0.3, 0.5],
+  [6.85, 1.8, -0.065, 0.19, 0.32, 0.3],
+  [7.35, 2.6, 0.085, 0.21, 0.34, -0.4],
+  [7.9, 3, -0.06, 0.2, 0.3, 0.2],
+  [8.5, 2.6, 0.05, 0.24, 0.28, 0.5],
+] as const;
 
 export interface SockShape {
   rows: number;
@@ -175,7 +188,7 @@ export interface SockShape {
   sole: number[]; // cm along the heel and sole, per row, 0 at the bottom of the heel
   soleEnd: number; // cm from the heel to the tip of the toe
   /** Landmarks along the sock, as s values. */
-  marks: { cuff: number; ribEnd: number; heelTop: number; heelMid: number; heelEnd: number; toe: number };
+  marks: { cuff: number; ribEnd: number; heelMid: number; heelEnd: number; toe: number };
 }
 
 function build(cols: number, PER_KEY: number): SockShape {
@@ -199,7 +212,7 @@ function build(cols: number, PER_KEY: number): SockShape {
   const s = along.map((v) => v / length);
   for (let r = 0; r <= rows; r++) {
     const w = sectionAt(r / PER_KEY).w;
-    points[r] = points[r].map((p, c) => sculpt(p, c / cols, s[r], w));
+    points[r] = points[r].map((at, c) => sculpt(at, c / cols, s[r], w, r / PER_KEY));
   }
   const atKey = (k: number) => s[Math.round(k * PER_KEY)];
   const heelLow = back[Math.round(9.6 * PER_KEY)];
@@ -207,7 +220,7 @@ function build(cols: number, PER_KEY: number): SockShape {
     rows, cols, points, s, length, girth,
     sole: back.map((v) => v - heelLow),
     soleEnd: back[rows] - heelLow,
-    marks: { cuff: atKey(1.22), ribEnd: atKey(5.4), heelTop: atKey(6.1), heelMid: atKey(8.7), heelEnd: atKey(11.2), toe: atKey(16.2) },
+    marks: { cuff: atKey(1.22), ribEnd: atKey(6.75), heelMid: atKey(8.7), heelEnd: atKey(11.2), toe: atKey(16.2) },
   };
 }
 

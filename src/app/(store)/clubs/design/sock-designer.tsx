@@ -34,10 +34,10 @@ const FITS: Record<SizeId, string> = { "6-9": "NZ/AU 6 to 9, EU 39 to 43", "10-1
 
 const DEFAULT: Design = {
   colours: { body: "#ffffff", cuff: "#ffffff", heel: "#ffffff", toe: "#ffffff", sole: "#ffffff" },
-  rings: { count: 2, width: 0.9, gap: 0.6, start: 0.12, colours: Array(MAX_RINGS).fill("#2e8b28") },
+  rings: { count: 2, width: 0.9, gap: 0.6, start: 0.08, colours: Array(MAX_RINGS).fill("#2e8b28") },
   grip: {
     pattern: "nine2five", size: 100, spacing: 100, weight: 100, angle: 0, cover: "full", colour: "#111111",
-    text: ["NINE2FIVE", "ETU MAORI"], textSize: 100, textColour: null, art: null,
+    text: ["NINE2FIVE", "ETU MAORI"], textSize: 100, gap: 100, textColour: null, art: null,
   },
   pictures: [],
   base: null,
@@ -47,8 +47,8 @@ const DEFAULT: Design = {
 const MAX_IMAGES = 6; // of their own
 /* Where a new image goes: the first of these with nothing on it yet. The side of the foot is turned to read level. */
 const SPOTS: Array<{ u: number; s: number; both: boolean; rotate?: number; size?: number }> = [
-  { u: 0.235, s: 0.24, both: true }, { u: 0, s: 0.2, both: false }, { u: 0.5, s: 0.17, both: false },
-  { u: 0.235, s: 0.12, both: true }, { u: 0.2, s: 0.56, both: true, rotate: -38, size: 3.4 }, { u: 0, s: 0.62, both: false, size: 3.4 },
+  { u: 0.235, s: 0.205, both: true }, { u: 0, s: 0.18, both: false }, { u: 0.5, s: 0.16, both: false },
+  { u: 0.235, s: 0.1, both: true }, { u: 0.2, s: 0.53, both: true, rotate: -38, size: 3.4 }, { u: 0, s: 0.6, both: false, size: 3.4 },
 ];
 const MAX_FILE_MB = 10;
 const SEND_LIMIT = 4.2 * 1024 * 1024; // the server takes about 4.5 MB in one go
@@ -635,6 +635,7 @@ export function SockDesigner() {
                       ))}
                     </div>
                     {grip.text.some((t) => t.trim()) && <Slider label="Text size" min={60} max={240} step={1} value={grip.textSize} show={`${grip.textSize}%`} onChange={(textSize) => { patchGrip({ textSize }); seeGrip(); }} />}
+                    {grip.pattern !== "nine2five" && grip.pattern !== "none" && (grip.art?.layout === "centre" || grip.text.some((t) => t.trim())) && <Slider label="Space around it" min={40} max={400} step={5} value={grip.gap} show={`${grip.gap}%`} onChange={(gap) => { patchGrip({ gap }); seeGrip(); }} />}
                   </div>
                 )}
               </div>

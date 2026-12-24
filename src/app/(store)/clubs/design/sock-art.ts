@@ -77,6 +77,7 @@ export interface Grip {
   colour: string;
   text: [string, string];
   textSize: number; // percent
+  gap: number; // room round the middle, percent
   textColour: string | null; // null means the same as the grip
   art: GripArt | null;
 }
@@ -317,6 +318,41 @@ const bar = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
   ctx.stroke();
 };
 
+/* Room round the text or centre art at 100 percent, the same as the gap between two hexagons. */
+const GAP = 8;
+/** How much of a shape has to be left for it to be worth cutting. Less than this is a sliver that would peel off. */
+const WORTH_KEEPING = 0.42;
+
+/** The area the pattern stays out of. Drawn at two dots to a template unit. */
+class KeepOut {
+  readonly canvas: HTMLCanvasElement;
+  private small: Uint8ClampedArray;
+  private w: number;
+  private h: number;
+  constructor(paint: (ctx: CanvasRenderingContext2D) => void) {
+    const [c, ctx] = makeCanvas(GRIP_UNITS.w * 2, GRIP_UNITS.h * 2);
+    ctx.setTransform(2, 0, 0, 2, c.width / 2, c.height / 2);
+    paint(ctx);
+    const [s, sctx] = makeCanvas(GRIP_UNITS.w / 3, GRIP_UNITS.h / 3); // a small copy is plenty for measuring
+    sctx.drawImage(c, 0, 0, s.width, s.height);
+    this.canvas = c;
+    this.w = s.width;
+    this.h = s.height;
+    this.small = sctx.getImageData(0, 0, s.width, s.height).data;
+  }
+  /** How much of a round spot is clear, 0 to 1. */
+  clear(x: number, y: number, r: number): number {
+    let free = 0, all = 0;
+    for (const [ring, n] of [[0, 1], [0.5, 6], [0.9, 12]])
+      for (let i = 0; i < n; i++, all++) {
+        const a = (i / n) * Math.PI * 2;
+        const px = Math.round((x + Math.cos(a) * r * ring) / 3 + this.w / 2), py = Math.round((y + Math.sin(a) * r * ring) / 3 + this.h / 2);
+        if (px < 0 || py < 0 || px >= this.w || py >= this.h || this.small[(py * this.w + px) * 4 + 3] < 128) free++;
+      }
+    return free / all;
+  }
+}
+
 /** Draws the mould centred on 0,0 in template units, toe at the left. */
 function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textColour: string, font: string) {
   const { art } = g;
@@ -339,6 +375,8 @@ function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textC
 
   /* the middle first, so the pattern knows how much room to leave */
   let box = { w: 0, h: 0 };
+  let keepOut: KeepOut | null = null;
+  const room = (GAP * g.gap) / 100;
   const bare = g.pattern === "none";
   const lines = bare ? [] : g.text.map((t) => t.trim()).filter(Boolean);
   if (art?.layout === "centre") {
@@ -351,6 +389,11 @@ function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textC
     ctx.drawImage(tint(art.mask, textColour), (-w * k) / 2, (-h * k) / 2, w * k, h * k);
     ctx.restore();
     box = { w: bw * k + 28, h: bh * k + 28 };
+    keepOut = new KeepOut((c) => {
+      c.rotate(a);
+      for (const by of [0, room / 2, room])
+        for (let i = 0; i < (by ? 24 : 1); i++) c.drawImage(art.mask, (-w * k) / 2 + Math.cos((i / 12) * Math.PI) * by, (-h * k) / 2 + Math.sin((i / 12) * Math.PI) * by, w * k, h * k);
+    });
   } else if (lines.length) {
     const grow = g.textSize / 100;
     const max = Math.min(TEXT_BOX.w * grow, PILL.w * 0.82);
@@ -366,6 +409,16 @@ function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textC
     const cap = size * 0.7, step = Math.min(lineH, size * 1.12);
     lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * step + cap / 2));
     box = { w: Math.min(widest, max) + 26, h: (lines.length - 1) * step + cap + 24 };
+    const sizes = lines.map((l) => ctx.measureText(l));
+    keepOut = new KeepOut((c) => {
+      sizes.forEach((m, i) => {
+        const base = (i - (lines.length - 1) / 2) * step + cap / 2;
+        const up = Math.max(m.actualBoundingBoxAscent, cap), down = Math.max(m.actualBoundingBoxDescent, 0);
+        c.beginPath();
+        c.roundRect(-m.width / 2 - room, base - up - room, m.width + room * 2, up + down + room * 2, Math.min(room, 14));
+        c.fill();
+      });
+    });
   }
   if (bare && art?.layout !== "repeat") return;
   const inBox = (x: number, y: number, pad: number) => box.w > 0 && Math.abs(x) < box.w / 2 + pad && Math.abs(y) < box.h / 2 + pad;
@@ -393,15 +446,33 @@ function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textC
   const p = 46 * (g.size / 100), gap = g.spacing / 100, k = g.weight / 100;
   const turn = ((art?.layout === "repeat" ? 0 : g.angle) * Math.PI) / 180;
   const cos = Math.cos(turn), sin = Math.sin(turn);
-  /* the same shape over and over, in offset rows */
-  const stamp = (draw: () => void, dx: number, dy: number, r: number) => {
+  /* the pattern goes on its own layer, so the middle can be cut out of it cleanly */
+  const out = ctx;
+  if (keepOut) {
+    const lctx = makeCanvas(out.canvas.width, out.canvas.height)[1];
+    lctx.setTransform(out.getTransform());
+    lctx.fillStyle = lctx.strokeStyle = colour;
+    ctx = lctx;
+  }
+  const finish = () => {
+    if (!keepOut) return;
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.drawImage(keepOut.canvas, -GRIP_UNITS.w / 2, -GRIP_UNITS.h / 2, GRIP_UNITS.w, GRIP_UNITS.h);
+    out.save();
+    out.resetTransform();
+    out.drawImage(ctx.canvas, 0, 0);
+    out.restore();
+  };
+  /* the same shape over and over, in offset rows. Whole ones are never cut, so they stay out completely */
+  const stamp = (draw: () => void, dx: number, dy: number, r: number, whole = false) => {
     const X = dx * gap, Y = dy * gap, reach = Math.hypot(PILL.w, PILL.h) / 2;
     const ny = Math.ceil(reach / Y), nx = Math.ceil(reach / X) + 1;
     for (let j = -ny; j <= ny; j++)
       for (let i = -nx; i <= nx; i++) {
         const x0 = (i + (j % 2 ? 0.5 : 0)) * X, y0 = j * Y;
         const x = x0 * cos - y0 * sin, y = x0 * sin + y0 * cos;
-        if (!inPill(x, y, r) || inBox(x, y, r) || !covered(x, r)) continue;
+        if (!inPill(x, y, r) || !covered(x, r)) continue;
+        if (keepOut && keepOut.clear(x, y, r) < (whole ? 1 : WORTH_KEEPING)) continue;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(turn);
@@ -415,8 +486,7 @@ function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textC
       ctx.save();
       ctx.beginPath();
       pill(ctx);
-      if (box.w) ctx.rect(-box.w / 2, -box.h / 2, box.w, box.h);
-      ctx.clip("evenodd");
+      ctx.clip();
       ctx.beginPath();
       ctx.rect(a, -PILL.h, b - a, PILL.h * 2);
       ctx.clip();
@@ -432,7 +502,8 @@ function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textC
     const s = (74 * (art.size / 100)) / Math.max(w, h);
     const shape = tint(art.mask, colour);
     const bw = (Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) * s, bh = (Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) * s;
-    stamp(() => { ctx.rotate(a); ctx.drawImage(shape, (-w * s) / 2, (-h * s) / 2, w * s, h * s); }, bw * 1.18, bh * 1.14, Math.min(bw, bh) / 2);
+    stamp(() => { ctx.rotate(a); ctx.drawImage(shape, (-w * s) / 2, (-h * s) / 2, w * s, h * s); }, bw * 1.18, bh * 1.14, Math.min(bw, bh) / 2, true);
+    finish();
     return;
   }
 
@@ -506,6 +577,7 @@ function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textC
       });
       break;
   }
+  finish();
 }
 
 /** The mould as a mask for the 3D sole: the pattern in red, the text or centre art in green. */
@@ -555,7 +627,7 @@ export function gripHeight(grip: HTMLCanvasElement, w: number): { data: Uint8Arr
 }
 
 export const PLAIN_GRIP: Grip = {
-  pattern: "nine2five", size: 100, spacing: 100, weight: 100, angle: 0, cover: "full", colour: "#111111", text: ["", ""], textSize: 100, textColour: null, art: null,
+  pattern: "nine2five", size: 100, spacing: 100, weight: 100, angle: 0, cover: "full", colour: "#111111", text: ["", ""], textSize: 100, gap: 100, textColour: null, art: null,
 };
 
 /** A close crop of a pattern for the picker buttons. */
@@ -843,13 +915,12 @@ function drawSizeMark(ctx: CanvasRenderingContext2D, W: number, H: number, d: De
 }
 
 function heelPath(ctx: CanvasRenderingContext2D, W: number, H: number) {
-  const { heelTop, heelMid, heelEnd } = sockShape().marks;
+  const { ribEnd, heelMid, heelEnd } = sockShape().marks;
   const N = 40;
   ctx.beginPath();
-  for (let i = -N; i <= N; i++) {
-    const d = Math.abs(i / N);
-    ctx.lineTo((0.5 + (i / N) * HEEL_REACH) * W, (heelMid - (heelMid - heelTop) * (1 - Math.pow(d, 1.5))) * H);
-  }
+  // straight across where the ribs stop, then round under the heel
+  ctx.moveTo((0.5 - HEEL_REACH) * W, ribEnd * H);
+  ctx.lineTo((0.5 + HEEL_REACH) * W, ribEnd * H);
   for (let i = N; i >= -N; i--) {
     const d = Math.abs(i / N);
     ctx.lineTo((0.5 + (i / N) * HEEL_REACH) * W, (heelMid + (heelEnd - heelMid) * (1 - Math.pow(d, 1.5))) * H);
@@ -963,7 +1034,7 @@ export function details(d: Design): string[] {
         : `Grip pattern: ${label(PATTERNS, grip.pattern)}, size ${grip.size}%, spacing ${grip.spacing}%, thickness ${grip.weight}%, angle ${grip.angle} degrees`,
     );
   if (art?.layout !== "fill" && (art?.layout === "repeat" || !["nine2five", "none"].includes(grip.pattern)) && grip.cover !== "full") out.push(`Grip covers: ${label(COVERS, grip.cover).toLowerCase()}`);
-  if (art ? art.layout === "repeat" : grip.pattern !== "none") out.push(`Sole text: ${text || "none"}${text && grip.textSize !== 100 ? `, size ${grip.textSize}%` : ""}`);
+  if (art ? art.layout === "repeat" : grip.pattern !== "none") out.push(`Sole text: ${text || "none"}${text && grip.textSize !== 100 ? `, size ${grip.textSize}%` : ""}${text && grip.pattern !== "nine2five" && grip.gap !== 100 ? `, gap round it ${grip.gap}%` : ""}`);
   if (!d.pictures.length) out.push("Images: none");
   d.pictures.forEach((p, i) => {
     const how = p.method === "patch" ? `embroidered patch, ${label(PATCH_SHAPES, p.patch.shape).toLowerCase()}, ${p.patch.fill.toUpperCase()} with ${p.patch.edge.toUpperCase()} edge` : "stitched in";
