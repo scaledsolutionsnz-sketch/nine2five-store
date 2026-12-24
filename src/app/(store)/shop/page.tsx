@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Product } from "@/types/database";
+import { soldOutIds } from "@/lib/sold-out";
 import { getStaticProducts } from "@/lib/products";
 import { ShopGrid } from "./shop-grid";
 import { Edge, Waves } from "@/components/wave/waves";
@@ -45,24 +46,13 @@ export default async function ShopPage() {
   }
 
   // Work out which products are completely sold out (every size at 0) and list them last.
-  let soldOutIds: string[] = [];
+  let gone: string[] = [];
   try {
-    const supabase = await createClient();
-    const { data: vs } = await supabase
-      .from("product_variants")
-      .select("product_id, stock_quantity")
-      .in("product_id", products.map((x) => x.id));
-    const rows = (vs ?? []) as Array<{ product_id: string; stock_quantity: number }>;
-    soldOutIds = products
-      .filter((x) => {
-        const mine = rows.filter((r) => r.product_id === x.id);
-        return mine.length > 0 && mine.every((r) => r.stock_quantity <= 0);
-      })
-      .map((x) => x.id);
+    gone = await soldOutIds(await createClient(), products.map((x) => x.id));
   } catch { /* ignore */ }
   products = [
-    ...products.filter((x) => !soldOutIds.includes(x.id)),
-    ...products.filter((x) => soldOutIds.includes(x.id)),
+    ...products.filter((x) => !gone.includes(x.id)),
+    ...products.filter((x) => gone.includes(x.id)),
   ];
 
   const boxingDay = boxingDayOn();
@@ -82,7 +72,7 @@ export default async function ShopPage() {
       <section className="pbody">
         <Edge fill="#edf3e6" />
         <div className="wrap">
-          <ShopGrid products={products} soldOutIds={soldOutIds} />
+          <ShopGrid products={products} soldOutIds={gone} />
           <div className="shop-club">
             <style>{`
               .shop-club { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; margin-top: clamp(64px, 8vw, 110px); padding: clamp(28px, 4vw, 56px); border-radius: 34px; background: linear-gradient(150deg, #b3cbd6, #7ba2b5); color: #0b2532; }

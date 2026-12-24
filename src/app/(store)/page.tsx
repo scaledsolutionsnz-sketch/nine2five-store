@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { Product } from "@/types/database";
+import { soldOutIds } from "@/lib/sold-out";
 import { getStaticProducts } from "@/lib/products";
 import { StoryVideo } from "@/components/storefront/hero-video";
 import { Edge, Waves } from "@/components/wave/waves";
@@ -56,7 +57,12 @@ async function getFeaturedProducts(): Promise<Product[]> {
       .select("*")
       .eq("active", true)
       .order("created_at", { ascending: true });
-    if (data?.length) products = data as Product[];
+    if (data?.length) {
+      products = data as Product[];
+      // Only show socks people can buy.
+      const gone = await soldOutIds(supabase, products.map((p) => p.id));
+      if (gone.length < products.length) products = products.filter((p) => !gone.includes(p.id));
+    }
   } catch { /* ignore */ }
   if (!products.length) products = getStaticProducts();
 

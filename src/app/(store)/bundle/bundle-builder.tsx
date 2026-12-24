@@ -148,7 +148,7 @@ export function BundleBuilder({ entries, boxingDay = false }: { entries: BundleE
                     const canAdd = !out && remaining > 0 && usedOf(v.id) < v.stock;
                     return (
                       <div key={v.id} className="bun-row">
-                        <div>Size {v.size}{out ? <small>Sold out</small> : v.stock <= 5 && <small>Only {v.stock} left</small>}</div>
+                        <div><i>Size </i>{v.size}{out ? <small>Sold out</small> : v.stock <= 5 && <small>Only {v.stock} left</small>}</div>
                         {!out && (qty === 0 ? (
                           <button type="button" className="bun-add" disabled={!canAdd} aria-label={`Add ${e.name}, size ${v.size}`} onClick={() => change(e, v, 1)}>Add</button>
                         ) : (
@@ -204,6 +204,7 @@ const css = `
 .bun .sock h2 { font-size: clamp(1.15rem, 1.6vw, 1.45rem); line-height: 1.2; margin: 14px 4px 8px; }
 .bun .sock-pic[data-on="true"] { outline: 4px solid var(--leaf); outline-offset: 3px; }
 .bun-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 4px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 500; }
+.bun-row i { font-style: normal; }
 .bun-row small { display: block; font-size: 14px; color: #8a4a00; }
 .bun-add { min-width: 74px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: #cfe2c3; color: var(--ink); font: 600 16px/1 var(--font-outfit), sans-serif; cursor: pointer; }
 .bun-add:hover:not(:disabled) { background: var(--ink); color: #fff; }
@@ -222,6 +223,7 @@ const css = `
   .bun-size button { padding: 11px 12px; border-radius: 18px; font-size: 15px; }
   .bun-size small { font-size: 14px; }
   .bun-row { min-height: 54px; }
+  .bun-row i { display: none; }
   .bun-add { min-width: 62px; padding: 0 12px; }
   .bun-row .step button { width: 32px; height: 44px; }
   .bun-row .step span { min-width: 20px; }

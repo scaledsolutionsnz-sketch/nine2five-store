@@ -1,5 +1,6 @@
 /* The store's look: light paper, dark green ink, cut-paper waves, one colour family per sock. */
-body:has(.store) { background: #0d2c15; }
+/* clip, not hidden: hidden turns the body into its own scroller and stops sticky bars from sticking. */
+body:has(.store) { background: #0d2c15; overflow-x: clip; }
 body:has(.store)::before { display: none; }
 body:has(.store) { scrollbar-color: #7fa583 #e3ecdb; }
 
