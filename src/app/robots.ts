@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: ["/", "/shop", "/shop/"],
-        disallow: ["/admin/", "/account/", "/api/", "/checkout", "/cart"],
+        disallow: ["/admin/", "/account/", "/api/", "/checkout", "/cart", "/clubs/design"],
       },
     ],
     sitemap: "https://nine2five.nz/sitemap.xml",
