@@ -209,7 +209,7 @@ const css = `
 .bun-add { min-width: 74px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: #cfe2c3; color: var(--ink); font: 600 16px/1 var(--font-outfit), sans-serif; cursor: pointer; }
 .bun-add:hover:not(:disabled) { background: var(--ink); color: #fff; }
 .bun-add:disabled { opacity: 0.5; cursor: not-allowed; }
-.bun-bar { position: sticky; bottom: 0; z-index: 40; background: rgba(251,253,248,0.97); box-shadow: 0 -12px 34px rgba(10,42,21,0.2); }
+.bun-bar { position: sticky; bottom: 0; z-index: 40; background: #fbfdf8; box-shadow: 0 -12px 34px rgba(10,42,21,0.2); }
 .bun-bar .wrap { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px 24px; padding-top: 14px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 .bun-slots { display: flex; flex-wrap: wrap; gap: 7px; }
 .bun-slots > span { width: 52px; height: 58px; display: grid; place-items: center; overflow: hidden; border-radius: 14px; background: #dfead6; color: var(--soft); font-weight: 600; }
