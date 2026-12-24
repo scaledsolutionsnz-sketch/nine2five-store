@@ -4,6 +4,7 @@ import type { Product } from "@/types/database";
 import { getStaticProducts } from "@/lib/products";
 import { ShopGrid } from "./shop-grid";
 import { ArrowUpRight } from "lucide-react";
+import { boxingDayOn } from "@/lib/shipping-notice";
 
 export const revalidate = 0;
 
@@ -64,6 +65,8 @@ export default async function ShopPage() {
     ...products.filter((x) => soldOutIds.includes(x.id)),
   ];
 
+  const boxingDay = boxingDayOn();
+
   return (
     <>
       <style>{`
@@ -86,14 +89,14 @@ export default async function ShopPage() {
 
           {/* Header */}
           <div className="shop-header">
-            <p className="shop-label">Collection</p>
+            <p className="shop-label">{boxingDay ? "Boxing Day" : "Collection"}</p>
             <h1 className="shop-title">All Products</h1>
             <p className="shop-count">{products.length - soldOutIds.length} designs available · returns on unwashed pairs</p>
             <Link
               href="/bundle"
               style={{ display: "inline-flex", alignItems: "center", gap: 8, marginTop: 20, background: "#2E8B28", color: "#fff", fontWeight: 800, fontSize: 13, letterSpacing: "0.1em", textTransform: "uppercase", padding: "14px 22px", borderRadius: 12, textDecoration: "none" }}
             >
-              Build your bundle: 3 pairs for $50
+              {boxingDay ? "Boxing Day: any 3 pairs for $50" : "Build your bundle: 3 pairs for $50"}
             </Link>
           </div>
 

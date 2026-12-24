@@ -6,6 +6,7 @@ import type { Product } from "@/types/database";
 import { getStaticProducts } from "@/lib/products";
 import { HeroVideo } from "@/components/storefront/hero-video";
 import { HomepageCard } from "@/components/storefront/homepage-card";
+import { boxingDayOn } from "@/lib/shipping-notice";
 
 export const revalidate = 0;
 
@@ -107,6 +108,8 @@ async function getFeaturedProducts(): Promise<Product[]> {
 export default async function HomePage() {
   const featured = await getFeaturedProducts();
   const hasProducts = featured.length > 0;
+
+  const boxingDay = boxingDayOn();
 
   return (
     <>
@@ -327,6 +330,17 @@ export default async function HomePage() {
         @media (max-width: 640px) {
           .hero-content { padding-left: 22px; padding-right: 22px; }
         }
+        .bd-three { display: block; flex: 0 1 46%; max-width: 600px; }
+        @media (max-width: 900px) {
+          .hero-content.bd { flex-direction: column-reverse; align-items: flex-start !important; justify-content: center !important; gap: 1.25rem !important; }
+          .hero-content.bd > div { flex: 0 0 auto !important; }
+          .bd-three { flex: 0 0 auto; width: min(100%, 32dvh); }
+          /* Keep the main button on the first phone screen */
+          .bd-hero { min-height: max(600px, calc(100dvh - 165px)) !important; }
+          .bd-hero .bd-wrap { align-items: flex-start !important; padding-top: 1.25rem !important; }
+          .bd-hero .bd-sports { display: none !important; }
+          .bd-hero .btn-green, .bd-hero .btn-outline-hero { padding-left: 18px; padding-right: 18px; }
+        }
       `}</style>
 
       <div style={{ backgroundColor: "#06150C", color: "#ffffff" }}>
@@ -334,7 +348,7 @@ export default async function HomePage() {
         {/* ════════════════════════════════════════════
             HERO
         ════════════════════════════════════════════ */}
-        <section className="relative overflow-hidden" style={{ minHeight: "100dvh" }}>
+        <section className={boxingDay ? "bd-hero relative overflow-hidden" : "relative overflow-hidden"} style={{ minHeight: "100dvh" }}>
 
           {/* Full-bleed background — video on mobile, video on desktop */}
           <div className="absolute inset-0">
@@ -387,10 +401,10 @@ export default async function HomePage() {
 
           {/* Content — vertically centered with navbar offset */}
           <div
-            className="absolute z-10 inset-0 flex items-center"
+            className="bd-wrap absolute z-10 inset-0 flex items-center"
             style={{ paddingTop: "clamp(5rem, 12dvh, 8rem)" }}
           >
-            <div className="hero-content" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "2rem", width: "100%" }}>
+            <div className={boxingDay ? "hero-content bd" : "hero-content"} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "2rem", width: "100%" }}>
 
               {/* Text block */}
               <div style={{ flex: "1 1 auto", minWidth: 0 }}>
@@ -414,14 +428,14 @@ export default async function HomePage() {
                       textTransform: "uppercase",
                     }}
                   >
-                    Masterton, NZ · Est. 2024
+                    {boxingDay ? "Boxing Day" : "Masterton, NZ · Est. 2024"}
                   </span>
                 </div>
 
                 <h1
                   className="font-display font-black text-white h-a2 hero-title"
                 >
-                  GRIP UP.<br />STAND PROUD.
+                  {boxingDay ? <>ANY 3 PAIRS<br /><span style={{ color: "#ffd35a" }}>FOR $50.</span></> : <>GRIP UP.<br />STAND PROUD.</>}
                 </h1>
 
                 <p
@@ -434,7 +448,9 @@ export default async function HomePage() {
                     marginTop: "1.25rem",
                   }}
                 >
-                  Stop slipping. Start performing. Grip socks forged from Māori identity, worn by athletes who play hard and stand proud.
+                  {boxingDay
+                    ? "Mix designs and sizes however you like. Māori grip socks for rugby, pilates, the gym and everyday."
+                    : "Stop slipping. Start performing. Grip socks forged from Māori identity, worn by athletes who play hard and stand proud."}
                 </p>
 
                 {/* Social proof strip */}
@@ -446,7 +462,7 @@ export default async function HomePage() {
                     <span style={{ fontSize: 12, fontWeight: 700, color: "rgba(255,255,255,0.72)", marginLeft: 5 }}>4.9</span>
                     <span style={{ fontSize: 12, color: "rgba(255,255,255,0.32)", marginLeft: 4 }}>· NZ-owned · Māori-led</span>
                   </div>
-                  <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                  <div className="bd-sports" style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                     {["Rugby", "Pilates", "CrossFit", "Touch"].map((s) => (
                       <span key={s} style={{ fontSize: 10, color: "rgba(255,255,255,0.38)", fontWeight: 600, letterSpacing: "0.06em", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 4, padding: "2px 7px" }}>{s}</span>
                     ))}
@@ -457,16 +473,29 @@ export default async function HomePage() {
                   className="h-a5 flex flex-wrap items-center gap-3"
                   style={{ marginTop: "1.5rem" }}
                 >
-                  <Link href="/shop" className="btn-green">
-                    Shop Collection <ArrowUpRight className="h-4 w-4" />
+                  <Link href={boxingDay ? "/bundle" : "/shop"} className="btn-green">
+                    {boxingDay ? "Pick your 3 pairs" : "Shop Collection"} <ArrowUpRight className="h-4 w-4" />
                   </Link>
-                  <Link href="/shop?collection=limited" className="btn-outline-hero">
-                    View Limited Drop
+                  <Link href={boxingDay ? "/shop" : "/shop?collection=limited"} className="btn-outline-hero">
+                    {boxingDay ? "Shop all socks" : "View Limited Drop"}
                   </Link>
                 </div>
               </div>
 
-              {/* Floating best-seller card — desktop only */}
+              {/* Boxing Day: the three pairs from the ad. Otherwise the best-seller card, desktop only */}
+              {boxingDay ? (
+                <Link href="/bundle" className="bd-three h-a5" aria-label="Boxing Day: any 3 pairs for $50">
+                  <Image
+                    src="/boxing-day-three-pairs.webp"
+                    alt="Black, white and pink Kahotea grip socks, one pair plus one pair plus one pair"
+                    width={1320}
+                    height={993}
+                    priority
+                    sizes="(max-width: 900px) 80vw, 46vw"
+                    style={{ width: "100%", height: "auto", display: "block" }}
+                  />
+                </Link>
+              ) : (
               <div className="hidden lg:block h-a5" style={{ flexShrink: 0 }}>
                 <Link
                   href="/shop/black-kahotea"
@@ -511,6 +540,7 @@ export default async function HomePage() {
                   Best Seller
                 </p>
               </div>
+              )}
 
             </div>
           </div>
@@ -558,7 +588,15 @@ export default async function HomePage() {
           >
             {[0, 1].map((copy) => (
               <div key={copy} className="flex items-center">
-                {[
+                {(boxingDay ? [
+                  "BOXING DAY",
+                  "ANY 3 PAIRS $50",
+                  "MIX DESIGNS AND SIZES",
+                  "ANY 9 PAIRS $135",
+                  "GRIP UP",
+                  "WEAR YOUR IDENTITY",
+                  "UNWORN RETURNS ACCEPTED",
+                ] : [
                   "GRIP UP",
                   "STAND PROUD",
                   "UNAPOLOGETICALLY MĀORI",
@@ -567,7 +605,7 @@ export default async function HomePage() {
                   "MASTERTON, NZ",
                   "NZ SHIPPING 2–4 DAYS",
                   "WEAR YOUR IDENTITY",
-                ].map((word) => (
+                ]).map((word) => (
                   <span
                     key={`${copy}-${word}`}
                     className="font-display font-black"
@@ -596,7 +634,7 @@ export default async function HomePage() {
           <div className="page-container">
             <div className="section-header">
               <div>
-                <p className="section-label">Our Products</p>
+                <p className="section-label">{boxingDay ? "Boxing Day: any 3 pairs for $50" : "Our Products"}</p>
                 <h2 className="font-display section-title">SHOP THE RANGE</h2>
               </div>
               <Link href="/shop" className="view-all-link">

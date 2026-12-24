@@ -19,7 +19,7 @@ const GREEN = "#2E8B28";
 const SIZES = [1, 3, 9] as const;
 const money = (c: number) => `$${(c / 100).toFixed(2).replace(/\.00$/, "")}`;
 
-export function BundleBuilder({ entries }: { entries: BundleEntry[] }) {
+export function BundleBuilder({ entries, boxingDay = false }: { entries: BundleEntry[]; boxingDay?: boolean }) {
   const router = useRouter();
   const { addItem } = useCart();
   const [target, setTarget] = useState<number>(3);
@@ -110,9 +110,9 @@ export function BundleBuilder({ entries }: { entries: BundleEntry[] }) {
   return (
     <div style={{ background: "#06150c", minHeight: "100vh", paddingBottom: 210 }}>
       <div style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 20px 0" }}>
-        <p style={{ color: GREEN, fontSize: 12, fontWeight: 700, letterSpacing: "0.35em", textTransform: "uppercase", margin: 0 }}>Bundle</p>
+        <p style={{ color: GREEN, fontSize: 12, fontWeight: 700, letterSpacing: "0.35em", textTransform: "uppercase", margin: 0 }}>{boxingDay ? "Boxing Day" : "Bundle"}</p>
         <h1 style={{ color: "#fff", fontFamily: "Outfit, sans-serif", fontWeight: 800, fontSize: "clamp(38px, 7vw, 68px)", lineHeight: 0.98, margin: "10px 0 12px" }}>
-          Build your bundle
+          {boxingDay ? <>Any 3 pairs for {money(DEAL_TRIPLE_CENTS)}</> : "Build your bundle"}
         </h1>
         <p style={{ color: "rgba(255,255,255,0.65)", fontSize: 17, margin: "0 0 28px" }}>
           1 pair {money(DEAL_SINGLE_CENTS)}. Any 3 pairs {money(DEAL_TRIPLE_CENTS)}. Any 9 pairs {money(DEAL_NINE_CENTS)}. Mix designs and sizes however you like.

@@ -1,13 +1,16 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Product, ProductVariant } from "@/types/database";
 import { BundleBuilder, type BundleEntry } from "./bundle-builder";
+import { boxingDayOn } from "@/lib/shipping-notice";
 
 export const revalidate = 0;
 
-export const metadata = {
-  title: "Build your bundle",
-  description: "Pick your pairs. 1 pair for $25, any 3 for $50, any 9 for $135.",
-};
+export function generateMetadata() {
+  return {
+    title: boxingDayOn() ? "Boxing Day: any 3 pairs for $50" : "Build your bundle",
+    description: "Pick your pairs. 1 pair for $25, any 3 for $50, any 9 for $135.",
+  };
+}
 
 export default async function BundlePage() {
   const entries: BundleEntry[] = [];
@@ -63,5 +66,5 @@ export default async function BundlePage() {
   const soldOut = (e: BundleEntry) => e.variants.every((v) => v.stock <= 0);
   const sorted = [...entries.filter((e) => !soldOut(e)), ...entries.filter(soldOut)];
 
-  return <BundleBuilder entries={sorted} />;
+  return <BundleBuilder entries={sorted} boxingDay={boxingDayOn()} />;
 }

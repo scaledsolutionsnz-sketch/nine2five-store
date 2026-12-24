@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Trash2, Minus, Plus, ShoppingBag, Gift } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { calculateShippingByPairs } from "@/lib/shipping";
-import { GIFT_WRAP_MIN_PAIRS, giftWrapAvailable } from "@/lib/shipping-notice";
+import { GIFT_WRAP_MIN_PAIRS, boxingDayOn, giftWrapAvailable } from "@/lib/shipping-notice";
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, total, count, bundleDiscount } = useCart();
@@ -115,7 +115,7 @@ export default function CartPage() {
             </div>
             {bundleDiscount > 0 && (
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 14 }}>
-                <span style={{ fontSize: 14, color: "#2f9b2f" }}>3 for $50 deal</span>
+                <span style={{ fontSize: 14, color: "#2f9b2f" }}>{boxingDayOn() ? "Boxing Day: 3 for $50" : "3 for $50 deal"}</span>
                 <span style={{ fontSize: 14, color: "#2f9b2f", fontWeight: 700 }}>−${(bundleDiscount / 100).toFixed(2)}</span>
               </div>
             )}

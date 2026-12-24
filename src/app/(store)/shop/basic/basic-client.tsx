@@ -8,6 +8,7 @@ import { AddToCart } from "@/components/storefront/add-to-cart";
 import { WishlistButton } from "@/components/storefront/wishlist-button";
 import type { Product, ProductVariant } from "@/types/database";
 import { getStaticProducts } from "@/lib/products";
+import { BoxingDayLine } from "@/components/storefront/boxing-day-line";
 
 type ColourOption = "black" | "white";
 
@@ -102,6 +103,8 @@ export function BasicProductClient({ black, white }: Props) {
                 </span>
               )}
             </div>
+
+            <BoxingDayLine />
 
             <div style={{ marginBottom: 32, maxWidth: 600 }}>
               <p style={{ color: "rgba(255,255,255,0.72)", fontSize: 17, lineHeight: 1.7 }}>

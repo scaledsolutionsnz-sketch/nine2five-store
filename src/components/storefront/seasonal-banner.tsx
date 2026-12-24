@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { Gift, Snowflake, Sparkles, TreePine } from "lucide-react";
+import { ArrowRight, Gift, Snowflake, Sparkles, Tag, TreePine } from "lucide-react";
 
 /**
- * Christmas banner shown under the nav while the seasonal notice is active.
+ * Banner shown under the nav while the seasonal notice is active. Boxing Day swaps
+ * the tree and snowflakes for a tag and sends people to the bundle builder.
  * Icons are inline SVGs (lucide), not emoji, so they render the same everywhere.
  */
-export function SeasonalBanner({ text }: { text: string }) {
+export function SeasonalBanner({ text, boxingDay = false }: { text: string; boxingDay?: boolean }) {
   return (
     <div
       role="status"
-      className="xmas-banner"
+      className={boxingDay ? "xmas-banner boxing" : "xmas-banner"}
       style={{
         position: "relative",
         overflow: "hidden",
@@ -29,6 +30,7 @@ export function SeasonalBanner({ text }: { text: string }) {
           .xmas-banner .xmas-inner { padding: 10px 16px; flex-direction: column; gap: 8px; }
           .xmas-banner .xmas-text { font-size: 12px; }
           .xmas-banner .xmas-flake { display: none; }
+          .xmas-banner.boxing .xmas-icon { display: none; }
         }
       `}</style>
       {/* Soft dot pattern so the strip reads as wrapping paper, not a plain bar */}
@@ -41,17 +43,25 @@ export function SeasonalBanner({ text }: { text: string }) {
           opacity: 0.6,
         }}
       />
-      <Snowflake className="xmas-flake" style={{ left: 18, width: 18, height: 18 }} />
+      {!boxingDay && <Snowflake className="xmas-flake" style={{ left: 18, width: 18, height: 18 }} />}
       <Sparkles className="xmas-flake" style={{ left: 56, width: 14, height: 14, color: "rgba(255,255,255,0.2)" }} />
-      <Snowflake className="xmas-flake" style={{ right: 18, width: 18, height: 18 }} />
+      {!boxingDay && <Snowflake className="xmas-flake" style={{ right: 18, width: 18, height: 18 }} />}
       <Sparkles className="xmas-flake" style={{ right: 56, width: 14, height: 14, color: "rgba(255,255,255,0.2)" }} />
 
       <div className="xmas-inner" style={{ position: "relative" }}>
-        <TreePine className="xmas-icon" style={{ width: 18, height: 18 }} />
+        {boxingDay
+          ? <Tag className="xmas-icon" style={{ width: 18, height: 18 }} />
+          : <TreePine className="xmas-icon" style={{ width: 18, height: 18 }} />}
         <p className="xmas-text">{text}</p>
-        <Link href="/shop" className="xmas-cta">
-          <Gift style={{ width: 12, height: 12 }} /> Shop gifts
-        </Link>
+        {boxingDay ? (
+          <Link href="/bundle" className="xmas-cta">
+            Pick 3 pairs <ArrowRight style={{ width: 12, height: 12 }} />
+          </Link>
+        ) : (
+          <Link href="/shop" className="xmas-cta">
+            <Gift style={{ width: 12, height: 12 }} /> Shop gifts
+          </Link>
+        )}
       </div>
     </div>
   );

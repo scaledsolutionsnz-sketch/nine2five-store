@@ -5,7 +5,7 @@ import { VisitorTracker } from "@/components/storefront/visitor-tracker";
 import { Pixels } from "@/components/analytics/pixels";
 import { KoruIntro } from "@/components/storefront/koru-intro";
 import { AuthHashRedirect } from "@/components/storefront/auth-hash-redirect";
-import { shippingNotice } from "@/lib/shipping-notice";
+import { boxingDayOn, shippingNotice } from "@/lib/shipping-notice";
 import { SeasonalBanner } from "@/components/storefront/seasonal-banner";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +27,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       </Suspense>
       <VisitorTracker />
       <main style={{ paddingTop: "68px", overflowX: "hidden" }}>
-        {notice && <SeasonalBanner text={notice} />}
+        {notice && <SeasonalBanner text={notice} boxingDay={boxingDayOn()} />}
         {children}
       </main>
 

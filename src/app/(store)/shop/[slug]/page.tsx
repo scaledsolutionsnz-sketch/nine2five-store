@@ -11,6 +11,7 @@ import { Shield, Truck, RotateCcw } from "lucide-react";
 import { getStaticProducts, getProductExtras, SIZES } from "@/lib/products";
 import { CollapsibleDescription } from "@/components/storefront/collapsible-description";
 import { ProductReviews } from "@/components/storefront/product-reviews";
+import { BoxingDayLine } from "@/components/storefront/boxing-day-line";
 
 export const dynamic = "force-dynamic";
 
@@ -173,6 +174,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </span>
               )}
             </div>
+
+            <BoxingDayLine />
 
             {/* Description */}
             <CollapsibleDescription text={p.description} />

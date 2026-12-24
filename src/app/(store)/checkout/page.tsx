@@ -10,7 +10,7 @@ import {
 } from "@stripe/react-stripe-js";
 import { useCart } from "@/lib/cart-context";
 import { NZ_REGIONS, calculateShippingByPairs } from "@/lib/shipping";
-import { GIFT_WRAP_MIN_PAIRS, giftWrapAvailable } from "@/lib/shipping-notice";
+import { GIFT_WRAP_MIN_PAIRS, boxingDayOn, giftWrapAvailable } from "@/lib/shipping-notice";
 import { getCookie } from "@/components/storefront/affiliate-tracker";
 import type { ShippingAddress } from "@/types/database";
 import { ChevronLeft, Loader2, Tag, X, Check, Package, MapPin, Gift } from "lucide-react";
@@ -623,7 +623,7 @@ export default function CheckoutPage() {
             </div>
             {bundleDiscount > 0 && (
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-                <span style={{ fontSize: 14, color: "#2f9b2f" }}>3 for $50 deal</span>
+                <span style={{ fontSize: 14, color: "#2f9b2f" }}>{boxingDayOn() ? "Boxing Day: 3 for $50" : "3 for $50 deal"}</span>
                 <span style={{ fontSize: 14, color: "#2f9b2f" }}>−${(bundleDiscount / 100).toFixed(2)}</span>
               </div>
             )}
