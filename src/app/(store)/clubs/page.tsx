@@ -149,7 +149,7 @@ export default function ClubsPage() {
             </div>
           </div>
           <div className="club-photo">
-            <Image src="/gallery/21.webp" alt="Rugby team in a huddle with arms around each other" fill priority sizes="(max-width: 860px) 92vw, 44vw" style={{ objectFit: "cover" }} />
+            <Image quality={90} src="/gallery/21.webp" alt="Rugby team in a huddle with arms around each other" fill priority sizes="(max-width: 860px) 92vw, 44vw" style={{ objectFit: "cover" }} />
           </div>
         </div>
       </section>
@@ -210,11 +210,11 @@ export default function ClubsPage() {
           <div className="club-head"><h2>Teams we&apos;ve made socks for</h2></div>
           <div className="club-clients">
             <div className="club-client">
-              <Image src="/partners/lincoln-rugby.jpg" alt="Lincoln University Rugby logo" width={208} height={208} />
+              <Image quality={90} src="/partners/lincoln-rugby.jpg" alt="Lincoln University Rugby logo" width={208} height={208} />
               <div><strong>Lincoln University Rugby</strong><p>Official grip sock for the Rams and Wethers squads in 2025.</p></div>
             </div>
             <div className="club-client">
-              <Image src="/partners/global-youth-sevens.png" alt="Global Youth Sevens logo" width={208} height={208} />
+              <Image quality={90} src="/partners/global-youth-sevens.png" alt="Global Youth Sevens logo" width={208} height={208} />
               <div><strong>Global Youth Sevens</strong><p>Custom socks made just for the tournament.</p></div>
             </div>
           </div>

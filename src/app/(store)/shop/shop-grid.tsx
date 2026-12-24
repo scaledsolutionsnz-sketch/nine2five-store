@@ -71,7 +71,7 @@ function SockCard({ product, index, soldOut }: { product: Product; index: number
     <article className="sock">
       <Link href={`/shop/${product.slug}`} className="sock-pic" tabIndex={-1} aria-hidden="true">
         <SockTile name={isBasic && colour ? `basic-${colour}` : product.slug} photo={photo} shape={index} priority={index < 2} sizes="(max-width: 720px) 40vw, 22vw" />
-        {hover && !soldOut && <span className="sock-photo"><Image src={hover} alt="" fill sizes="(max-width: 720px) 1px, 24vw" loading="lazy" /></span>}
+        {hover && !soldOut && <span className="sock-photo"><Image quality={90} src={hover} alt="" fill sizes="(max-width: 720px) 1px, 24vw" loading="lazy" /></span>}
         {(soldOut || onSale) && <span className="sock-tag">{soldOut ? "Sold out" : "Sale"}</span>}
       </Link>
 

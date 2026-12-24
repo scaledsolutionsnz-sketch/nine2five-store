@@ -4,11 +4,10 @@
 */
 import type { Quantities } from "./order";
 import { gripMask, readyArt, textArt, type Design, type GripArt, type Picture } from "./sock-art";
-import { artwork, isArtwork } from "./models";
 
 export interface Draft { design: Design; pairs: Quantities; team: string }
 
-/* Pictures are kept as the file, our artwork's name or the words, then drawn again. */
+/* Pictures are kept as the file or the words, then drawn again. */
 type KeptPicture = Omit<Picture, "img" | "art">;
 type KeptArt = Omit<GripArt, "img" | "mask">;
 type Kept = Omit<Draft, "design"> & { v: number; design: Omit<Design, "pictures" | "grip"> & { pictures: KeptPicture[]; grip: Omit<Design["grip"], "art"> & { art: KeptArt | null } } };
@@ -64,8 +63,7 @@ export async function openDraft(font: string): Promise<Draft | null> {
       const p = { ...PLAIN, ...old };
       try {
         if (p.text !== null) return { ...p, img: null, art: textArt(p.text, font) };
-        if (p.source && isArtwork(p.source)) return { ...p, ...(await artwork(p.source)) };
-        if (!p.file) return null;
+        if (!p.file) return null; // our own artwork is no longer offered, so old drafts open without it
         const img = await load(p.file);
         return { ...p, img, art: readyArt(img, p.layout, p.cleared) };
       } catch {
@@ -79,5 +77,5 @@ export async function openDraft(font: string): Promise<Draft | null> {
     const img = await load(old.file).catch(() => null), mask = img && gripMask(img, old.invert);
     if (img && mask) art = { ...old, img, mask };
   }
-  return { pairs: kept.pairs, team: kept.team, design: { ...kept.design, deepCuff: kept.design.deepCuff ?? false, packaging: kept.design.packaging ?? "ours", pictures: pictures.filter((p) => p !== null), grip: { ...kept.design.grip, art } } };
+  return { pairs: kept.pairs, team: kept.team, design: { ...kept.design, base: null, deepCuff: kept.design.deepCuff ?? false, packaging: kept.design.packaging ?? "ours", pictures: pictures.filter((p) => p !== null), grip: { ...kept.design.grip, art } } };
 }

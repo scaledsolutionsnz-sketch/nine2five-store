@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft, ArrowRight, ClipboardList, Download, FileDown, Footprints, Image as ImageIcon, ImagePlus, Maximize2, Minus, Palette, Plus, Redo2, Rotate3d, RotateCcw, Send, Shuffle, Sparkles, Trash2, Type, Undo2,
@@ -15,7 +14,6 @@ import {
 import { clubPrice } from "@/lib/club-pricing";
 import { trackMeta } from "@/lib/meta-pixel";
 import { partAt } from "./sock-shape";
-import { MODELS, openModel } from "./models";
 import { forgetDraft, keepDraft, openDraft } from "./saved";
 import { recolour, STYLES, styleLook, surprise } from "./styles";
 import { useHistory } from "./use-history";
@@ -121,7 +119,6 @@ export function SockDesigner({ embedded = false }: { embedded?: boolean }) {
   const [team, setTeam] = useState("");
   const [imageError, setImageError] = useState("");
   const [picked, setPicked] = useState("");
-  const [opening, setOpening] = useState("");
   const [gripError, setGripError] = useState("");
   const [askedForPairs, setAskedForPairs] = useState(false);
   const [busy, setBusy] = useState("");
@@ -137,7 +134,6 @@ export function SockDesigner({ embedded = false }: { embedded?: boolean }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const swapping = useRef(""); // the image a newly chosen file replaces
-  const wanted = useRef(""); // the last sock tapped, if a slower one loads after it
   const gripInput = useRef<HTMLInputElement>(null);
   const flatRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<SockScene | null>(null);
@@ -271,8 +267,6 @@ export function SockDesigner({ embedded = false }: { embedded?: boolean }) {
 
   /* ── quick styles ── */
   function applyStyle(style: string, main = design.club.main, second = design.club.second) {
-    wanted.current = "";
-    setOpening("");
     setDesign((d) => {
       const { gripColour, ...look } = styleLook(style, main, second);
       return { ...d, ...look, club: { main, second }, style, base: null, pictures: d.pictures.filter(theirs), grip: { ...d.grip, pattern: d.grip.pattern === "none" ? "nine2five" : d.grip.pattern, colour: gripColour, textColour: null }, size: { ...d.size, colour: null } };
@@ -285,8 +279,6 @@ export function SockDesigner({ embedded = false }: { embedded?: boolean }) {
   }
   /** Back to the first sock. Undo brings the old design back. */
   function startAgain() {
-    wanted.current = "";
-    setOpening("");
     setDesign(() => DEFAULT);
     setWelcome(false);
     setPart("");
@@ -294,34 +286,6 @@ export function SockDesigner({ embedded = false }: { embedded?: boolean }) {
     setStep("style");
     scrollRef.current?.scrollTo({ top: 0 });
     show("hero");
-  }
-
-  /** Starts from one of our socks. Anything the customer added themselves stays on. */
-  async function startFrom(id: string) {
-    const model = MODELS.find((m) => m.id === id);
-    if (!model) return;
-    wanted.current = id;
-    setOpening(id);
-    setImageError("");
-    try {
-      const next = await openModel(model, DEFAULT);
-      if (wanted.current !== id) return;
-      setDesign((d) => {
-        const typed = d.grip.text.join() !== DEFAULT.grip.text.join() && !MODELS.some((m) => m.name === d.base && m.grip.text?.join() === d.grip.text.join());
-        return {
-          ...next,
-          pictures: [...next.pictures, ...d.pictures.filter(theirs)],
-          grip: { ...next.grip, art: d.grip.art, text: typed ? d.grip.text : next.grip.text },
-          packaging: d.packaging,
-          size: { ...next.size, id: d.size.id },
-        };
-      });
-      spot(model.look);
-    } catch (err) {
-      console.error("Could not open that sock:", err);
-      setImageError("That sock did not load. Please try again.");
-    }
-    if (wanted.current === id) setOpening("");
   }
 
   /* ── artwork and text ── */
@@ -617,15 +581,6 @@ export function SockDesigner({ embedded = false }: { embedded?: boolean }) {
               </div>
               <h3>Got your own design?</h3>
               <DropButton title="Upload your artwork" note="A logo, a pattern or a full sock design" onClick={() => chooseImage()} onFiles={(files) => addImages(files)} />
-              <h3>Or start from one of ours</h3>
-              <div className="sd-tiles">
-                {MODELS.map((m) => (
-                  <button key={m.id} type="button" className="sd-tile" aria-pressed={design.base === m.name} aria-busy={opening === m.id} onClick={() => startFrom(m.id)}>
-                    <Image src={`/sock-designs/preview/${m.id}.webp`} alt="" width={240} height={264} unoptimized />
-                    <span>{m.name}</span>
-                  </button>
-                ))}
-              </div>
               {imageError && <p role="alert" className="sd-error">{imageError}</p>}
             </>
           )}

@@ -213,11 +213,11 @@ export default async function HomePage() {
           </div>
           <Link href="/bundle" className="trio" aria-label="Pick 3 pairs for $50">
             <span className="ghost" aria-hidden="true"><span>GRIP</span><span>UP</span></span>
-            <Image className="s-white" src="/cut/white-kahotea.webp" alt="White Kahotea grip socks" width={431} height={820} priority sizes="(max-width: 860px) 34vw, 240px" />
-            <Image className="s-pink" src="/cut/pink-kahotea.webp" alt="Pink Kahotea grip socks" width={358} height={820} priority sizes="(max-width: 860px) 30vw, 210px" />
-            <Image className="s-black" src="/cut/black-kahotea.webp" alt="Black Kahotea grip socks" width={412} height={820} priority sizes="(max-width: 860px) 36vw, 250px" />
-            <Image className="fern-a" src="/cut/fern.webp" alt="" width={760} height={597} sizes="(max-width: 860px) 52vw, 380px" />
-            <Image className="fern-b" src="/cut/fern.webp" alt="" width={760} height={597} sizes="(max-width: 860px) 46vw, 330px" />
+            <Image quality={90} className="s-white" src="/cut/white-kahotea.webp" alt="White Kahotea grip socks" width={790} height={1500} priority sizes="(max-width: 860px) 34vw, 240px" />
+            <Image quality={90} className="s-pink" src="/cut/pink-kahotea.webp" alt="Pink Kahotea grip socks" width={650} height={1500} priority sizes="(max-width: 860px) 30vw, 210px" />
+            <Image quality={90} className="s-black" src="/cut/black-kahotea.webp" alt="Black Kahotea grip socks" width={753} height={1500} priority sizes="(max-width: 860px) 36vw, 250px" />
+            <Image quality={90} className="fern-a" src="/cut/fern.webp" alt="" width={1062} height={834} sizes="(max-width: 860px) 52vw, 380px" />
+            <Image quality={90} className="fern-b" src="/cut/fern.webp" alt="" width={1062} height={834} sizes="(max-width: 860px) 46vw, 330px" />
           </Link>
         </div>
       </section>
@@ -238,7 +238,7 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="story-pic">
             <StoryVideo />
-            <Image className="story-sole" src="/cut/sole.webp" alt="The grip on the bottom of the sock" width={573} height={1000} sizes="(max-width: 860px) 30vw, 200px" />
+            <Image quality={90} className="story-sole" src="/cut/sole.webp" alt="The grip on the bottom of the sock" width={707} height={1234} sizes="(max-width: 860px) 30vw, 200px" />
           </div>
           <div className="story-text">
             <h2>Unapologetically Māori</h2>
@@ -276,11 +276,11 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="mates">
             <div className="mate">
-              <Image src="/partners/lincoln-rugby.jpg" alt="Lincoln University Rugby logo" width={184} height={184} />
+              <Image quality={90} src="/partners/lincoln-rugby.jpg" alt="Lincoln University Rugby logo" width={184} height={184} />
               <div><strong>Lincoln University Rugby</strong><p>Official grip sock for the Rams and Wethers squads in 2025.</p></div>
             </div>
             <div className="mate">
-              <Image src="/partners/global-youth-sevens.png" alt="Global Youth Sevens logo" width={184} height={184} />
+              <Image quality={90} src="/partners/global-youth-sevens.png" alt="Global Youth Sevens logo" width={184} height={184} />
               <div><strong>Global Youth Sevens</strong><p>Custom socks made just for the tournament.</p></div>
             </div>
           </div>
@@ -288,7 +288,7 @@ export default async function HomePage() {
           <div className="people">
             {ATHLETES.map((a) => (
               <div key={a.name} className="person">
-                <span><Image src={a.img} alt={a.name} fill sizes="(max-width: 720px) 30vw, 200px" style={{ objectFit: "cover", objectPosition: "top" }} /></span>
+                <span><Image quality={90} src={a.img} alt={a.name} fill sizes="(max-width: 720px) 30vw, 200px" style={{ objectFit: "cover", objectPosition: "top" }} /></span>
                 <strong>{a.name}</strong>
                 <p>{a.role}</p>
                 <p>{a.team}</p>
@@ -307,7 +307,7 @@ export default async function HomePage() {
           <div className="shots">
             {[2, 4, 6, 8, 10, 13, 16, 19, 21, 23, 25, 27].map((n) => (
               <Link key={n} href="/gallery" aria-label="Open the gallery">
-                <Image src={`/gallery/${n}.webp`} alt="" fill sizes="(max-width: 720px) 50vw, 33vw" style={{ objectFit: "cover" }} />
+                <Image quality={90} src={`/gallery/${n}.webp`} alt="" fill sizes="(max-width: 720px) 50vw, 33vw" style={{ objectFit: "cover" }} />
               </Link>
             ))}
           </div>

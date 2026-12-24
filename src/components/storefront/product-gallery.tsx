@@ -71,7 +71,7 @@ export function ProductGallery({
       {/* Main image */}
       <div style={{ borderRadius: 34, overflow: visibleImages[current] === sock?.cut ? "visible" : "hidden", position: "relative", aspectRatio: "1/1.04", boxShadow: visibleImages[current] === sock?.cut ? "none" : "-14px 28px 48px rgba(10,42,21,0.3)" }}>
         {visibleImages[current] === sock?.cut && sock ? (
-          <Image
+          <Image quality={90}
             src={sock.cut}
             alt={name}
             width={sock.w}
@@ -81,14 +81,14 @@ export function ProductGallery({
             style={{ position: "absolute", inset: 0, margin: "auto", width: sock.w > sock.h * 0.8 ? "88%" : "auto", height: sock.w > sock.h * 0.8 ? "auto" : "92%", maxHeight: "94%", objectFit: "contain", filter: "drop-shadow(-26px 38px 28px rgba(8,24,14,0.5))" }}
           />
         ) : visibleImages[current] && (
-          <Image
+          <Image quality={90}
             key={visibleImages[current]}
             src={visibleImages[current]}
             alt={`${name} ${current + 1}`}
             fill
             className="object-cover object-center"
             priority={current === 0}
-            sizes="(max-width: 768px) 100vw, 600px"
+            sizes="(max-width: 900px) 100vw, 640px"
             onError={() => handleImageError(visibleOriginalIndexes[current])}
           />
         )}
@@ -125,7 +125,7 @@ export function ProductGallery({
           {visibleImages.slice(0, 7).map((url, i) => (
             <button key={i} onClick={() => goTo(i)}
               style={{ flex: "0 1 74px", minWidth: 0, aspectRatio: "1", borderRadius: 14, overflow: "hidden", border: i === current ? "2px solid #1f6b2a" : "1px solid rgba(10,42,21,0.13)", position: "relative", background: "#fbfdf8", padding: 0, cursor: "pointer", transition: "border-color 0.2s" }}>
-              <Image src={url} alt={`${name} ${i + 1}`} fill className={url === sock?.cut ? "object-contain p-1.5" : "object-cover object-center"} sizes="74px"
+              <Image quality={90} src={url} alt={`${name} ${i + 1}`} fill className={url === sock?.cut ? "object-contain p-1.5" : "object-cover object-center"} sizes="74px"
                 onError={() => handleImageError(visibleOriginalIndexes[i])} />
             </button>
           ))}

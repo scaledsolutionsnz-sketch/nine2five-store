@@ -16,7 +16,7 @@ export function SockTile({ name, photo, alt = "", sizes, priority, shape = 0, cl
   if (!sock) {
     return (
       <span className={`tile ${className}`} style={{ background: LOOKS.sage.base[0] }}>
-        {photo && <Image src={photo} alt={alt} fill sizes={sizes} priority={priority} style={{ objectFit: "cover" }} />}
+        {photo && <Image quality={90} src={photo} alt={alt} fill sizes={sizes} priority={priority} style={{ objectFit: "cover" }} />}
       </span>
     );
   }
@@ -32,7 +32,7 @@ export function SockTile({ name, photo, alt = "", sizes, priority, shape = 0, cl
         <rect width="420" height="460" fill={`url(#l${id})`} />
         {SHAPES[shape % 2].map((d) => <path key={d} d={d} fill={`url(#t${id})`} filter={`url(#s${id})`} />)}
       </svg>
-      <Image className={sock.w > sock.h * 0.8 ? "tile-sock tile-wide" : "tile-sock"} src={sock.cut} alt={alt} width={sock.w} height={sock.h} sizes={sizes} priority={priority} style={{ filter: `drop-shadow(-10px 18px 16px ${deep[1]}99)` }} />
+      <Image quality={90} className={sock.w > sock.h * 0.8 ? "tile-sock tile-wide" : "tile-sock"} src={sock.cut} alt={alt} width={sock.w} height={sock.h} sizes={sizes} priority={priority} style={{ filter: `drop-shadow(-10px 18px 16px ${deep[1]}99)` }} />
     </span>
   );
 }

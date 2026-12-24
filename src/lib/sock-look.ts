@@ -24,16 +24,16 @@ export type LookName = keyof typeof LOOKS;
 interface Sock { look: LookName; cut: string; w: number; h: number }
 
 const SOCKS: Record<string, Sock> = {
-  "black-kahotea": { look: "green", cut: "/cut/black-kahotea.webp", w: 412, h: 820 },
-  "white-kahotea": { look: "sage", cut: "/cut/white-kahotea.webp", w: 431, h: 820 },
-  "pink-kahotea": { look: "pink", cut: "/cut/pink-kahotea.webp", w: 358, h: 820 },
-  "grey-kahotea": { look: "sand", cut: "/cut/grey-kahotea.webp", w: 423, h: 820 },
-  "toa-whenua": { look: "clay", cut: "/cut/toa-whenua.webp", w: 722, h: 820 },
-  pasifika: { look: "blue", cut: "/cut/pasifika.webp", w: 820, h: 606 },
-  "tino-rangatiratanga": { look: "red", cut: "/cut/tino-rangatiratanga.webp", w: 380, h: 820 },
-  "basic-black": { look: "stone", cut: "/cut/basic-black.webp", w: 376, h: 820 },
-  "basic-white": { look: "stone", cut: "/cut/basic-white.webp", w: 448, h: 820 },
-  basic: { look: "stone", cut: "/cut/basic-black.webp", w: 376, h: 820 },
+  "black-kahotea": { look: "green", cut: "/cut/black-kahotea.webp", w: 753, h: 1500 },
+  "white-kahotea": { look: "sage", cut: "/cut/white-kahotea.webp", w: 790, h: 1500 },
+  "pink-kahotea": { look: "pink", cut: "/cut/pink-kahotea.webp", w: 650, h: 1500 },
+  "grey-kahotea": { look: "sand", cut: "/cut/grey-kahotea.webp", w: 764, h: 1500 },
+  "toa-whenua": { look: "clay", cut: "/cut/toa-whenua.webp", w: 860, h: 977 },
+  pasifika: { look: "blue", cut: "/cut/pasifika.webp", w: 1008, h: 744 },
+  "tino-rangatiratanga": { look: "red", cut: "/cut/tino-rangatiratanga.webp", w: 693, h: 1500 },
+  "basic-black": { look: "stone", cut: "/cut/basic-black.webp", w: 502, h: 1096 },
+  "basic-white": { look: "stone", cut: "/cut/basic-white.webp", w: 521, h: 953 },
+  basic: { look: "stone", cut: "/cut/basic-black.webp", w: 502, h: 1096 },
 };
 
 /** Find a sock by its web address name or its cart name, such as "Basic Grip Sock (White)". */

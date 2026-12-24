@@ -205,6 +205,14 @@ export default function CheckoutPage() {
     return () => clearTimeout(t);
   }, [clientSecret, isBulk, email, address, items, country, discounts, bundleDiscount, shippingCost, acceptsMarketing, giftWrap]);
 
+  // The steps are different heights, so start each one at the top or shoppers land on the footer.
+  const lastStep = useRef(step);
+  useEffect(() => {
+    if (lastStep.current === step) return;
+    lastStep.current = step;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [step]);
+
   const syncCart = useCallback(() => {
     const sessionId = sessionIdRef.current;
     if (!sessionId || !email || !items.length) return;
@@ -509,7 +517,7 @@ export default function CheckoutPage() {
               <>
                 {loading && <div style={{ display: "flex", justifyContent: "center", padding: "48px 0" }}><Loader2 style={{ width: 24, height: 24, color: "#1f6b2a" }} className="animate-spin" /></div>}
                 {clientSecret && !loading && (
-                  <Elements stripe={stripePromise} options={{ clientSecret, appearance: {
+                  <Elements stripe={stripePromise} options={{ clientSecret, fonts: [{ cssSrc: "https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" }], appearance: {
                     theme: "stripe",
                     variables: {
                       colorPrimary: "#1f6b2a",
@@ -521,7 +529,7 @@ export default function CheckoutPage() {
                       colorIconTab: "rgba(10,42,21,0.5)",
                       colorIconTabSelected: "#1f6b2a",
                       colorLogo: "dark",
-                      fontFamily: "inherit",
+                      fontFamily: "Outfit, Arial, sans-serif",
                       borderRadius: "12px",
                       spacingUnit: "4px",
                     },

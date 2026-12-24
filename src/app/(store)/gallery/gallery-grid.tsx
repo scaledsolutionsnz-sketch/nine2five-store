@@ -59,7 +59,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
           >
             {/* Aspect-ratio wrapper preserves natural shape */}
             <div style={{ position: "relative", width: "100%", aspectRatio: item.ratio }}>
-              <Image
+              <Image quality={90}
                 src={item.src}
                 alt={item.alt}
                 fill
@@ -135,7 +135,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             width: "100%", height: "100%",
             borderRadius: 16, overflow: "hidden",
           }}>
-            <Image
+            <Image quality={90}
               src={items[lightbox].src}
               alt={items[lightbox].alt}
               fill
