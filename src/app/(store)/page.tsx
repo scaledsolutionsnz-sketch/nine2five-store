@@ -334,7 +334,7 @@ export default async function HomePage() {
         @media (max-width: 900px) {
           .hero-content.bd { flex-direction: column-reverse; align-items: flex-start !important; justify-content: center !important; gap: 1.25rem !important; }
           .hero-content.bd > div { flex: 0 0 auto !important; }
-          .bd-three { flex: 0 0 auto; width: min(100%, 32dvh); }
+          .bd-three { flex: 0 0 auto; width: min(100%, 58dvh); }
           /* Keep the main button on the first phone screen */
           .bd-hero { min-height: max(600px, calc(100dvh - 165px)) !important; }
           .bd-hero .bd-wrap { align-items: flex-start !important; padding-top: 1.25rem !important; }
@@ -486,13 +486,13 @@ export default async function HomePage() {
               {boxingDay ? (
                 <Link href="/bundle" className="bd-three h-a5" aria-label="Boxing Day: any 3 pairs for $50">
                   <Image
-                    src="/boxing-day-three-pairs.webp"
+                    src="/boxing-day-three-pairs-3d.webp"
                     alt="Black, white and pink Kahotea grip socks, one pair plus one pair plus one pair"
-                    width={1320}
-                    height={993}
+                    width={1800}
+                    height={709}
                     priority
-                    sizes="(max-width: 900px) 80vw, 46vw"
-                    style={{ width: "100%", height: "auto", display: "block" }}
+                    sizes="(max-width: 900px) 92vw, 46vw"
+                    style={{ width: "100%", height: "auto", display: "block", borderRadius: 20 }}
                   />
                 </Link>
               ) : (
