@@ -6,21 +6,23 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { drawGrip, drawWrap, gripHeight, GRIP_UNITS, hitLogo, type Design } from "./sock-art";
-import { sockShape } from "./sock-shape";
+import { fineShape, HEEL_REACH, RIBS, SOLE_REACH, sockShape, type SockShape } from "./sock-shape";
 
 export type View = "design" | "grip";
-export type Angle = "left" | "right" | "back" | "sole" | "current";
+export type Angle = "hero" | "left" | "right" | "back" | "top" | "sole" | "current";
+type Fixed = Exclude<Angle, "current">;
 
-const RIBS = 46;
-const PIVOT = new THREE.Vector3(11.9, 11.9, 0);
-const SOLE_PIVOT = new THREE.Vector3(12.3, 2.5, 0);
+const PIVOT = new THREE.Vector3(12, 10.9, 0.2);
+const SOLE_PIVOT = new THREE.Vector3(12.5, 2.2, 0.3);
 const FOV = 26;
 
 /* polar is the tilt from straight up, azimuth is measured the way OrbitControls does */
-const ANGLES: Record<Exclude<Angle, "current">, { polar: number; azimuth: number; target: THREE.Vector3; fitW: number; fitH: number }> = {
-  left: { polar: 1.33, azimuth: Math.PI - 0.28, target: PIVOT, fitW: 28.5, fitH: 32 },
-  right: { polar: 1.33, azimuth: 0.28, target: PIVOT, fitW: 28.5, fitH: 32 },
-  back: { polar: 1.36, azimuth: -Math.PI / 2 - 0.35, target: PIVOT, fitW: 28.5, fitH: 32 },
+const ANGLES: Record<Fixed, { polar: number; azimuth: number; target: THREE.Vector3; fitW: number; fitH: number }> = {
+  hero: { polar: 1.24, azimuth: Math.PI - 0.5, target: PIVOT, fitW: 27.5, fitH: 29 },
+  left: { polar: 1.36, azimuth: Math.PI - 0.12, target: PIVOT, fitW: 28, fitH: 29 },
+  right: { polar: 1.36, azimuth: 0.12, target: PIVOT, fitW: 28, fitH: 29 },
+  back: { polar: 1.36, azimuth: -Math.PI / 2 - 0.35, target: PIVOT, fitW: 26, fitH: 29 },
+  top: { polar: 0.86, azimuth: Math.PI / 2 + 0.42, target: new THREE.Vector3(14.4, 6.6, 0.3), fitW: 21, fitH: 24 },
   sole: { polar: 2.98, azimuth: Math.PI, target: SOLE_PIVOT, fitW: 28.5, fitH: 15 },
 };
 
@@ -34,12 +36,14 @@ export class SockScene {
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(FOV, 1, 1, 300);
   private controls: OrbitControls;
-  private sock: THREE.Mesh;
+  private touch: THREE.Mesh; // a light copy of the sock, only for finding the pointer
   private lights = new THREE.Group();
   private shadow: THREE.Mesh;
   private wrap = document.createElement("canvas");
+  private relief = document.createElement("canvas");
   private grip = document.createElement("canvas");
   private wrapTex: THREE.CanvasTexture;
+  private reliefTex: THREE.CanvasTexture;
   private gripTex: THREE.CanvasTexture;
   private heightTex: THREE.DataTexture;
   private uniforms: Record<string, THREE.IUniform>;
@@ -59,6 +63,7 @@ export class SockScene {
   private wrapKey = "";
   private gripKey = "";
   private wrapPending = false;
+  private gripPending = false;
   private cleanups: Array<() => void> = [];
 
   constructor(private host: HTMLElement, design: Design, font: string, private events: SceneEvents) {
@@ -80,29 +85,40 @@ export class SockScene {
     const room = new RoomEnvironment();
     const env = pmrem.fromScene(room, 0.04);
     this.scene.environment = env.texture;
-    this.scene.environmentIntensity = 0.3;
+    this.scene.environmentIntensity = 0.34;
     room.dispose();
     pmrem.dispose();
     this.cleanups.push(() => env.dispose());
 
     /* studio lights that follow the camera, so the sole is lit as well as the leg */
-    const key = new THREE.DirectionalLight(0xffffff, 1.75);
-    key.position.set(-13, 13, 20);
-    const fill = new THREE.DirectionalLight(0xffffff, 0.42);
-    fill.position.set(18, 2, 14);
-    const rim = new THREE.DirectionalLight(0xffffff, 0.7);
-    rim.position.set(6, 14, -20);
+    const key = new THREE.DirectionalLight(0xffffff, 2.1);
+    key.position.set(-17, 16, 22);
+    key.castShadow = true;
+    key.shadow.mapSize.setScalar(small ? 1024 : 2048);
+    key.shadow.radius = 5;
+    key.shadow.bias = -0.0006;
+    key.shadow.normalBias = 0.12;
+    Object.assign(key.shadow.camera, { left: -19, right: 19, top: 19, bottom: -19, near: 1, far: 70 });
+    const fill = new THREE.DirectionalLight(0xffffff, 0.45);
+    fill.position.set(18, 1, 16);
+    const rim = new THREE.DirectionalLight(0xffffff, 1.5);
+    rim.position.set(15, 12, -20);
     for (const l of [key, fill, rim]) this.lights.add(l, l.target);
     this.scene.add(this.lights);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     this.wrap.width = small ? 1024 : 2048;
     this.wrap.height = small ? 1536 : 3072;
+    this.relief.width = this.relief.height = 1;
     this.grip.width = small ? 1600 : 2560;
     this.grip.height = Math.round((this.grip.width * GRIP_UNITS.h) / GRIP_UNITS.w);
     const aniso = this.renderer.capabilities.getMaxAnisotropy();
     this.wrapTex = new THREE.CanvasTexture(this.wrap);
     this.wrapTex.colorSpace = THREE.SRGBColorSpace;
     this.wrapTex.anisotropy = aniso;
+    this.reliefTex = new THREE.CanvasTexture(this.relief);
+    this.reliefTex.anisotropy = aniso;
     this.gripTex = new THREE.CanvasTexture(this.grip);
     this.gripTex.anisotropy = aniso;
     const hw = small ? 800 : 1200, hh = Math.round((hw * GRIP_UNITS.h) / GRIP_UNITS.w);
@@ -120,22 +136,29 @@ export class SockScene {
       uGrip: { value: this.gripTex },
       uGripHeight: { value: this.heightTex },
       uGripSize: { value: new THREE.Vector2(hw, hh) },
-      uGripColour: { value: new THREE.Color(design.colours.grip) },
+      uGripColour: { value: new THREE.Color(design.grip.colour) },
+      uGripText: { value: new THREE.Color(design.colours.sole) },
+      uRelief: { value: this.reliefTex },
       uKnit: { value: knit },
       uMarks: { value: new THREE.Vector4(marks.cuff, marks.ribEnd, marks.heelEnd, marks.toe) },
+      uHeel: { value: new THREE.Vector2(marks.heelTop, marks.heelMid) },
       uLength: { value: length },
     };
 
-    const geo = sockGeometry();
-    const fabric = new THREE.MeshPhysicalMaterial({ color: 0xf1f1f1, map: this.wrapTex, roughness: 0.94, sheen: 0.1, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) });
+    const geo = sockGeometry(fineShape(RIBS * (small ? 6 : 8)), true);
+    const fabric = new THREE.MeshPhysicalMaterial({ color: 0xf4f4f4, map: this.wrapTex, roughness: 0.95, sheen: 0.22, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xffffff) });
     fabric.onBeforeCompile = (shader) => patchFabric(shader, this.uniforms);
-    this.sock = new THREE.Mesh(geo, fabric);
-    this.scene.add(this.sock);
+    const sock = new THREE.Mesh(geo, fabric);
+    sock.castShadow = sock.receiveShadow = true;
+    this.scene.add(sock);
+    this.touch = new THREE.Mesh(sockGeometry(sockShape(), false), new THREE.MeshBasicMaterial());
+    this.touch.updateMatrixWorld();
 
     this.insideMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide });
     this.scene.add(new THREE.Mesh(geo, this.insideMat));
     this.liningMat = new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide, vertexColors: true });
     const lining = new THREE.Mesh(liningGeometry(), this.liningMat);
+    lining.castShadow = true;
     this.scene.add(lining);
 
     this.shadow = floorShadow();
@@ -172,7 +195,7 @@ export class SockScene {
 
     this.update(design);
     this.resize();
-    this.place("left");
+    this.place("hero");
     this.raf = requestAnimationFrame(this.tick);
   }
 
@@ -180,33 +203,47 @@ export class SockScene {
 
   update(design: Design) {
     this.design = design;
-    this.uniforms.uGripColour.value.set(design.colours.grip);
+    const { grip, logo: l } = design;
+    this.uniforms.uGripColour.value.set(grip.colour);
+    this.uniforms.uGripText.value.set(grip.textColour ?? grip.colour);
     this.liningMat.color.set(design.colours.cuff);
     this.insideMat.color.set(design.colours.body).multiplyScalar(0.16);
-    const { grip: _grip, ...knitted } = design.colours;
-    void _grip;
-    const l = design.logo;
-    const wrapKey = JSON.stringify([knitted, design.stripes, l && [l.img.src.length, l.file.name, l.file.size, l.u, l.s, l.width, l.rotate, l.both]]);
+    const wrapKey = JSON.stringify([design.colours, design.rings, design.size, l && [l.img.src.length, l.file.name, l.file.size, l.u, l.s, l.width, l.rotate, l.both, l.method, l.patch]]);
     if (wrapKey !== this.wrapKey) {
       this.wrapKey = wrapKey;
       this.wrapPending = true; // painted once per frame, however fast the slider moves
     }
-    const gripKey = JSON.stringify([design.pattern, design.patternSize, design.soleText]);
+    const { art, colour: _c, textColour: _t, ...shape } = grip;
+    void _c; void _t;
+    const gripKey = JSON.stringify([shape, art && [art.file.name, art.file.size, art.img.src.length, art.invert, art.layout, art.size, art.rotate]]);
     if (gripKey !== this.gripKey) {
       this.gripKey = gripKey;
-      drawGrip(this.grip, design, "#ffffff", this.font);
+      this.gripPending = true;
+    }
+    this.dirty = true;
+  }
+
+  private paint() {
+    if (this.wrapPending) {
+      // the patch relief is only full size while there is a patch to show
+      const patch = this.design.logo?.method === "patch";
+      const w = patch ? this.wrap.width : 1, h = patch ? this.wrap.height : 1;
+      if (this.relief.width !== w) {
+        this.relief.width = w;
+        this.relief.height = h;
+        this.reliefTex.dispose(); // the size changed, so it needs a new home on the graphics card
+      }
+      drawWrap(this.wrap.getContext("2d")!, this.wrap.width, this.wrap.height, this.design, patch ? this.relief.getContext("2d")! : undefined);
+      this.wrapTex.needsUpdate = this.reliefTex.needsUpdate = true;
+    }
+    if (this.gripPending) {
+      drawGrip(this.grip, this.design.grip, this.font);
       this.gripTex.needsUpdate = true;
       const size = this.uniforms.uGripSize.value as THREE.Vector2;
       (this.heightTex.image.data as Uint8Array).set(gripHeight(this.grip, size.x).data.subarray(0, size.x * size.y));
       this.heightTex.needsUpdate = true;
     }
-    this.dirty = true;
-  }
-
-  private paintWrap() {
-    this.wrapPending = false;
-    drawWrap(this.wrap.getContext("2d")!, this.wrap.width, this.wrap.height, this.design);
-    this.wrapTex.needsUpdate = true;
+    this.wrapPending = this.gripPending = false;
   }
 
   /* ── camera ── */
@@ -216,7 +253,7 @@ export class SockScene {
     return Math.max(a.fitH / 2 / t, a.fitW / 2 / (t * aspect)) + 5;
   }
 
-  private place(angle: Exclude<Angle, "current">) {
+  private place(angle: Fixed) {
     const a = ANGLES[angle];
     this.controls.target.copy(a.target);
     this.camera.position.copy(a.target).add(new THREE.Vector3().setFromSphericalCoords(this.fit(a, this.camera.aspect), a.polar, a.azimuth));
@@ -231,15 +268,15 @@ export class SockScene {
     this.controls.maxDistance = d * 1.35;
   }
 
-  setView(view: View) {
+  setView(view: View, angle: Fixed = view === "grip" ? "sole" : "hero") {
     if (view === this.view && view === "grip") return;
     this.view = view;
     this.controls.autoRotate = this.spin && view === "design";
-    this.glide(view === "grip" ? "sole" : "left");
+    this.glide(angle);
   }
 
   /** Swings the camera round to a set angle. */
-  glide(angle: Exclude<Angle, "current">) {
+  glide(angle: Fixed) {
     const a = ANGLES[angle];
     if (this.calm) { this.place(angle); return; }
     const from = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
@@ -285,7 +322,7 @@ export class SockScene {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    const a = ANGLES[this.view === "grip" ? "sole" : "left"];
+    const a = ANGLES[this.view === "grip" ? "sole" : "hero"];
     const k = this.fit(a, w / h) / this.fit(a, old);
     this.limitZoom(a);
     if (Math.abs(k - 1) > 0.001) this.zoom(k);
@@ -305,12 +342,12 @@ export class SockScene {
       this.controls.target.lerpVectors(m.from.tgt, m.to.tgt, e);
       this.camera.position.copy(this.controls.target).add(new THREE.Vector3().setFromSphericalCoords(mix(m.from.d, m.to.d, e), mix(m.from.p, m.to.p, e), mix(m.from.a, m.to.a, e)));
       this.camera.lookAt(this.controls.target);
-      if (m.t === 1) { this.move = null; this.limitZoom(ANGLES[this.view === "grip" ? "sole" : "left"]); }
+      if (m.t === 1) { this.move = null; this.limitZoom(ANGLES[this.view === "grip" ? "sole" : "hero"]); }
       this.dirty = true;
     } else {
       this.controls.update(dt); // marks the frame dirty itself when something moved
     }
-    if (this.wrapPending) { this.paintWrap(); this.dirty = true; }
+    if (this.wrapPending || this.gripPending) { this.paint(); this.dirty = true; }
     if (!this.dirty) return;
     this.dirty = false;
     this.draw(this.camera);
@@ -331,7 +368,7 @@ export class SockScene {
   pick(clientX: number, clientY: number): { u: number; s: number } | null {
     const r = this.renderer.domElement.getBoundingClientRect();
     this.ray.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, 1 - ((clientY - r.top) / r.height) * 2), this.camera);
-    const hit = this.ray.intersectObject(this.sock, false)[0];
+    const hit = this.ray.intersectObject(this.touch, false)[0];
     return hit?.uv ? { u: hit.uv.x, s: 1 - hit.uv.y } : null;
   }
 
@@ -377,10 +414,10 @@ export class SockScene {
 
   /** Renders one picture. With no background the canvas is see through. */
   picture(angle: Angle, width: number, height: number, background?: string): HTMLCanvasElement {
-    if (this.wrapPending) this.paintWrap();
+    this.paint();
     const cam = new THREE.PerspectiveCamera(FOV, width / height, 1, 300);
     if (angle === "current") {
-      const a = ANGLES[this.view === "grip" ? "sole" : "left"];
+      const a = ANGLES[this.view === "grip" ? "sole" : "hero"];
       const k = this.fit(a, cam.aspect) / this.fit(a, this.camera.aspect);
       const off = this.camera.position.clone().sub(this.controls.target).multiplyScalar(k);
       cam.position.copy(this.controls.target).add(off);
@@ -419,7 +456,9 @@ export class SockScene {
       (o.material as THREE.Material & { map?: THREE.Texture | null }).map?.dispose();
       (o.material as THREE.Material).dispose();
     });
+    this.touch.geometry.dispose();
     this.wrapTex.dispose();
+    this.reliefTex.dispose();
     this.gripTex.dispose();
     this.heightTex.dispose();
     this.renderer.dispose();
@@ -429,8 +468,17 @@ export class SockScene {
 
 /* ───────────────────────── geometry ───────────────────────── */
 
-function sockGeometry(): THREE.BufferGeometry {
-  const { rows, cols, points, s, sole, soleEnd, girth } = sockShape();
+/** Strength of the ribbing at a spot: the whole leg, plus the band over the arch. */
+function ribbing(u: number, s: number): number {
+  const { ribEnd, heelEnd, toe } = sockShape().marks;
+  const step = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
+  const leg = 1 - step(ribEnd - 0.01, ribEnd + 0.004, s);
+  const [a, b] = archBand(heelEnd, toe);
+  return Math.max(leg, 0.7 * step(a - 0.004, a + 0.004, s) * (1 - step(b - 0.004, b + 0.004, s)) * step(SOLE_REACH, SOLE_REACH + 0.02, Math.abs(u - 0.5)));
+}
+const archBand = (heelEnd: number, toe: number): [number, number] => [heelEnd + (toe - heelEnd) * 0.2, heelEnd + (toe - heelEnd) * 0.52];
+
+function sockGeometry({ rows, cols, points, s, sole, soleEnd, girth }: SockShape, ribbed: boolean): THREE.BufferGeometry {
   const n = (rows + 1) * (cols + 1);
   const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), onSole = new Float32Array(n * 2);
   const mouldW = soleEnd * 0.955; // cm covered by the mould artwork, margin included
@@ -466,6 +514,17 @@ function sockGeometry(): THREE.BufferGeometry {
     nor.setXYZ(p, a.x, a.y, a.z);
     nor.setXYZ(q, a.x, a.y, a.z);
   }
+  if (!ribbed) return geo;
+  // Push the ribs out for real, so they show along the edges. The shading still uses the smooth surface.
+  const lift = new Float32Array(n);
+  const at = geo.attributes.position as THREE.BufferAttribute;
+  for (let r = 0, j = 0; r <= rows; r++)
+    for (let c = 0; c <= cols; c++, j++) {
+      const u = c / cols;
+      lift[j] = ribbing(u, s[r]) * 0.1 * (Math.pow(0.5 + 0.5 * Math.cos(u * Math.PI * 2 * RIBS), 0.6) - 0.6);
+      at.setXYZ(j, at.getX(j) + nor.getX(j) * lift[j], at.getY(j) + nor.getY(j) * lift[j], at.getZ(j) + nor.getZ(j) * lift[j]);
+    }
+  geo.setAttribute("aLift", new THREE.BufferAttribute(lift, 1));
   return geo;
 }
 
@@ -480,7 +539,7 @@ function liningGeometry(): THREE.BufferGeometry {
     const a = (i / 8) * Math.PI;
     steps.push({ inset: T * (1 - Math.cos(a)), y: T * Math.sin(a), shade: 1 - 0.25 * (i / 8) });
   }
-  for (let i = 1; i <= 8; i++) steps.push({ inset: T * 2 + i * 0.02, y: -i * 0.7, shade: Math.max(0.75 - i * 0.085, 0.1) });
+  for (let i = 1; i <= 8; i++) steps.push({ inset: T * 2 + i * 0.16, y: -i * 0.7, shade: Math.max(0.75 - i * 0.085, 0.1) });
   const pos: number[] = [], col: number[] = [], index: number[] = [];
   steps.forEach((st, r) => {
     for (let c = 0; c <= cols; c++) {
@@ -503,24 +562,40 @@ function liningGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
+/** A soft shadow in the shape of the foot. */
 function floorShadow(): THREE.Mesh {
+  const { points, rows, cols } = sockShape();
+  const W = 36, D = 20, k = 16; // cm across, cm deep, pixels per cm
   const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 256;
+  c.width = W * k;
+  c.height = D * k;
   const ctx = c.getContext("2d")!;
-  ctx.scale(1, 0.5);
-  const g = ctx.createRadialGradient(256, 256, 20, 256, 256, 250);
-  g.addColorStop(0, "rgba(0,0,0,0.6)");
-  g.addColorStop(0.55, "rgba(0,0,0,0.26)");
-  g.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 512, 512);
+  const cx = 12.4;
+  const side: Array<[number, number]> = [], other: Array<[number, number]> = [];
+  for (let r = Math.round(rows * 0.37); r <= rows; r++) {
+    side.push(points[r][Math.round(cols * 0.36)].filter((_, i) => i !== 1) as [number, number]);
+    other.push(points[r][Math.round(cols * 0.64)].filter((_, i) => i !== 1) as [number, number]);
+  }
+  // Drawn off the canvas, so only its blurred shadow lands on it. Works in every browser.
+  const OFF = 4000;
+  for (const [blur, alpha] of [[70, 0.42], [34, 0.45], [12, 0.6]] as const) {
+    ctx.save();
+    ctx.shadowColor = `rgba(0,0,0,${alpha})`;
+    ctx.shadowBlur = blur;
+    ctx.shadowOffsetX = OFF;
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    for (const [x, z] of [...side, ...other.reverse()]) ctx.lineTo((x - cx + W / 2) * k - OFF, (z + D / 2) * k);
+    other.reverse();
+    ctx.fill();
+    ctx.restore();
+  }
   const m = new THREE.Mesh(
-    new THREE.PlaneGeometry(33, 15),
+    new THREE.PlaneGeometry(W, D),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false }),
   );
   m.rotation.x = -Math.PI / 2; // one sided, so it vanishes when you look from below
-  m.position.set(12.4, -0.12, 0);
+  m.position.set(cx, -0.14, 0);
   return m;
 }
 
@@ -546,32 +621,74 @@ function knitTile(): HTMLCanvasElement {
 }
 
 function patchFabric(shader: THREE.WebGLProgramParametersWithUniforms, uniforms: Record<string, THREE.IUniform>) {
+  const { heelEnd, toe } = sockShape().marks;
+  const [archA, archB] = archBand(heelEnd, toe);
+  const f = (n: number) => n.toFixed(5);
   Object.assign(shader.uniforms, uniforms);
   shader.vertexShader = shader.vertexShader
-    .replace("#include <common>", "#include <common>\nattribute vec2 aSole;\nvarying vec2 vSole;\nvarying vec2 vWrap;")
-    .replace("#include <uv_vertex>", "#include <uv_vertex>\nvSole = aSole;\nvWrap = vec2(uv.x, 1.0 - uv.y);");
+    .replace("#include <common>", "#include <common>\nattribute vec2 aSole;\nattribute float aLift;\nuniform sampler2D uRelief;\nvarying vec2 vSole;\nvarying vec2 vWrap;\nvarying vec3 vSmooth;\nvarying vec3 vSpot;")
+    .replace("#include <uv_vertex>", "#include <uv_vertex>\nvSole = aSole;\nvWrap = vec2(uv.x, 1.0 - uv.y);\nvSpot = position;\nvSmooth = (modelViewMatrix * vec4(position - normal * aLift, 1.0)).xyz;")
+    // a sewn patch lies flat across the ribs
+    .replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += normal * (0.05 - aLift) * smoothstep(0.08, 0.35, texture2D(uRelief, uv).r);");
 
   const head = /* glsl */ `
 #include <common>
 varying vec2 vSole;
 varying vec2 vWrap;
+varying vec3 vSmooth;
+varying vec3 vSpot; // cm, so the plush does not bunch up at the toe
 uniform sampler2D uGrip;
 uniform sampler2D uKnit;
+uniform sampler2D uRelief;
 uniform sampler2D uGripHeight;
 uniform vec2 uGripSize;
 uniform vec3 uGripColour;
+uniform vec3 uGripText;
 uniform vec4 uMarks; // cuff, end of ribs, end of heel, toe
+uniform vec2 uHeel; // top of heel, middle of heel
 uniform float uLength;
 
-// 1 on top of a rib, 0 in the groove. w is how strong the ribbing is here.
-vec2 ribs(vec2 p) {
-  float leg = 1.0 - smoothstep(uMarks.y - 0.012, uMarks.y + 0.012, p.y);
-  float mid = mix(uMarks.z, uMarks.w, 0.32);
-  float top = smoothstep(0.2, 0.235, abs(p.x - 0.5));
-  float arch = smoothstep(0.052, 0.04, abs(p.y - mid)) * top * 0.55;
-  float w = max(leg, arch);
-  float r = 0.5 + 0.5 * cos(p.x * 6.2831853 * ${RIBS.toFixed(1)});
-  return vec2(pow(r, 0.55), w);
+float hash(vec3 p) { p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 p) {
+  vec3 i = floor(p), w = fract(p);
+  w = w * w * (3.0 - 2.0 * w);
+  return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), w.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), w.x), w.y),
+             mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), w.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), w.x), w.y), w.z);
+}
+/*
+  What the fabric is at a spot, as on our own socks:
+  x ribbed (leg and arch band), y open mesh (top of the foot), z plush (heel, sole, toe)
+*/
+vec3 zones(vec2 p) {
+  float side = abs(p.x - 0.5);
+  float over = smoothstep(${f(SOLE_REACH)}, ${f(SOLE_REACH + 0.012)}, side);
+  float leg = 1.0 - smoothstep(uMarks.y - 0.003, uMarks.y + 0.003, p.y);
+  float arch = smoothstep(${f(archA - 0.003)}, ${f(archA + 0.003)}, p.y) * (1.0 - smoothstep(${f(archB - 0.003)}, ${f(archB + 0.003)}, p.y)) * over;
+  float d = side / ${f(HEEL_REACH)};
+  float lens = 1.0 - pow(min(d, 1.0), 1.5);
+  float heel = smoothstep(-0.003, 0.003, p.y - (uHeel.y - (uHeel.y - uHeel.x) * lens)) * smoothstep(-0.003, 0.003, uHeel.y + (uMarks.z - uHeel.y) * lens - p.y) * step(d, 1.0);
+  float toe = smoothstep(uMarks.w - 0.003, uMarks.w + 0.003, p.y);
+  float sole = (1.0 - over) * smoothstep(uMarks.y - 0.003, uMarks.y + 0.003, p.y); // runs up the back of the heel too
+  float plush = max(max(heel, toe), sole);
+  float plain = smoothstep(uMarks.w - 0.022, uMarks.w - 0.016, p.y);
+  float mesh = over * (1.0 - leg) * (1.0 - arch) * (1.0 - plush) * (1.0 - plain);
+  return vec3(max(leg, arch), mesh, plush);
+}
+// 1 on top of a rib, 0 down in the groove. Wide ribs, narrow grooves.
+float rib(float u) { return pow(0.5 + 0.5 * cos(u * 6.2831853 * ${RIBS.toFixed(1)}), 0.45); }
+// Little holes: one row down each groove on the ribs, a staggered grid on the mesh.
+float holes(vec2 p, vec3 z) {
+  vec2 g = vec2(p.x * ${RIBS.toFixed(1)} - 0.5, p.y * uLength * 4.2);
+  vec2 a = fract(g) - 0.5;
+  float ribHole = 1.0 - smoothstep(0.28, 0.42, length(a * vec2(4.6, 1.0)));
+  ribHole *= 1.0 - smoothstep(0.3, 0.7, fwidth(g.y));
+  vec2 m = vec2(p.x * 84.0, p.y * uLength * 3.7);
+  m.x += 0.5 * mod(floor(m.y), 2.0);
+  vec2 b = fract(m) - 0.5;
+  float meshHole = 1.0 - smoothstep(0.2, 0.4, length(b * vec2(1.0, 1.15)));
+  vec2 raw = vec2(p.x * 84.0, p.y * uLength * 3.7);
+  meshHole = mix(meshHole, 0.28, smoothstep(0.3, 0.75, max(fwidth(raw.x), fwidth(raw.y))));
+  return max(ribHole * z.x, meshHole * z.y);
 }
 // Smooth (b-spline) lookup, so the shine on the rubber has no steps in it. Row 0 is the top.
 float rubber(vec2 q) {
@@ -586,21 +703,30 @@ float rubber(vec2 q) {
   return g0.y * (g0.x * texture2D(uGripHeight, a).r + g1.x * texture2D(uGripHeight, vec2(b.x, a.y)).r)
        + g1.y * (g0.x * texture2D(uGripHeight, vec2(a.x, b.y)).r + g1.x * texture2D(uGripHeight, b).r);
 }
+float patchHeight(vec2 p) { return texture2D(uRelief, vec2(p.x, 1.0 - p.y)).r; }
 // Height of the surface in cm.
-float height(vec2 p, vec2 q) {
-  vec2 r = ribs(p);
-  float h = r.x * r.y * 0.075;
+float height(vec2 p, vec2 q, vec3 at) {
+  vec3 z = zones(p);
   float soft = rubber(q);
-  h += texture2D(uKnit, p * vec2(170.0, uLength * 7.2)).r * 0.017 * (1.0 - smoothstep(0.3, 0.55, soft));
-  float groove = 1.0 - smoothstep(0.0, 0.0035, abs(p.y - uMarks.x));
-  h -= groove * 0.05;
+  float bare = 1.0 - smoothstep(0.3, 0.55, soft);
+  float knit = texture2D(uKnit, p * vec2(168.0, uLength * 7.2)).r;
+  float fluff = z.z > 0.01 ? noise(at * 7.5) * 0.55 + noise(at * 16.0 + 7.0) * 0.45 : 0.0;
+  float h = rib(p.x) * z.x * 0.1;
+  h += knit * mix(0.016, 0.007, z.z) * bare;
+  h += z.z * (0.055 + fluff * 0.03 * bare);
+  h -= holes(p, z) * 0.028;
+  float welt = 1.0 - smoothstep(0.0, 0.0032, abs(p.y - uMarks.x));
+  float seam = 1.0 - smoothstep(0.0, 0.0028, abs(p.y - uMarks.w));
+  h -= welt * 0.05 + seam * 0.05;
+  float sewn = patchHeight(p);
+  h = mix(h, 0.1 + sewn * 0.16, smoothstep(0.08, 0.4, sewn));
   h += smoothstep(0.12, 1.0, soft) * 0.13;
   return h;
 }
 vec3 bumped(vec3 pos, vec3 n, float face) {
   vec2 px = dFdx(vWrap), py = dFdy(vWrap), qx = dFdx(vSole), qy = dFdy(vSole);
-  float h = height(vWrap, vSole);
-  vec2 dH = vec2(height(vWrap + px, vSole + qx) - h, height(vWrap + py, vSole + qy) - h);
+  float h = height(vWrap, vSole, vSpot);
+  vec2 dH = vec2(height(vWrap + px, vSole + qx, vSpot + dFdx(vSpot)) - h, height(vWrap + py, vSole + qy, vSpot + dFdy(vSpot)) - h);
   vec3 sx = dFdx(pos), sy = dFdy(pos);
   vec3 r1 = cross(sy, n), r2 = cross(n, sx);
   float det = dot(sx, r1) * face;
@@ -613,17 +739,23 @@ vec3 bumped(vec3 pos, vec3 n, float face) {
     .replace(
       "#include <map_fragment>",
       /* glsl */ `#include <map_fragment>
-  vec2 rb = ribs(vWrap);
-  float knit = texture2D(uKnit, vWrap * vec2(170.0, uLength * 7.2)).r;
-  diffuseColor.rgb *= 1.0 - rb.y * (1.0 - rb.x) * 0.3;
-  diffuseColor.rgb *= 0.86 + 0.2 * knit;
-  float gripRaw = texture2D(uGrip, vSole).a;
-  float gripOn = smoothstep(0.3, 0.7, gripRaw);
+  float sewnOn = smoothstep(0.08, 0.35, patchHeight(vWrap));
+  vec3 zone = zones(vWrap) * (1.0 - sewnOn);
+  float knit = texture2D(uKnit, vWrap * vec2(168.0, uLength * 7.2)).r;
+  // the light that does not reach down into the knit
+  diffuseColor.rgb *= 1.0 - zone.x * pow(1.0 - rib(vWrap.x), 1.6) * 0.3;
+  diffuseColor.rgb *= 1.0 - holes(vWrap, zone) * 0.36;
+  diffuseColor.rgb *= mix(0.9 + 0.13 * knit, 1.0, max(zone.z * 0.6, sewnOn));
+  // a shaded edge round the patch, where it sits on the sock
+  diffuseColor.rgb *= 1.0 - 0.32 * smoothstep(0.0, 0.3, texture2D(uRelief, vec2(vWrap.x, 1.0 - vWrap.y), 3.5).r) * (1.0 - sewnOn);
+  vec2 gripTwo = texture2D(uGrip, vSole).rg;
+  float gripOn = smoothstep(0.3, 0.7, max(gripTwo.r, gripTwo.g));
+  vec2 gripFar = texture2D(uGrip, vSole, 2.5).rg;
   // a soft contact edge where the rubber meets the fabric
-  diffuseColor.rgb *= 1.0 - 0.28 * texture2D(uGrip, vSole, 2.5).a * (1.0 - gripOn);
-  diffuseColor.rgb = mix(diffuseColor.rgb, uGripColour, gripOn);`,
+  diffuseColor.rgb *= 1.0 - 0.28 * max(gripFar.r, gripFar.g) * (1.0 - gripOn);
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(uGripColour, uGripText, step(gripTwo.r, gripTwo.g)), gripOn);`,
     )
-    .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.3, gripOn);")
-    .replace("#include <normal_fragment_maps>", "normal = bumped(-vViewPosition, normal, faceDirection);")
-    .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n  material.sheenColor *= 1.0 - gripOn;\n  material.specularF90 *= mix(0.15, 1.0, gripOn); // knit does not reflect, rubber does");
+    .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n  roughnessFactor = mix(mix(roughnessFactor, 0.62, sewnOn), 0.3, gripOn);")
+    .replace("#include <normal_fragment_maps>", "normal = bumped(vSmooth, normal, faceDirection);")
+    .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n  material.sheenColor *= 1.0 - max(gripOn, sewnOn);\n  material.specularF90 *= mix(mix(0.15, 0.5, sewnOn), 1.0, gripOn); // knit does not reflect, rubber does");
 }

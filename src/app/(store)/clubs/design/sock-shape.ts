@@ -20,43 +20,44 @@ interface Section {
   taper: number; // how much narrower the front is than the back
 }
 
-const TOE_START = { x: 22.1, top: 4.12, bottom: 0.1, w: 4.3, r: 3.15 };
+const TOE_START = { x: 21.9, top: 3.45, bottom: 0.12, w: 4.35, r: 3.4 };
 
 function toeCap(): Section[] {
   // Rounds the toe off like the end of a capsule.
   const out: Section[] = [];
-  const midEnd = 1.45;
+  const midEnd = 1.35;
   for (const deg of [18, 36, 52, 66, 78, 86, 90]) {
     const a = (deg * Math.PI) / 180;
     const k = Math.max(Math.cos(a), 0.002);
     const x = TOE_START.x + TOE_START.r * Math.sin(a);
     const mid0 = (TOE_START.top + TOE_START.bottom) / 2;
     const mid = mid0 + (midEnd - mid0) * Math.pow(Math.sin(a), 1.3);
-    const h = ((TOE_START.top - TOE_START.bottom) / 2) * k;
-    out.push({ f: [x - 0.25 * k, mid + h], b: [x + 0.15 * k, mid - h], w: TOE_START.w * Math.pow(k, 0.86), nf: 2.1, nb: 2.3, taper: 0.1 });
+    const h = ((TOE_START.top - TOE_START.bottom) / 2) * Math.pow(k, 0.92);
+    out.push({ f: [x - 0.3 * k, mid + h], b: [x + 0.15 * k, mid - h], w: TOE_START.w * Math.pow(k, 0.56), nf: 2.2, nb: 2.4, taper: 0.1 });
   }
   return out;
 }
 
+/* Measured off photos of our own socks being worn: ribbed leg, slim ankle, low toe. */
 const KEYS: Section[] = [
-  { f: [9.6, 25.6], b: [-0.9, 25.6], w: 4.75, nf: 2, nb: 2, taper: 0 },
-  { f: [9.55, 23.6], b: [-0.85, 23.6], w: 4.75, nf: 2, nb: 2, taper: 0 },
-  { f: [9.35, 20.6], b: [-0.6, 20.6], w: 4.55, nf: 2, nb: 2, taper: 0 },
-  { f: [9.0, 17.6], b: [-0.1, 17.4], w: 4.2, nf: 2, nb: 2, taper: 0 },
-  { f: [8.65, 14.9], b: [0.45, 14.2], w: 3.8, nf: 2, nb: 2, taper: 0 },
-  { f: [8.55, 12.9], b: [0.75, 11.2], w: 3.5, nf: 2, nb: 2, taper: 0.02 },
-  { f: [8.75, 11.5], b: [0.6, 8.6], w: 3.35, nf: 2, nb: 2, taper: 0.05 },
-  { f: [9.15, 10.45], b: [0.1, 6.2], w: 3.3, nf: 2, nb: 2.05, taper: 0.1 },
-  { f: [9.7, 9.65], b: [-0.32, 4.0], w: 3.3, nf: 2, nb: 2.1, taper: 0.16 },
-  { f: [10.35, 8.95], b: [-0.12, 1.85], w: 3.32, nf: 2, nb: 2.2, taper: 0.22 },
-  { f: [11.1, 8.35], b: [1.25, 0.4], w: 3.38, nf: 2, nb: 2.35, taper: 0.27 },
-  { f: [12.0, 7.75], b: [3.7, 0.0], w: 3.48, nf: 2, nb: 2.5, taper: 0.3 },
-  { f: [13.2, 7.1], b: [7.0, 0.12], w: 3.65, nf: 2, nb: 2.6, taper: 0.3 },
-  { f: [14.8, 6.4], b: [10.6, 0.38], w: 3.95, nf: 2, nb: 2.6, taper: 0.28 },
-  { f: [16.7, 5.7], b: [14.1, 0.28], w: 4.4, nf: 2, nb: 2.7, taper: 0.24 },
-  { f: [18.6, 5.05], b: [17.3, 0.0], w: 4.72, nf: 2, nb: 2.7, taper: 0.2 },
-  { f: [20.5, 4.5], b: [20.1, 0.0], w: 4.62, nf: 2.05, nb: 2.6, taper: 0.15 },
-  { f: [21.85, TOE_START.top], b: [TOE_START.x + 0.15, TOE_START.bottom], w: TOE_START.w, nf: 2.1, nb: 2.4, taper: 0.1 },
+  { f: [9.55, 23.4], b: [-0.75, 23.4], w: 4.6, nf: 2, nb: 2, taper: 0 },
+  { f: [9.45, 21.6], b: [-0.65, 21.6], w: 4.56, nf: 2, nb: 2, taper: 0 },
+  { f: [9.2, 19.0], b: [-0.3, 19.0], w: 4.34, nf: 2, nb: 2, taper: 0 },
+  { f: [8.85, 16.5], b: [0.15, 16.3], w: 4.02, nf: 2, nb: 2, taper: 0 },
+  { f: [8.5, 14.2], b: [0.62, 13.6], w: 3.68, nf: 2, nb: 2, taper: 0 },
+  { f: [8.35, 12.4], b: [0.92, 11.0], w: 3.42, nf: 2, nb: 2, taper: 0.02 },
+  { f: [8.5, 11.05], b: [0.85, 8.6], w: 3.3, nf: 2, nb: 2, taper: 0.05 },
+  { f: [8.95, 9.95], b: [0.35, 6.2], w: 3.26, nf: 2, nb: 2.05, taper: 0.1 },
+  { f: [9.6, 9.05], b: [-0.2, 4.0], w: 3.24, nf: 2, nb: 2.1, taper: 0.17 },
+  { f: [10.35, 8.3], b: [-0.1, 1.9], w: 3.26, nf: 2, nb: 2.2, taper: 0.24 },
+  { f: [11.15, 7.65], b: [1.2, 0.42], w: 3.32, nf: 2, nb: 2.35, taper: 0.3 },
+  { f: [12.1, 7.0], b: [3.7, 0.0], w: 3.42, nf: 2, nb: 2.5, taper: 0.33 },
+  { f: [13.3, 6.3], b: [7.0, 0.14], w: 3.62, nf: 2, nb: 2.6, taper: 0.33 },
+  { f: [14.9, 5.55], b: [10.6, 0.42], w: 3.95, nf: 2, nb: 2.6, taper: 0.3 },
+  { f: [16.8, 4.85], b: [14.1, 0.3], w: 4.42, nf: 2, nb: 2.7, taper: 0.25 },
+  { f: [18.7, 4.25], b: [17.3, 0.0], w: 4.78, nf: 2, nb: 2.7, taper: 0.2 },
+  { f: [20.5, 3.75], b: [20.1, 0.0], w: 4.68, nf: 2.05, nb: 2.6, taper: 0.15 },
+  { f: [21.65, TOE_START.top], b: [TOE_START.x + 0.15, TOE_START.bottom], w: TOE_START.w, nf: 2.1, nb: 2.4, taper: 0.1 },
   ...toeCap(),
 ];
 
@@ -110,7 +111,7 @@ function ring(sec: Section, cols: number): { pts: V3[]; girth: number } {
     return [cx + hx * a, cy + hy * a, -z];
   };
   // Walk half the ring finely, then pick evenly spaced points and mirror them.
-  const FINE = 360;
+  const FINE = Math.max(360, cols * 2);
   const fine: V3[] = [];
   const len: number[] = [0];
   for (let i = 0; i <= FINE; i++) {
@@ -133,6 +134,37 @@ function ring(sec: Section, cols: number): { pts: V3[]; girth: number } {
   return { pts, girth: half * 2 };
 }
 
+const bell = (d: number, w: number) => Math.exp(-(d * d) / (2 * w * w));
+const ease = (a: number, b: number, x: number) => {
+  const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+  return t * t * (3 - 2 * t);
+};
+
+/**
+  Turns the even tube into a left foot: the toes lean in to the big toe, the arch
+  lifts on the inside, the ankle bones show and the fabric creases at the ankle.
+  The inside of the foot is +z.
+*/
+function sculpt([x, y, z]: V3, u: number, s: number, w: number): V3 {
+  const foot = ease(9, 0.5, y);
+  const lean = ease(15.5, 25.4, x);
+  const front = 0.5 + 0.5 * Math.cos(u * Math.PI * 2);
+  let nz = z + foot * (0.8 * lean * lean + 0.12 * bell(x - 18, 2.4) - 0.3 * bell(x - 11.5, 3.4));
+  // the outside edge rounds off towards the little toe
+  if (z < 0) nz += foot * 1.15 * ease(19.4, 24.6, x) * (-z / Math.max(w, 1)) * ease(0, 0.4, w);
+  const inner = Math.max(z / w, 0);
+  const ny = y + 0.75 * inner * inner * bell(x - 11, 3) * ease(4.5, 0, y);
+  // ankle bones
+  const side = Math.pow(Math.abs(z) / Math.max(w, 0.5), 2);
+  nz += Math.sign(z) * side * (z > 0 ? 0.42 * bell(x - 5.9, 1.35) * bell(y - 8.3, 1.4) : 0.38 * bell(x - 4.9, 1.3) * bell(y - 7.3, 1.35));
+  // soft creases across the front of the ankle, and a little slack in the leg
+  const sway = 0.012 * Math.sin(u * 12.6 + 0.8);
+  const crease = front * front * (0.05 * bell(s - 0.405 - sway, 0.012) - 0.04 * bell(s - 0.38 - sway, 0.011) + 0.035 * bell(s - 0.45 + sway, 0.013) - 0.03 * bell(s - 0.427 + sway, 0.01));
+  const slack = 0.05 * Math.sin(u * 6.283 * 2 + s * 21) * Math.sin(s * 17 + 1) * ease(0.02, 0.1, s) * ease(0.6, 0.4, s);
+  const k = crease + slack;
+  return [x + k * front, ny + k * front * 0.45, nz + (k * z) / Math.max(w, 1)];
+}
+
 export interface SockShape {
   rows: number;
   cols: number;
@@ -146,9 +178,7 @@ export interface SockShape {
   marks: { cuff: number; ribEnd: number; heelTop: number; heelMid: number; heelEnd: number; toe: number };
 }
 
-const PER_KEY = 9;
-
-function build(cols: number): SockShape {
+function build(cols: number, PER_KEY: number): SockShape {
   const last = KEYS.length - 1;
   const rows = last * PER_KEY;
   const points: V3[][] = [];
@@ -167,6 +197,10 @@ function build(cols: number): SockShape {
   }
   const length = along[rows];
   const s = along.map((v) => v / length);
+  for (let r = 0; r <= rows; r++) {
+    const w = sectionAt(r / PER_KEY).w;
+    points[r] = points[r].map((p, c) => sculpt(p, c / cols, s[r], w));
+  }
   const atKey = (k: number) => s[Math.round(k * PER_KEY)];
   const heelLow = back[Math.round(9.6 * PER_KEY)];
   return {
@@ -178,9 +212,17 @@ function build(cols: number): SockShape {
 }
 
 let cached: SockShape | null = null;
+/** The light version, for measuring and for finding where the pointer is. */
 export function sockShape(): SockShape {
-  return (cached ??= build(144));
+  return (cached ??= build(144, 9));
 }
+/** The fine version that gets drawn. The columns line up with the ribs. */
+export const fineShape = (cols: number) => build(cols, 12);
+
+export const RIBS = 44;
+/** How far round from the back the sole colour and the heel patch reach. */
+export const SOLE_REACH = 0.21;
+export const HEEL_REACH = 0.262;
 
 /** How many cm one full unit of u and of s cover at a spot, so artwork is not stretched there. */
 export function scaleAt(u: number, s: number): { cmPerU: number; cmPerS: number } {

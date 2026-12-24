@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { CUSTOM_GRIP_EXTRA, money, readOrder, SIZES } from "@/app/(store)/clubs/design/order";
 import { FROM_EMAIL, getResend, REPLY_TO } from "@/lib/email";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
-/* Takes a design from /clubs/design and emails it to us with the pictures and logo attached. */
+/* Takes a design from /clubs/design and emails it to us with the pictures and artwork attached. */
 
 const PICTURES = [
   { field: "left", name: "sock-left", cid: "sock-left" },
@@ -38,11 +39,13 @@ export async function POST(req: NextRequest) {
   const name = oneLine(text("name", 120));
   const email = text("email", 200);
   const team = oneLine(text("team", 120));
-  const pairs = oneLine(text("pairs", 60));
+  const order = readOrder(Object.fromEntries(SIZES.map((s) => [s, text(`pairs_${s}`, 10)])));
+  const customGrip = text("customgrip", 1) === "1" || form.has("gripart");
   const details = text("details", 3000);
-  const note = text("note", 500);
+  const note = text("note", 900);
   if (!name || !team || !details) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+  if (order.problem) return NextResponse.json({ error: order.problem }, { status: 400 });
 
   const attachments: Array<{ filename: string; content: Buffer; contentType: string; contentId?: string }> = [];
   let total = 0;
@@ -59,10 +62,12 @@ export async function POST(req: NextRequest) {
     if (!(await attach(p.field, PICTURE_TYPES, (ext) => `${p.name}.${ext}`, "cid" in p ? p.cid : undefined)))
       return NextResponse.json({ error: "Files not accepted" }, { status: 413 });
   }
-  const logo = form.get("logo");
-  const stem = logo instanceof File ? logo.name.replace(/\.[^.]*$/, "").replace(/[^\w .-]+/g, "").slice(0, 60) || "logo" : "logo";
-  if (!(await attach("logo", LOGO_TYPES, (ext) => `LOGO ${stem}.${ext}`)))
-    return NextResponse.json({ error: "Files not accepted" }, { status: 413 });
+  for (const [field, tag] of [["logo", "LOGO"], ["gripart", "GRIP DESIGN"]] as const) {
+    const file = form.get(field);
+    const stem = (file instanceof File && file.name.replace(/\.[^.]*$/, "").replace(/[^\w .-]+/g, "").slice(0, 60)) || "file";
+    if (!(await attach(field, LOGO_TYPES, (ext) => `${tag} ${stem}.${ext}`)))
+      return NextResponse.json({ error: "Files not accepted" }, { status: 413 });
+  }
 
   const has = (cid: string) => attachments.some((a) => a.contentId === cid);
   const row = (k: string, v: string) =>
@@ -82,7 +87,7 @@ export async function POST(req: NextRequest) {
       from: FROM_EMAIL,
       to: REPLY_TO,
       replyTo: email,
-      subject: `[Sock designer] ${team}${pairs ? `, about ${pairs} pairs` : ""}`,
+      subject: `[Sock designer] ${team}, ${order.total} pairs`,
       attachments,
       html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto;color:#1a1a1a">
@@ -95,13 +100,15 @@ export async function POST(req: NextRequest) {
               ${row("Name", esc(name))}
               ${row("Email", `<a href="mailto:${esc(email)}" style="color:#2E8B28">${esc(email)}</a>`)}
               ${row("Team or club", esc(team))}
-              ${row("Rough pairs", pairs ? esc(pairs) : "Not given")}
+              ${order.lines.map((l) => row(`Size ${l.size}`, `${l.pairs} pairs`)).join("")}
+              ${row("Total", `<strong>${order.total} pairs</strong>`)}
+              ${customGrip ? row("Custom grip", `<strong>+${money(CUSTOM_GRIP_EXTRA)} a pair, ${money(CUSTOM_GRIP_EXTRA * order.total)} on this order</strong>`) : ""}
             </table>
             ${has("sock-left") ? `<img src="cid:sock-left" alt="Sock from the left" width="540" style="width:100%;border-radius:8px;margin:16px 0 8px">` : ""}
             ${has("sock-grip") ? `<img src="cid:sock-grip" alt="Sole and grip" width="540" style="width:100%;border-radius:8px;margin:0 0 16px">` : ""}
             <table style="width:100%;border-collapse:collapse">${detailRows}</table>
             ${note ? `<p style="margin:14px 0 0;padding:12px 14px;background:#fff7e0;border-radius:6px;font-size:13px">${esc(note)}</p>` : ""}
-            <p style="margin:18px 0 0;font-size:12px;color:#999">The factory template${attachments.some((a) => a.filename.startsWith("LOGO")) ? " and their logo file are" : " is"} attached. Hit reply to answer ${esc(name)}.</p>
+            <p style="margin:18px 0 0;font-size:12px;color:#999">The factory template${attachments.some((a) => /^(LOGO|GRIP DESIGN) /.test(a.filename)) ? " and their artwork are" : " is"} attached. Hit reply to answer ${esc(name)}.</p>
           </div>
         </div>`,
     });

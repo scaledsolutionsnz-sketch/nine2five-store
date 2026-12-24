@@ -2,35 +2,98 @@
   All the 2D artwork: the wrap that goes round the sock, the grip mould for the
   sole, and the flat template sheet for the factory.
 */
-import { scaleAt, sockShape } from "./sock-shape";
+import { CUSTOM_GRIP_EXTRA, money, type Order, type SizeId } from "./order";
+import { HEEL_REACH, scaleAt, SOLE_REACH, sockShape } from "./sock-shape";
 
 /* ───────────────────────── design data ───────────────────────── */
 
-export type PatternId = "nine2five" | "dots" | "rings" | "koru" | "diamonds" | "chevrons" | "waves" | "lines";
+export type PatternId =
+  | "nine2five" | "dots" | "rings" | "koru" | "hexagons" | "diamonds" | "triangles" | "stars" | "crosses" | "bars" | "chevrons" | "waves" | "lines";
 export const PATTERNS: Array<{ id: PatternId; label: string }> = [
   { id: "nine2five", label: "Nine2Five" },
   { id: "dots", label: "Dots" },
   { id: "rings", label: "Rings" },
   { id: "koru", label: "Koru" },
+  { id: "hexagons", label: "Hexagons" },
   { id: "diamonds", label: "Diamonds" },
+  { id: "triangles", label: "Triangles" },
+  { id: "stars", label: "Stars" },
+  { id: "crosses", label: "Crosses" },
+  { id: "bars", label: "Bars" },
   { id: "chevrons", label: "Chevrons" },
   { id: "waves", label: "Waves" },
   { id: "lines", label: "Lines" },
 ];
 
-export const COLOUR_ROLES = [
-  { key: "body", label: "Main colour" },
+export const PARTS = [
+  { key: "body", label: "Leg and foot" },
   { key: "cuff", label: "Cuff" },
   { key: "heel", label: "Heel" },
   { key: "toe", label: "Toe" },
-  { key: "stripe", label: "Stripes" },
   { key: "sole", label: "Sole" },
-  { key: "grip", label: "Grip" },
 ] as const;
-export type RoleKey = (typeof COLOUR_ROLES)[number]["key"];
+export type PartKey = (typeof PARTS)[number]["key"];
+
+/** The bands that go round the sock. Measurements are in cm. */
+export interface Rings {
+  count: number;
+  width: number;
+  gap: number;
+  start: number; // where the first one sits, 0 cuff to 1 toe
+  colours: string[]; // one per ring
+}
+export const MAX_RINGS = 8;
+
+export const COVERS = [
+  { id: "full", label: "Whole sole" },
+  { id: "pads", label: "Heel and ball" },
+  { id: "ball", label: "Ball only" },
+] as const;
+export const ART_LAYOUTS = [
+  { id: "centre", label: "In the middle" },
+  { id: "repeat", label: "Repeated" },
+  { id: "fill", label: "One big design" },
+] as const;
+
+/** A team's own grip artwork, turned into a one colour shape. */
+export interface GripArt {
+  file: File;
+  img: HTMLImageElement;
+  mask: HTMLCanvasElement; // white shape on clear, trimmed to its edges
+  invert: boolean;
+  layout: (typeof ART_LAYOUTS)[number]["id"];
+  size: number; // percent
+  rotate: number; // degrees
+}
+
+export interface Grip {
+  pattern: PatternId;
+  size: number; // percent, and the same for the next two
+  spacing: number;
+  weight: number;
+  angle: number; // degrees
+  cover: (typeof COVERS)[number]["id"];
+  colour: string;
+  text: [string, string];
+  textSize: number; // percent
+  textColour: string | null; // null means the same as the grip
+  art: GripArt | null;
+}
+
+export const PATCH_SHAPES = [
+  { id: "cut", label: "Cut to logo" },
+  { id: "square", label: "Square" },
+  { id: "circle", label: "Circle" },
+  { id: "shield", label: "Shield" },
+] as const;
+export const METHODS = [
+  { id: "stitched", label: "Stitched in", note: "Knitted into the sock itself. Best for bold shapes, because fine detail softens in the knit." },
+  { id: "patch", label: "Embroidered patch", note: "Sewn on top of the sock, slightly raised. Best for crests and small detail." },
+] as const;
 
 export interface Logo {
   img: HTMLImageElement;
+  art: HTMLCanvasElement; // a working copy, never huge
   file: File;
   ratio: number; // height / width
   u: number; // round the sock, 0 to 1
@@ -38,15 +101,94 @@ export interface Logo {
   width: number; // cm
   rotate: number; // degrees
   both: boolean; // repeat it on the other side
+  method: (typeof METHODS)[number]["id"];
+  patch: { shape: (typeof PATCH_SHAPES)[number]["id"]; fill: string; edge: string };
 }
 
 export interface Design {
-  colours: Record<RoleKey, string>;
-  stripes: boolean;
-  pattern: PatternId;
-  patternSize: number; // percent
-  soleText: [string, string];
+  colours: Record<PartKey, string>;
+  rings: Rings;
+  grip: Grip;
   logo: Logo | null;
+  size: { id: SizeId; show: boolean; colour: string | null }; // null picks black or white to suit
+}
+
+/** Black or white, whichever shows up on this colour. */
+export function inkOn(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? "#111111" : "#ffffff";
+}
+export const sizeInk = (d: Design) => d.size.colour ?? inkOn(d.colours.body);
+
+function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  const ctx = c.getContext("2d", { willReadFrequently: c.width * c.height < 40000 })!;
+  ctx.imageSmoothingQuality = "high";
+  return [c, ctx];
+}
+
+/** A copy of an image no bigger than this, so sliders stay quick with huge files. */
+export function workingCopy(img: HTMLImageElement, max = 1100): HTMLCanvasElement {
+  const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const [c, ctx] = makeCanvas(img.naturalWidth * k, img.naturalHeight * k);
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+
+/** Fills the shape of a picture with one colour. */
+function tint(shape: CanvasImageSource & { width: number; height: number }, colour: string): HTMLCanvasElement {
+  const [c, ctx] = makeCanvas(shape.width, shape.height);
+  ctx.drawImage(shape, 0, 0);
+  ctx.globalCompositeOperation = "source-in";
+  ctx.fillStyle = colour;
+  ctx.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+
+/**
+  Turns any picture into the one colour shape a rubber grip needs. A picture with a
+  clear background keeps its shape. Otherwise whatever differs from the background is kept.
+  Gives null when there is nothing to see.
+*/
+export function gripMask(img: HTMLImageElement, invert: boolean): HTMLCanvasElement | null {
+  const src = workingCopy(img, 700);
+  const w = src.width, h = src.height;
+  const px = src.getContext("2d")!.getImageData(0, 0, w, h);
+  const d = px.data;
+  let clear = 0, white = 0;
+  const isWhite = (i: number) => Math.min(d[i], d[i + 1], d[i + 2]) > 205;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 60) clear++;
+    else if (isWhite(i)) white++;
+  }
+  const solid = w * h - clear;
+  const hasClear = clear > w * h * 0.02;
+  // white lettering inside a coloured crest becomes a gap, but an all white logo stays solid
+  const cutWhite = hasClear && white > solid * 0.01 && white < solid * 0.75;
+  const corners = [0, w - 1, (h - 1) * w, h * w - 1].map((i) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]]);
+  const bg = [0, 1, 2].map((k) => corners.reduce((sum, c) => sum + c[k], 0) / 4);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    let a = hasClear ? (cutWhite && isWhite(i) ? 0 : d[i + 3]) : Math.min(Math.max((Math.hypot(d[i] - bg[0], d[i + 1] - bg[1], d[i + 2] - bg[2]) - 45) * 4, 0), 255);
+    if (invert) a = 255 - a;
+    d[i] = d[i + 1] = d[i + 2] = 255;
+    d[i + 3] = a;
+    if (a > 110) {
+      const x = p % w, y = (p / w) | 0;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+  }
+  if (x1 - x0 < 2 || y1 - y0 < 2) return null;
+  const [all, ctx] = makeCanvas(w, h);
+  ctx.putImageData(px, 0, 0);
+  const [out, octx] = makeCanvas(x1 - x0 + 1, y1 - y0 + 1);
+  octx.drawImage(all, -x0, -y0);
+  return out;
 }
 
 /* ───────────────────────── the grip mould ───────────────────────── */
@@ -64,12 +206,12 @@ const KORU =
 */
 const MID = { x: 554.5, y: 861 };
 const PITCH = { x: 51.8, y: 45.8 };
-type Stamp = { x: number; y: number; k: number; inText: boolean };
+type Stamp = { x: number; y: number; k: number };
 const MOULD: Stamp[] = (() => {
   const out: Stamp[] = [];
-  const add = (x: number, y: number, k = 0.985, inText = false) => out.push({ x: x - MID.x, y: y - MID.y, k, inText });
+  const add = (x: number, y: number, k = 0.985) => out.push({ x: x - MID.x, y: y - MID.y, k });
   for (let c = 0; c < 11; c++)
-    for (let r = 0; r < 8; r++) add(295.5 + c * PITCH.x, 700.5 + r * PITCH.y, 0.985, c >= 3 && c <= 7 && (r === 3 || r === 4));
+    for (let r = 0; r < 8; r++) add(295.5 + c * PITCH.x, 700.5 + r * PITCH.y);
   for (let r = 0; r < 7; r++) {
     add(244, 726.5 + r * PITCH.y);
     add(865.5, 729.5 + r * PITCH.y);
@@ -103,36 +245,93 @@ function inPill(x: number, y: number, pad: number) {
   const dx = Math.max(Math.abs(x) - (PILL.w / 2 - r), 0);
   return Math.hypot(dx, y) <= r - pad;
 }
+/** The stretches of the sole that get grip, toe at the left. */
+const COVER_SPANS: Record<Grip["cover"], Array<[number, number]>> = {
+  full: [[-PILL.w, PILL.w]],
+  pads: [[-PILL.w, -92], [186, PILL.w]],
+  ball: [[-PILL.w, -62]],
+};
 
-type GripSpec = Pick<Design, "pattern" | "patternSize" | "soleText">;
+const polygon = (ctx: CanvasRenderingContext2D, n: number, r: number, turn = 0, inner = 1) => {
+  const m = inner === 1 ? n : n * 2;
+  ctx.beginPath();
+  for (let i = 0; i < m; i++) {
+    const a = (i / m) * Math.PI * 2 + turn, k = i % 2 && inner !== 1 ? r * inner : r;
+    ctx.lineTo(Math.cos(a) * k, Math.sin(a) * k);
+  }
+  ctx.closePath();
+  ctx.fill();
+};
+const bar = (ctx: CanvasRenderingContext2D, w: number, h: number) => {
+  ctx.lineCap = "round";
+  ctx.lineWidth = Math.min(w, h);
+  const x = Math.max(w - h, 0) / 2, y = Math.max(h - w, 0) / 2;
+  ctx.beginPath();
+  ctx.moveTo(-x, -y);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+};
 
 /** Draws the mould centred on 0,0 in template units, toe at the left. */
-function drawMould(ctx: CanvasRenderingContext2D, spec: GripSpec, colour: string, font: string) {
-  const lines = spec.soleText.map((t) => t.trim()).filter(Boolean);
-  ctx.fillStyle = colour;
-  ctx.strokeStyle = colour;
+function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textColour: string, font: string) {
+  const { art } = g;
 
-  /* text first, so the pattern knows how much room to leave */
+  /* one big design has the sole to itself */
+  if (art?.layout === "fill") {
+    const { width: w, height: h } = art.mask;
+    const a = (art.rotate * Math.PI) / 180;
+    const bw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), bh = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
+    const k = Math.min((PILL.w * 0.9) / bw, (PILL.h * 0.86) / bh) * (art.size / 100);
+    ctx.save();
+    ctx.beginPath();
+    pill(ctx);
+    ctx.clip();
+    ctx.rotate(a);
+    ctx.drawImage(tint(art.mask, colour), (-w * k) / 2, (-h * k) / 2, w * k, h * k);
+    ctx.restore();
+    return;
+  }
+
+  /* the middle first, so the pattern knows how much room to leave */
   let box = { w: 0, h: 0 };
-  if (lines.length) {
-    const lineH = lines.length === 2 ? TEXT_BOX.h / 2 : 60;
-    let size = lines.length === 2 ? 47 : 62;
+  const lines = g.text.map((t) => t.trim()).filter(Boolean);
+  if (art?.layout === "centre") {
+    const { width: w, height: h } = art.mask;
+    const a = (art.rotate * Math.PI) / 180;
+    const bw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), bh = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
+    const k = Math.min(300 / bw, 170 / bh) * (art.size / 100);
+    ctx.save();
+    ctx.rotate(a);
+    ctx.drawImage(tint(art.mask, textColour), (-w * k) / 2, (-h * k) / 2, w * k, h * k);
+    ctx.restore();
+    box = { w: bw * k + 28, h: bh * k + 28 };
+  } else if (lines.length) {
+    const grow = g.textSize / 100;
+    const max = Math.min(TEXT_BOX.w * grow, PILL.w * 0.82);
+    const lineH = (lines.length === 2 ? TEXT_BOX.h / 2 : 60) * grow;
+    let size = (lines.length === 2 ? 47 : 62) * grow;
     ctx.font = `700 ${size}px ${font}`;
     const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
-    if (widest > TEXT_BOX.w) size *= TEXT_BOX.w / widest;
+    if (widest > max) size *= max / widest;
     ctx.font = `700 ${size}px ${font}`;
+    ctx.fillStyle = textColour;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
-    const cap = size * 0.7;
-    lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * lineH + cap / 2));
-    box = { w: Math.min(widest, TEXT_BOX.w) + 26, h: (lines.length - 1) * lineH + cap + 24 };
+    const cap = size * 0.7, step = Math.min(lineH, size * 1.12);
+    lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * step + cap / 2));
+    box = { w: Math.min(widest, max) + 26, h: (lines.length - 1) * step + cap + 24 };
   }
   const inBox = (x: number, y: number, pad: number) => box.w > 0 && Math.abs(x) < box.w / 2 + pad && Math.abs(y) < box.h / 2 + pad;
 
-  if (spec.pattern === "nine2five") {
+  ctx.fillStyle = colour;
+  ctx.strokeStyle = colour;
+  const spans = COVER_SPANS[art || g.pattern !== "nine2five" ? g.cover : "full"];
+  const covered = (x: number, pad: number) => spans.some(([a, b]) => x - pad >= a && x + pad <= b);
+
+  if (g.pattern === "nine2five" && art?.layout !== "repeat") {
     const koru = new Path2D(KORU);
     for (const m of MOULD) {
-      if (m.inText && lines.length) continue;
+      if (inBox(m.x, m.y, 17)) continue;
       ctx.save();
       ctx.translate(m.x, m.y);
       // On the finished socks the korus sit half a turn round from the text.
@@ -144,94 +343,133 @@ function drawMould(ctx: CanvasRenderingContext2D, spec: GripSpec, colour: string
     return;
   }
 
-  const p = 46 * (spec.patternSize / 100);
-  const stamp = (draw: (x: number, y: number) => void, dx: number, dy: number, r: number) => {
-    const ny = Math.ceil(PILL.h / 2 / dy), nx = Math.ceil(PILL.w / 2 / dx) + 1;
+  const p = 46 * (g.size / 100), gap = g.spacing / 100, k = g.weight / 100;
+  const turn = ((art?.layout === "repeat" ? 0 : g.angle) * Math.PI) / 180;
+  const cos = Math.cos(turn), sin = Math.sin(turn);
+  /* the same shape over and over, in offset rows */
+  const stamp = (draw: () => void, dx: number, dy: number, r: number) => {
+    const X = dx * gap, Y = dy * gap, reach = Math.hypot(PILL.w, PILL.h) / 2;
+    const ny = Math.ceil(reach / Y), nx = Math.ceil(reach / X) + 1;
     for (let j = -ny; j <= ny; j++)
       for (let i = -nx; i <= nx; i++) {
-        const x = (i + (j % 2 ? 0.5 : 0)) * dx, y = j * dy;
-        if (inPill(x, y, r) && !inBox(x, y, r)) draw(x, y);
+        const x0 = (i + (j % 2 ? 0.5 : 0)) * X, y0 = j * Y;
+        const x = x0 * cos - y0 * sin, y = x0 * sin + y0 * cos;
+        if (!inPill(x, y, r) || inBox(x, y, r) || !covered(x, r)) continue;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(turn);
+        draw();
+        ctx.restore();
       }
   };
-  const lineFill = (draw: () => void) => {
-    ctx.save();
-    ctx.beginPath();
-    pill(ctx);
-    if (box.w) ctx.rect(-box.w / 2, -box.h / 2, box.w, box.h);
-    ctx.clip("evenodd");
-    draw();
-    ctx.restore();
+  /* lines that run right across */
+  const lineFill = (draw: (reach: number) => void) => {
+    for (const [a, b] of spans) {
+      ctx.save();
+      ctx.beginPath();
+      pill(ctx);
+      if (box.w) ctx.rect(-box.w / 2, -box.h / 2, box.w, box.h);
+      ctx.clip("evenodd");
+      ctx.beginPath();
+      ctx.rect(a, -PILL.h, b - a, PILL.h * 2);
+      ctx.clip();
+      ctx.rotate(turn);
+      draw(Math.hypot(PILL.w, PILL.h) / 2 + p);
+      ctx.restore();
+    }
   };
-  const X = PILL.w / 2 + p, Y = PILL.h / 2 + p;
 
-  switch (spec.pattern) {
+  if (art?.layout === "repeat") {
+    const { width: w, height: h } = art.mask;
+    const a = (art.rotate * Math.PI) / 180;
+    const s = (74 * (art.size / 100)) / Math.max(w, h);
+    const shape = tint(art.mask, colour);
+    const bw = (Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a))) * s, bh = (Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a))) * s;
+    stamp(() => { ctx.rotate(a); ctx.drawImage(shape, (-w * s) / 2, (-h * s) / 2, w * s, h * s); }, bw * 1.18, bh * 1.14, Math.min(bw, bh) / 2);
+    return;
+  }
+
+  switch (g.pattern) {
     case "dots":
-      stamp((x, y) => { ctx.beginPath(); ctx.arc(x, y, p * 0.27, 0, 7); ctx.fill(); }, p * 0.92, p * 0.8, p * 0.27);
+      stamp(() => { ctx.beginPath(); ctx.arc(0, 0, p * 0.27 * k, 0, 7); ctx.fill(); }, p * 0.92, p * 0.8, p * 0.27);
       break;
     case "rings":
-      ctx.lineWidth = p * 0.15;
-      stamp((x, y) => {
-        ctx.beginPath(); ctx.arc(x, y, p * 0.33, 0, 7); ctx.stroke();
-        ctx.beginPath(); ctx.arc(x, y, p * 0.1, 0, 7); ctx.fill();
+      ctx.lineWidth = p * 0.15 * k;
+      stamp(() => {
+        ctx.beginPath(); ctx.arc(0, 0, p * 0.33, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, p * 0.1, 0, 7); ctx.fill();
       }, p, p * 0.87, p * 0.42);
       break;
     case "koru":
-      ctx.lineWidth = p * 0.13;
+      ctx.lineWidth = p * 0.13 * k;
       ctx.lineCap = "round";
-      stamp((x, y) => {
+      stamp(() => {
         ctx.beginPath();
         for (let i = 0; i <= 44; i++) {
           const a = (i / 44) * Math.PI * 3.3, r = p * (0.05 + 0.36 * (i / 44));
-          ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
         }
         ctx.stroke();
       }, p * 1.08, p * 0.95, p * 0.45);
       break;
+    case "hexagons":
+      stamp(() => polygon(ctx, 6, p * 0.44 * k, Math.PI / 6), p * 0.94, p * 0.81, p * 0.44);
+      break;
     case "diamonds":
-      stamp((x, y) => {
-        const r = p * 0.4;
-        ctx.beginPath(); ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y); ctx.fill();
-      }, p, p * 0.5, p * 0.4);
+      stamp(() => polygon(ctx, 4, p * 0.4 * k), p, p * 0.5, p * 0.4);
+      break;
+    case "triangles":
+      stamp(() => polygon(ctx, 3, p * 0.42 * k, -Math.PI / 2), p * 0.9, p * 0.78, p * 0.42);
+      break;
+    case "stars":
+      stamp(() => polygon(ctx, 5, p * 0.46 * k, -Math.PI / 2, 0.45), p * 1.02, p * 0.9, p * 0.44);
+      break;
+    case "crosses":
+      stamp(() => { bar(ctx, p * 0.72, p * 0.2 * k); bar(ctx, p * 0.2 * k, p * 0.72); }, p, p * 0.87, p * 0.4);
+      break;
+    case "bars":
+      stamp(() => bar(ctx, p * 0.92, p * 0.27 * k), p * 1.2, p * 0.5, p * 0.4);
       break;
     case "chevrons":
-      lineFill(() => {
-        ctx.lineWidth = p * 0.26;
-        for (let x = -X; x < X + p; x += p * 0.72) {
+      lineFill((R) => {
+        ctx.lineWidth = p * 0.26 * k;
+        for (let x = -R; x < R; x += p * 0.72 * gap) {
           ctx.beginPath();
-          for (let y = -Y, i = 0; y <= Y; y += p * 0.6, i++) ctx.lineTo(x + (i % 2 ? p * 0.45 : 0), y);
+          for (let y = -R, i = 0; y <= R; y += p * 0.6, i++) ctx.lineTo(x + (i % 2 ? p * 0.45 : 0), y);
           ctx.stroke();
         }
       });
       break;
     case "waves":
-      lineFill(() => {
-        ctx.lineWidth = p * 0.24;
-        for (let y = -Y; y < Y; y += p * 0.62) {
+      lineFill((R) => {
+        ctx.lineWidth = p * 0.24 * k;
+        for (let y = -R; y < R; y += p * 0.62 * gap) {
           ctx.beginPath();
-          for (let x = -X; x <= X; x += 4) ctx.lineTo(x, y + Math.sin((x / p) * Math.PI) * p * 0.2);
+          for (let x = -R; x <= R; x += 4) ctx.lineTo(x, y + Math.sin((x / p) * Math.PI) * p * 0.2);
           ctx.stroke();
         }
       });
       break;
     case "lines":
-      lineFill(() => {
-        ctx.lineWidth = p * 0.26;
-        for (let x = -X - Y; x < X + Y; x += p * 0.72) {
-          ctx.beginPath(); ctx.moveTo(x - Y, Y); ctx.lineTo(x + Y, -Y); ctx.stroke();
+      lineFill((R) => {
+        ctx.lineWidth = p * 0.26 * k;
+        for (let x = -R; x < R; x += p * 0.62 * gap) {
+          ctx.beginPath(); ctx.moveTo(x, -R); ctx.lineTo(x, R); ctx.stroke();
         }
       });
       break;
   }
 }
 
-/** The mould in one colour on a clear canvas. The 3D sole uses this in white and tints it. */
-export function drawGrip(canvas: HTMLCanvasElement, spec: GripSpec, colour: string, font: string) {
+/** The mould as a mask for the 3D sole: the pattern in red, the text or centre art in green. */
+export function drawGrip(canvas: HTMLCanvasElement, g: Grip, font: string) {
   const ctx = canvas.getContext("2d")!;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   const k = canvas.width / GRIP_UNITS.w;
   ctx.setTransform(k, 0, 0, k, canvas.width / 2, canvas.height / 2);
-  drawMould(ctx, spec, colour, font);
+  drawMould(ctx, g, "#f00", "#0f0", font);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -246,7 +484,7 @@ export function gripHeight(grip: HTMLCanvasElement, w: number): { data: Uint8Arr
   ctx.drawImage(grip, 0, 0, w, h);
   const px = ctx.getImageData(0, 0, w, h).data;
   let a = new Float32Array(w * h);
-  for (let i = 0; i < a.length; i++) a[i] = px[i * 4 + 3];
+  for (let i = 0; i < a.length; i++) a[i] = Math.max(px[i * 4], px[i * 4 + 1]);
   const R = Math.max(2, Math.round(w / 300));
   // three box blurs each way come out close to a gaussian
   const blur = (src: Float32Array<ArrayBuffer>, n: number, lines: number, step: number, next: number) => {
@@ -269,8 +507,12 @@ export function gripHeight(grip: HTMLCanvasElement, w: number): { data: Uint8Arr
   return { data, w, h };
 }
 
+export const PLAIN_GRIP: Grip = {
+  pattern: "nine2five", size: 100, spacing: 100, weight: 100, angle: 0, cover: "full", colour: "#111111", text: ["", ""], textSize: 100, textColour: null, art: null,
+};
+
 /** A close crop of a pattern for the picker buttons. */
-export function drawSwatch(canvas: HTMLCanvasElement, pattern: PatternId, sole: string, grip: string) {
+export function drawSwatch(canvas: HTMLCanvasElement, pattern: PatternId, sole: string, colour: string) {
   const ctx = canvas.getContext("2d")!;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = sole;
@@ -278,13 +520,234 @@ export function drawSwatch(canvas: HTMLCanvasElement, pattern: PatternId, sole: 
   const k = canvas.width / 205;
   ctx.setTransform(k, 0, 0, k, canvas.width / 2, canvas.height / 2);
   if (pattern === "nine2five") ctx.translate(0, -PITCH.y / 2);
-  drawMould(ctx, { pattern, patternSize: 100, soleText: ["", ""] }, grip, "sans-serif");
+  drawMould(ctx, { ...PLAIN_GRIP, pattern }, colour, colour, "sans-serif");
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+/* ───────────────────────── logos ───────────────────────── */
+
+const STITCH = { w: 0.088, h: 0.08 }; // cm, one knitted stitch
+const PX = 88; // patch artwork, pixels per cm
+
+/** The size of a logo with its patch, in cm. */
+function logoBox(l: Logo): { w: number; h: number } {
+  const w = l.width, h = l.width * l.ratio;
+  if (l.method === "stitched") return { w, h };
+  switch (l.patch.shape) {
+    case "cut": return { w: w + 0.6, h: h + 0.6 };
+    case "square": return { w: w + 1, h: h + 1 };
+    case "circle": { const d = Math.hypot(w, h) * 0.94 + 0.6; return { w: d, h: d }; }
+    case "shield": return { w: Math.max(w * 1.16, h * 0.92) + 0.8, h: Math.max(h * 1.34, w * 0.92) + 0.9 };
+  }
+}
+
+/** A logo as knitted stitches: blocky at the edges, lined up with the sock. */
+function stitched(l: Logo): { canvas: HTMLCanvasElement; w: number; h: number } {
+  const a = (l.rotate * Math.PI) / 180, w = l.width, h = l.width * l.ratio;
+  const bw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), bh = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
+  const cols = Math.max(2, Math.ceil(bw / STITCH.w)), rows = Math.max(2, Math.ceil(bh / STITCH.h));
+  // draw it larger first, then average down, so thin strokes are not lost
+  const [big, bctx] = makeCanvas(cols * 4, rows * 4);
+  bctx.translate(big.width / 2, big.height / 2);
+  bctx.scale(4 / STITCH.w, 4 / STITCH.h);
+  bctx.rotate(a);
+  bctx.drawImage(l.art, -w / 2, -h / 2, w, h);
+  const [small, ctx] = makeCanvas(cols, rows);
+  ctx.drawImage(big, 0, 0, cols, rows);
+  const px = ctx.getImageData(0, 0, cols, rows);
+  for (let i = 3; i < px.data.length; i += 4) px.data[i] = px.data[i] > 105 ? 255 : 0;
+  ctx.putImageData(px, 0, 0);
+  return { canvas: small, w: cols * STITCH.w, h: rows * STITCH.h };
+}
+
+function threadTile(ctx: CanvasRenderingContext2D, dark: string, light: string, slope: 1 | -1): CanvasPattern {
+  const n = 8;
+  const [c, t] = makeCanvas(n, n);
+  for (const [shift, col] of [[0, dark], [n / 2, light]] as const) {
+    t.strokeStyle = col;
+    t.lineWidth = 2;
+    for (const k of [-n, 0, n]) {
+      t.beginPath();
+      t.moveTo(k + shift - 2, slope > 0 ? -2 : n + 2);
+      t.lineTo(k + shift + n + 2, slope > 0 ? n + 2 : -2);
+      t.stroke();
+    }
+  }
+  return ctx.createPattern(c, "repeat")!;
+}
+
+/** An embroidered patch: the colours, and how high each bit stands off the sock. */
+function patchArt(l: Logo): { colour: HTMLCanvasElement; relief: HTMLCanvasElement } {
+  const box = logoBox(l), W = box.w * PX, H = box.h * PX, w = l.width * PX, h = w * l.ratio;
+  const { shape, fill, edge } = l.patch;
+  const RIM = 0.26 * PX;
+  const layer = (paint: (ctx: CanvasRenderingContext2D) => void) => {
+    const [c, ctx] = makeCanvas(W, H);
+    ctx.translate(c.width / 2, c.height / 2);
+    paint(ctx);
+    return c;
+  };
+  const outline = (ctx: CanvasRenderingContext2D, inset: number) => {
+    const x = W / 2 - inset, y = H / 2 - inset;
+    ctx.beginPath();
+    if (shape === "circle") ctx.arc(0, 0, x, 0, Math.PI * 2);
+    else if (shape === "shield") {
+      const r = 0.25 * PX;
+      ctx.moveTo(-x + r, -y);
+      ctx.lineTo(x - r, -y);
+      ctx.quadraticCurveTo(x, -y, x, -y + r);
+      ctx.lineTo(x, y * 0.12);
+      ctx.bezierCurveTo(x, y * 0.62, x * 0.42, y * 0.86, 0, y);
+      ctx.bezierCurveTo(-x * 0.42, y * 0.86, -x, y * 0.62, -x, y * 0.12);
+      ctx.lineTo(-x, -y + r);
+      ctx.quadraticCurveTo(-x, -y, -x + r, -y);
+    } else {
+      const r = Math.max(0.45 * PX - inset, 4);
+      ctx.moveTo(-x + r, -y);
+      ctx.arcTo(x, -y, x, y, r);
+      ctx.arcTo(x, y, -x, y, r);
+      ctx.arcTo(-x, y, -x, -y, r);
+      ctx.arcTo(-x, -y, x, -y, r);
+    }
+    ctx.closePath();
+  };
+  /* the logo's own outline, grown by this much */
+  const grown = (ctx: CanvasRenderingContext2D, by: number, colour: string) => {
+    const flat = tint(l.art, colour);
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      ctx.drawImage(flat, -w / 2 + Math.cos(a) * by, -h / 2 + Math.sin(a) * by, w, h);
+    }
+    ctx.drawImage(flat, -w / 2, -h / 2, w, h);
+  };
+  const lift = shape === "shield" ? -H * 0.07 : 0; // sits in the wide part
+  const base = (ctx: CanvasRenderingContext2D, rim: string, inside: string) => {
+    if (shape === "cut") {
+      grown(ctx, 0.28 * PX, rim);
+      grown(ctx, 0.11 * PX, inside);
+    } else {
+      outline(ctx, 1);
+      ctx.fillStyle = rim;
+      ctx.fill();
+      outline(ctx, RIM);
+      ctx.fillStyle = inside;
+      ctx.fill();
+    }
+  };
+  const threads = (ctx: CanvasRenderingContext2D, dark: string, light: string, slope: 1 | -1) => {
+    ctx.save();
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = threadTile(ctx, dark, light, slope);
+    ctx.fillRect(-W, -H, W * 2, H * 2);
+    ctx.restore();
+  };
+  const logo = layer((ctx) => {
+    ctx.drawImage(l.art, -w / 2, -h / 2 + lift, w, h);
+    threads(ctx, "rgba(0,0,0,0.17)", "rgba(255,255,255,0.13)", 1);
+  });
+  const colour = layer((ctx) => {
+    base(ctx, edge, fill);
+    threads(ctx, "rgba(0,0,0,0.12)", "rgba(255,255,255,0.08)", -1);
+    ctx.drawImage(logo, -logo.width / 2, -logo.height / 2);
+  });
+  const relief = layer((ctx) => {
+    base(ctx, "#c8c8c8", "#8c8c8c");
+    threads(ctx, "rgba(0,0,0,0.1)", "rgba(255,255,255,0.1)", -1);
+    const raised = tint(logo, "#b4b4b4");
+    ctx.drawImage(raised, -raised.width / 2, -raised.height / 2);
+  });
+  return { colour, relief };
+}
+
+/** A picture turned by some degrees, on a canvas just big enough for it. Sizes are in cm. */
+function turned(img: HTMLCanvasElement, w: number, h: number, degrees: number): { canvas: HTMLCanvasElement; w: number; h: number } {
+  if (!degrees) return { canvas: img, w, h };
+  const a = (degrees * Math.PI) / 180;
+  const bw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), bh = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
+  const [canvas, ctx] = makeCanvas(bw * PX, bh * PX);
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(a);
+  ctx.drawImage(img, (-w * PX) / 2, (-h * PX) / 2, w * PX, h * PX);
+  return { canvas, w: bw, h: bh };
+}
+
+/**
+  Lays artwork on the wrap in strips. The sock gets narrower towards the ankle, so each
+  strip is stretched to suit. That way a circle still looks round on the sock.
+*/
+function lay(ctx: CanvasRenderingContext2D, W: number, H: number, l: Logo, img: HTMLCanvasElement, w: number, h: number, strips: number, smooth: boolean) {
+  const cm = h / strips;
+  const half = strips / 2;
+  /* step out from the middle both ways, so the centre stays where it was put */
+  const edges: number[] = new Array(strips + 1);
+  const mid = Math.floor(half);
+  edges[mid] = l.s - ((half - mid) * cm) / scaleAt(l.u, l.s).cmPerS;
+  for (let i = mid; i < strips; i++) edges[i + 1] = edges[i] + cm / scaleAt(l.u, edges[i]).cmPerS;
+  for (let i = mid; i > 0; i--) edges[i - 1] = edges[i] - cm / scaleAt(l.u, edges[i]).cmPerS;
+  ctx.save();
+  ctx.imageSmoothingEnabled = smooth;
+  const sh = img.height / strips;
+  for (let i = 0; i < strips; i++) {
+    const wide = w / scaleAt(l.u, (edges[i] + edges[i + 1]) / 2).cmPerU;
+    // whole pixels, so there are no hairlines between the strips
+    const y0 = Math.round(edges[i] * H), y1 = Math.round(edges[i + 1] * H);
+    if (y1 <= y0) continue;
+    for (const turn of [-1, 0, 1]) ctx.drawImage(img, 0, i * sh, img.width, sh, (l.u + turn - wide / 2) * W, y0, wide * W, y1 - y0);
+  }
+  ctx.restore();
+}
+
+const mirroredLogo = (logo: Logo): Logo => ({ ...logo, u: 1 - logo.u, rotate: -logo.rotate });
+
+/** The logo, plus its twin on the other side unless the two would run into each other. */
+function logoCopies(logo: Logo): Logo[] {
+  if (!logo.both) return [logo];
+  const box = logoBox(logo);
+  const apart = Math.abs(((2 * logo.u + 0.5) % 1) - 0.5) * scaleAt(logo.u, logo.s).cmPerU;
+  return apart < Math.max(box.w, box.h) ? [logo] : [logo, mirroredLogo(logo)];
 }
 
 /* ───────────────────────── the wrap ───────────────────────── */
 
-const HEEL_REACH = 0.262; // how far the heel patch comes round each side
+/** Where each ring starts and ends along the sock, 0 to 1. */
+function ringSpans(r: Rings): Array<{ from: number; to: number; colour: string }> {
+  const { length } = sockShape();
+  return Array.from({ length: r.count }, (_, i) => {
+    const from = r.start + (i * (r.width + r.gap)) / length;
+    return { from, to: from + r.width / length, colour: r.colours[i] ?? r.colours[0] };
+  });
+}
+
+/* The same chunky knitted numbers that are on our socks. */
+const DIGITS: Record<string, string> = {
+  "0": "01110 11011 11011 11011 11011 11011 11011 01110",
+  "1": "0110 1110 0110 0110 0110 0110 0110 1111",
+  "3": "01110 11011 00011 00110 00011 00011 11011 01110",
+  "6": "01110 11011 11000 11110 11011 11011 11011 01110",
+  "9": "01110 11011 11011 11011 01111 00011 11011 01110",
+  "-": "000 000 000 111 111 000 000 000",
+};
+
+function drawSizeMark(ctx: CanvasRenderingContext2D, W: number, H: number, d: Design) {
+  const { marks } = sockShape();
+  const s = marks.toe - 0.052;
+  const { cmPerU, cmPerS } = scaleAt(0, s);
+  const px = 0.094, py = 0.108;
+  const glyphs = [...d.size.id].map((c) => DIGITS[c].split(" "));
+  const wide = glyphs.reduce((n, g) => n + g[0].length + 1, -1);
+  ctx.fillStyle = sizeInk(d);
+  for (const turn of [0, 1]) {
+    ctx.save();
+    ctx.translate(turn * W, s * H);
+    ctx.scale(W / cmPerU, H / cmPerS);
+    let x = (-wide * px) / 2;
+    for (const g of glyphs) {
+      g.forEach((row, j) => [...row].forEach((on, i) => { if (on === "1") ctx.fillRect(x + i * px, (j - 4) * py, px * 1.04, py * 1.04); }));
+      x += (g[0].length + 1) * px;
+    }
+    ctx.restore();
+  }
+}
 
 function heelPath(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const { heelTop, heelMid, heelEnd } = sockShape().marks;
@@ -301,19 +764,11 @@ function heelPath(ctx: CanvasRenderingContext2D, W: number, H: number) {
   ctx.closePath();
 }
 
-function mirroredLogo(logo: Logo): Logo {
-  return { ...logo, u: 1 - logo.u, rotate: -logo.rotate };
-}
-
-/** The logo, plus its twin on the other side unless the two would run into each other. */
-function logoCopies(logo: Logo): Logo[] {
-  if (!logo.both) return [logo];
-  const apart = Math.abs(((2 * logo.u + 0.5) % 1) - 0.5) * scaleAt(logo.u, logo.s).cmPerU;
-  return apart < Math.max(logo.width, logo.width * logo.ratio) ? [logo] : [logo, mirroredLogo(logo)];
-}
-
-/** The knitted colours and logo, laid flat. Left to right is once round the sock, with the back in the middle. */
-export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d: Design) {
+/**
+  The knitted colours and logo, laid flat. Left to right is once round the sock, with
+  the back in the middle. Pass a relief canvas to get the height of any patch too.
+*/
+export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d: Design, relief?: CanvasRenderingContext2D) {
   const { marks, length } = sockShape();
   const cm = H / length;
   const c = d.colours;
@@ -323,18 +778,14 @@ export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d:
   ctx.clip();
   ctx.fillStyle = c.body;
   ctx.fillRect(0, 0, W, H);
-
   ctx.fillStyle = c.sole;
-  ctx.fillRect(W * 0.29, marks.heelMid * H, W * 0.42, (1 - marks.heelMid) * H);
-
+  ctx.fillRect(W * (0.5 - SOLE_REACH), marks.heelMid * H, W * SOLE_REACH * 2, (1 - marks.heelMid) * H);
   ctx.fillStyle = c.cuff;
   ctx.fillRect(0, 0, W, marks.cuff * H);
-  if (d.stripes) {
-    ctx.fillStyle = c.stripe;
-    ctx.fillRect(0, marks.cuff * H + 1.1 * cm, W, 1.15 * cm);
-    ctx.fillRect(0, marks.cuff * H + 2.95 * cm, W, 0.55 * cm);
+  for (const r of ringSpans(d.rings)) {
+    ctx.fillStyle = r.colour;
+    ctx.fillRect(0, r.from * H, W, (r.to - r.from) * H);
   }
-
   ctx.fillStyle = c.toe;
   ctx.fillRect(0, marks.toe * H, W, H);
   heelPath(ctx, W, H);
@@ -350,16 +801,23 @@ export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d:
   ctx.lineTo(W, marks.toe * H);
   ctx.stroke();
 
+  if (d.size.show) drawSizeMark(ctx, W, H, d);
+  if (relief) {
+    relief.fillStyle = "#000";
+    relief.fillRect(0, 0, W, H);
+  }
+
   if (d.logo) {
+    const patch = d.logo.method === "patch" ? patchArt(d.logo) : null;
+    const box = logoBox(d.logo);
     for (const l of logoCopies(d.logo)) {
-      const { cmPerU, cmPerS } = scaleAt(l.u, l.s);
-      for (const turn of [-1, 0, 1]) {
-        ctx.save();
-        ctx.translate((l.u + turn) * W, l.s * H);
-        ctx.scale(W / cmPerU, H / cmPerS);
-        ctx.rotate((l.rotate * Math.PI) / 180);
-        ctx.drawImage(l.img, -l.width / 2, (-l.width * l.ratio) / 2, l.width, l.width * l.ratio);
-        ctx.restore();
+      if (patch) {
+        const at = turned(patch.colour, box.w, box.h, l.rotate);
+        lay(ctx, W, H, l, at.canvas, at.w, at.h, 72, true);
+        if (relief) lay(relief, W, H, l, turned(patch.relief, box.w, box.h, l.rotate).canvas, at.w, at.h, 72, true);
+      } else {
+        const knit = stitched(l);
+        lay(ctx, W, H, l, knit.canvas, knit.w, knit.h, knit.canvas.height, false);
       }
     }
   }
@@ -369,13 +827,14 @@ export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d:
 /** True when a spot on the sock is on the logo. Returns which copy was hit. */
 export function hitLogo(logo: Logo | null, u: number, s: number): "main" | "mirror" | null {
   if (!logo) return null;
+  const box = logoBox(logo);
   const test = (l: Logo) => {
     const { cmPerU, cmPerS } = scaleAt(l.u, l.s);
     const du = ((((u - l.u) % 1) + 1.5) % 1) - 0.5;
     const x = du * cmPerU, y = (s - l.s) * cmPerS;
     const a = (-l.rotate * Math.PI) / 180;
     const pad = 0.35;
-    return Math.abs(x * Math.cos(a) - y * Math.sin(a)) < l.width / 2 + pad && Math.abs(x * Math.sin(a) + y * Math.cos(a)) < (l.width * l.ratio) / 2 + pad;
+    return Math.abs(x * Math.cos(a) - y * Math.sin(a)) < box.w / 2 + pad && Math.abs(x * Math.sin(a) + y * Math.cos(a)) < box.h / 2 + pad;
   };
   const i = logoCopies(logo).findIndex(test);
   return i === 0 ? "main" : i === 1 ? "mirror" : null;
@@ -383,26 +842,55 @@ export function hitLogo(logo: Logo | null, u: number, s: number): "main" | "mirr
 
 /* ───────────────────────── words ───────────────────────── */
 
-export function describe(d: Design): string[] {
-  const text = d.soleText.map((t) => t.trim()).filter(Boolean).join(" / ");
-  const p = PATTERNS.find((x) => x.id === d.pattern)!;
+/** Every colour in the design, with the name we give it on the factory sheet. */
+export function swatches(d: Design): Array<[string, string]> {
+  const { rings, grip, logo } = d;
+  const used = rings.colours.slice(0, rings.count);
+  const same = used.every((c) => c === used[0]);
+  const hasCentre = grip.art ? grip.art.layout === "centre" : grip.text.some((t) => t.trim());
   return [
-    ...COLOUR_ROLES.filter((r) => r.key !== "stripe" || d.stripes).map((r) => `${r.label}: ${d.colours[r.key].toUpperCase()}`),
-    ...(d.stripes ? [] : ["Stripes: none"]),
-    d.pattern === "nine2five" ? "Grip pattern: Nine2Five (our current mould)" : `Grip pattern: ${p.label}, size ${d.patternSize}%`,
-    `Sole text: ${text || "none"}`,
-    d.logo
-      ? `Logo: ${d.logo.file.name}, about ${d.logo.width.toFixed(1)} cm wide on the preview${d.logo.rotate ? `, turned ${d.logo.rotate} degrees` : ""}${d.logo.both ? ", on both sides" : ""}`
-      : "Logo: none",
+    ...PARTS.map((p): [string, string] => [p.label, d.colours[p.key]]),
+    ...(rings.count ? (same ? [["Rings", used[0]] as [string, string]] : used.map((c, i): [string, string] => [`Ring ${i + 1}`, c])) : []),
+    ["Grip", grip.colour],
+    ...(hasCentre && grip.textColour && grip.textColour !== grip.colour ? [["Grip middle", grip.textColour] as [string, string]] : []),
+    ...(d.size.show ? [["Size mark", sizeInk(d)] as [string, string]] : []),
+    ...(logo?.method === "patch" ? [["Patch", logo.patch.fill] as [string, string], ["Patch edge", logo.patch.edge] as [string, string]] : []),
   ];
 }
 
+/** Everything about the design that is not a colour. */
+export function details(d: Design): string[] {
+  const { rings, grip, logo } = d;
+  const label = <T extends { id: string; label: string }>(list: readonly T[], id: string) => list.find((x) => x.id === id)!.label;
+  const out: string[] = [];
+  out.push(rings.count ? `Rings: ${rings.count}, each ${rings.width.toFixed(1)} cm wide${rings.count > 1 ? ` with ${rings.gap.toFixed(1)} cm between` : ""}` : "Rings: none");
+  const { art } = grip;
+  const text = grip.text.map((t) => t.trim()).filter(Boolean).join(" / ");
+  if (art) out.push(`Custom grip: ${art.file.name}, ${label(ART_LAYOUTS, art.layout).toLowerCase()}, size ${art.size}%${art.rotate ? `, turned ${art.rotate} degrees` : ""} (adds ${money(CUSTOM_GRIP_EXTRA)} a pair)`);
+  if (art?.layout !== "fill" && art?.layout !== "repeat")
+    out.push(
+      grip.pattern === "nine2five"
+        ? "Grip pattern: Nine2Five (our current mould)"
+        : `Grip pattern: ${label(PATTERNS, grip.pattern)}, size ${grip.size}%, spacing ${grip.spacing}%, thickness ${grip.weight}%, angle ${grip.angle} degrees`,
+    );
+  if (art?.layout !== "fill" && (grip.pattern !== "nine2five" || art) && grip.cover !== "full") out.push(`Grip covers: ${label(COVERS, grip.cover).toLowerCase()}`);
+  if (!art || art.layout === "repeat") out.push(`Sole text: ${text || "none"}${text && grip.textSize !== 100 ? `, size ${grip.textSize}%` : ""}`);
+  if (logo) {
+    const how = logo.method === "patch" ? `embroidered patch, ${label(PATCH_SHAPES, logo.patch.shape).toLowerCase()}` : "stitched in";
+    out.push(`Logo: ${logo.file.name}, ${how}, about ${logo.width.toFixed(1)} cm wide on the preview${logo.rotate ? `, turned ${logo.rotate} degrees` : ""}${logo.both ? ", on both sides" : ""}`);
+  } else out.push("Logo: none");
+  out.push(d.size.show ? "Size on the foot: yes, above the toe, each size with its own number" : "Size on the foot: no");
+  return out;
+}
+
+export const describe = (d: Design): string[] => [...swatches(d).map(([k, v]) => `${k}: ${v.toUpperCase()}`), ...details(d)];
+
 /* ───────────────────────── factory template sheet ───────────────────────── */
 
-export interface SheetViews { left: HTMLCanvasElement; right: HTMLCanvasElement; back: HTMLCanvasElement }
+export interface SheetViews { left: HTMLCanvasElement; right: HTMLCanvasElement; back: HTMLCanvasElement; top: HTMLCanvasElement }
 
-/** Same layout as our own factory sheets: expanded view, left, right, back, then the grip mould. */
-export function drawSheet(d: Design, views: SheetViews | null, team: string, font: string): HTMLCanvasElement {
+/** Same layout as our own factory sheets: expanded view, the sock from each side, then the grip mould. */
+export function drawSheet(d: Design, views: SheetViews | null, team: string, order: Order, font: string): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = 3300;
   canvas.height = 2330;
@@ -420,9 +908,13 @@ export function drawSheet(d: Design, views: SheetViews | null, team: string, fon
 
   text("NINE2FIVE", 110, 150, 64, 800);
   text(team ? `Custom crew sock for ${team}` : "Custom crew sock design", 110, 215, 40, 500, GREY);
+  if (order.lines.length) {
+    text(order.lines.map((l) => `Size ${l.size}: ${l.pairs} pairs`).join("     "), 3190, 150, 44, 800, INK, "right");
+    text(`${order.total} pairs in total`, 3190, 215, 40, 500, GREY, "right");
+  }
 
   /* expanded view, back in the middle like the heel insert on our sheets */
-  const ex = { x: 110, y: 330, w: 700, h: 1210 };
+  const ex = { x: 110, y: 330, w: 640, h: 1190 };
   ctx.save();
   ctx.translate(ex.x, ex.y);
   drawWrap(ctx, ex.w, ex.h, d);
@@ -436,16 +928,16 @@ export function drawSheet(d: Design, views: SheetViews | null, team: string, fon
   text("EXPANDED VIEW", ex.x + ex.w / 2, ex.y + ex.h + 62, 34, 700, INK, "center");
 
   /* pictures */
-  const pw = 760;
-  (views ? ([["LEFT", views.left], ["RIGHT", views.right], ["BACK", views.back]] as const) : []).forEach(([t, v], i) => {
-    const x = 880 + i * (pw + 20);
+  const pw = 590;
+  (views ? ([["LEFT", views.left], ["RIGHT", views.right], ["BACK", views.back], ["TOP OF FOOT", views.top]] as const) : []).forEach(([t, v], i) => {
+    const x = 800 + i * (pw + 10);
     const h = (pw * v.height) / v.width;
     ctx.drawImage(v, x, ex.y + (ex.h - h) / 2, pw, h);
     text(t, x + pw / 2, ex.y + ex.h + 62, 34, 700, INK, "center");
   });
 
   /* mould */
-  const gw = 1330, gh = (gw * GRIP_UNITS.h) / GRIP_UNITS.w, gx = 90, gy = 1650;
+  const gw = 1330, gh = (gw * GRIP_UNITS.h) / GRIP_UNITS.w, gx = 90, gy = 1640;
   ctx.save();
   ctx.translate(gx + gw / 2, gy + gh / 2);
   ctx.scale(gw / GRIP_UNITS.w, gw / GRIP_UNITS.w);
@@ -456,38 +948,37 @@ export function drawSheet(d: Design, views: SheetViews | null, team: string, fon
   ctx.strokeStyle = "#6b7280";
   ctx.lineWidth = 3;
   ctx.stroke();
-  drawMould(ctx, d, d.colours.grip, font);
+  drawMould(ctx, d.grip, d.grip.colour, d.grip.textColour ?? d.grip.colour, font);
   ctx.restore();
   text("SOLE GRIP (toe at the left)", gx + gw / 2, gy + gh + 28, 34, 700, INK, "center");
 
   /* colours */
-  const cx = 1560;
-  text("COLOURS", cx, 1700, 34, 700);
-  COLOUR_ROLES.filter((r) => r.key !== "stripe" || d.stripes).forEach((r, i) => {
-    const x = cx + (i % 2) * 420, y = 1735 + Math.floor(i / 2) * 118;
-    ctx.fillStyle = d.colours[r.key];
-    ctx.fillRect(x, y, 92, 92);
+  const cx = 1510;
+  text("COLOURS", cx, 1690, 34, 700);
+  swatches(d).forEach(([name, hex], i) => {
+    const x = cx + Math.floor(i / 6) * 285, y = 1722 + (i % 6) * 88;
+    ctx.fillStyle = hex;
+    ctx.fillRect(x, y, 68, 68);
     ctx.strokeStyle = "#9ca3af";
     ctx.lineWidth = 2;
-    ctx.strokeRect(x, y, 92, 92);
-    text(r.label, x + 114, y + 40, 32, 700);
-    text(d.colours[r.key].toUpperCase(), x + 114, y + 80, 30, 500, GREY);
+    ctx.strokeRect(x, y, 68, 68);
+    text(name, x + 84, y + 29, 27, 700);
+    text(hex.toUpperCase(), x + 84, y + 61, 25, 500, GREY);
   });
 
   /* details */
-  const dx = 2440;
-  text("DETAILS", dx, 1700, 34, 700);
-  ctx.font = `500 30px ${font}`;
-  let y = 1765;
-  for (const line of describe(d).slice(-3)) {
+  const dx = 2390;
+  text("DETAILS", dx, 1690, 34, 700);
+  let y = 1746;
+  for (const line of details(d)) {
     let row = "";
     for (const word of line.split(" ")) {
       const next = row ? `${row} ${word}` : word;
-      ctx.font = `500 30px ${font}`;
-      if (row && ctx.measureText(next).width > 740) { text(row, dx, y, 30, 500); y += 42; row = word; } else row = next;
+      ctx.font = `500 28px ${font}`;
+      if (row && ctx.measureText(next).width > 800) { text(row, dx, y, 28, 500); y += 37; row = word; } else row = next;
     }
-    text(row, dx, y, 30, 500);
-    y += 62;
+    text(row, dx, y, 28, 500);
+    y += 50;
   }
   text("Preview only. Final colours, sizes and grip are confirmed with you before anything is made.   nine2five.nz", 3190, 2290, 26, 500, GREY, "right");
   return canvas;
