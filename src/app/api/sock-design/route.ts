@@ -12,7 +12,8 @@ const PICTURES = [
   { field: "template", name: "factory-template" },
 ] as const;
 const PICTURE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png" };
-const LOGO_TYPES: Record<string, string> = { ...PICTURE_TYPES, "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" };
+const IMAGE_TYPES: Record<string, string> = { ...PICTURE_TYPES, "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" };
+const MAX_IMAGES = 6;
 const MAX_TOTAL = 4.4 * 1024 * 1024; // Vercel turns away anything over 4.5 MB
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -41,16 +42,15 @@ export async function POST(req: NextRequest) {
   const team = oneLine(text("team", 120));
   const order = readOrder(Object.fromEntries(SIZES.map((s) => [s, text(`pairs_${s}`, 10)])));
   const customGrip = text("customgrip", 1) === "1" || form.has("gripart");
-  const details = text("details", 3000);
-  const note = text("note", 900);
+  const details = text("details", 8000);
+  const note = text("note", 3000);
   if (!name || !team || !details) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Invalid email" }, { status: 400 });
   if (order.problem) return NextResponse.json({ error: order.problem }, { status: 400 });
 
   const attachments: Array<{ filename: string; content: Buffer; contentType: string; contentId?: string }> = [];
   let total = 0;
-  const attach = async (field: string, types: Record<string, string>, filename: (ext: string) => string, contentId?: string) => {
-    const file = form.get(field);
+  const attach = async (file: FormDataEntryValue | null, types: Record<string, string>, filename: (ext: string) => string, contentId?: string) => {
     if (!(file instanceof File) || !file.size) return true;
     const ext = types[file.type];
     total += file.size;
@@ -59,13 +59,16 @@ export async function POST(req: NextRequest) {
     return true;
   };
   for (const p of PICTURES) {
-    if (!(await attach(p.field, PICTURE_TYPES, (ext) => `${p.name}.${ext}`, "cid" in p ? p.cid : undefined)))
+    if (!(await attach(form.get(p.field), PICTURE_TYPES, (ext) => `${p.name}.${ext}`, "cid" in p ? p.cid : undefined)))
       return NextResponse.json({ error: "Files not accepted" }, { status: 413 });
   }
-  for (const [field, tag] of [["logo", "LOGO"], ["gripart", "GRIP DESIGN"]] as const) {
-    const file = form.get(field);
+  const artwork = [
+    ...form.getAll("image").slice(0, MAX_IMAGES).map((file, i) => ({ file, tag: `IMAGE ${i + 1}` })),
+    { file: form.get("gripart"), tag: "GRIP DESIGN" },
+  ];
+  for (const { file, tag } of artwork) {
     const stem = (file instanceof File && file.name.replace(/\.[^.]*$/, "").replace(/[^\w .-]+/g, "").slice(0, 60)) || "file";
-    if (!(await attach(field, LOGO_TYPES, (ext) => `${tag} ${stem}.${ext}`)))
+    if (!(await attach(file, IMAGE_TYPES, (ext) => `${tag} ${stem}.${ext}`)))
       return NextResponse.json({ error: "Files not accepted" }, { status: 413 });
   }
 
@@ -108,7 +111,7 @@ export async function POST(req: NextRequest) {
             ${has("sock-grip") ? `<img src="cid:sock-grip" alt="Sole and grip" width="540" style="width:100%;border-radius:8px;margin:0 0 16px">` : ""}
             <table style="width:100%;border-collapse:collapse">${detailRows}</table>
             ${note ? `<p style="margin:14px 0 0;padding:12px 14px;background:#fff7e0;border-radius:6px;font-size:13px">${esc(note)}</p>` : ""}
-            <p style="margin:18px 0 0;font-size:12px;color:#999">The factory template${attachments.some((a) => /^(LOGO|GRIP DESIGN) /.test(a.filename)) ? " and their artwork are" : " is"} attached. Hit reply to answer ${esc(name)}.</p>
+            <p style="margin:18px 0 0;font-size:12px;color:#999">The factory template${attachments.some((a) => /^(IMAGE \d|GRIP DESIGN) /.test(a.filename)) ? " and their artwork are" : " is"} attached. Hit reply to answer ${esc(name)}.</p>
           </div>
         </div>`,
     });

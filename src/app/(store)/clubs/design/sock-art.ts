@@ -8,7 +8,7 @@ import { HEEL_REACH, scaleAt, SOLE_REACH, sockShape } from "./sock-shape";
 /* ───────────────────────── design data ───────────────────────── */
 
 export type PatternId =
-  | "nine2five" | "dots" | "rings" | "koru" | "hexagons" | "diamonds" | "triangles" | "stars" | "crosses" | "bars" | "chevrons" | "waves" | "lines";
+  | "nine2five" | "dots" | "rings" | "koru" | "hexagons" | "diamonds" | "triangles" | "stars" | "crosses" | "bars" | "chevrons" | "waves" | "lines" | "none";
 export const PATTERNS: Array<{ id: PatternId; label: string }> = [
   { id: "nine2five", label: "Nine2Five" },
   { id: "dots", label: "Dots" },
@@ -23,6 +23,7 @@ export const PATTERNS: Array<{ id: PatternId; label: string }> = [
   { id: "chevrons", label: "Chevrons" },
   { id: "waves", label: "Waves" },
   { id: "lines", label: "Lines" },
+  { id: "none", label: "No grip" },
 ];
 
 export const PARTS = [
@@ -91,16 +92,22 @@ export const METHODS = [
   { id: "patch", label: "Embroidered patch", note: "Sewn on top of the sock, slightly raised. Best for crests and small detail." },
 ] as const;
 
-export interface Logo {
+/** One image on the sock: a customer's own, or a piece of our artwork. */
+export interface Picture {
+  id: string;
+  name: string;
+  file: File | null; // null for our own artwork
   img: HTMLImageElement;
   art: HTMLCanvasElement; // a working copy, never huge
-  file: File;
+  cleared: boolean | null; // has the plain background been taken out? null when there is none
+  ink: string | null; // one colour artwork can be any colour
   ratio: number; // height / width
   u: number; // round the sock, 0 to 1
   s: number; // down the sock, 0 to 1
   width: number; // cm
   rotate: number; // degrees
   both: boolean; // repeat it on the other side
+  flip: boolean; // the one on the other side is a mirror image
   method: (typeof METHODS)[number]["id"];
   patch: { shape: (typeof PATCH_SHAPES)[number]["id"]; fill: string; edge: string };
 }
@@ -109,7 +116,8 @@ export interface Design {
   colours: Record<PartKey, string>;
   rings: Rings;
   grip: Grip;
-  logo: Logo | null;
+  pictures: Picture[];
+  base: string | null; // the sock of ours it started from
   size: { id: SizeId; show: boolean; colour: string | null }; // null picks black or white to suit
 }
 
@@ -134,6 +142,43 @@ export function workingCopy(img: HTMLImageElement, max = 1100): HTMLCanvasElemen
   const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
   const [c, ctx] = makeCanvas(img.naturalWidth * k, img.naturalHeight * k);
   ctx.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+
+/**
+  Takes out a plain background, working in from the edges so the same colour inside the
+  logo stays. Gives null when the picture has no plain background.
+*/
+export function clearBackground(src: HTMLCanvasElement): HTMLCanvasElement | null {
+  const w = src.width, h = src.height;
+  const [c, ctx] = makeCanvas(w, h);
+  ctx.drawImage(src, 0, 0);
+  const px = ctx.getImageData(0, 0, w, h), d = px.data;
+  const corners = [0, w - 1, (h - 1) * w, h * w - 1];
+  const [r, g, b] = [0, 1, 2].map((k) => corners.reduce((sum, i) => sum + d[i * 4 + k], 0) / 4);
+  const off = (i: number) => Math.hypot(d[i * 4] - r, d[i * 4 + 1] - g, d[i * 4 + 2] - b);
+  if (corners.some((i) => d[i * 4 + 3] < 250 || off(i) > 24)) return null;
+  const NEAR = 40, FAR = 110;
+  const seen = new Uint8Array(w * h);
+  const todo: number[] = [];
+  const visit = (i: number) => { if (!seen[i]) { seen[i] = 1; todo.push(i); } };
+  for (let x = 0; x < w; x++) { visit(x); visit((h - 1) * w + x); }
+  for (let y = 0; y < h; y++) { visit(y * w); visit(y * w + w - 1); }
+  while (todo.length) {
+    const i = todo.pop()!, far = off(i);
+    if (far > FAR) continue;
+    d[i * 4 + 3] = far <= NEAR ? 0 : ((far - NEAR) / (FAR - NEAR)) * 255; // soft edges fade out
+    if (far > NEAR) continue;
+    const x = i % w;
+    if (x) visit(i - 1);
+    if (x < w - 1) visit(i + 1);
+    if (i >= w) visit(i - w);
+    if (i < w * (h - 1)) visit(i + w);
+  }
+  let left = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 128) left++;
+  if (left < w * h * 0.004) return null; // nothing would be left to see
+  ctx.putImageData(px, 0, 0);
   return c;
 }
 
@@ -294,7 +339,8 @@ function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textC
 
   /* the middle first, so the pattern knows how much room to leave */
   let box = { w: 0, h: 0 };
-  const lines = g.text.map((t) => t.trim()).filter(Boolean);
+  const bare = g.pattern === "none";
+  const lines = bare ? [] : g.text.map((t) => t.trim()).filter(Boolean);
   if (art?.layout === "centre") {
     const { width: w, height: h } = art.mask;
     const a = (art.rotate * Math.PI) / 180;
@@ -321,6 +367,7 @@ function drawMould(ctx: CanvasRenderingContext2D, g: Grip, colour: string, textC
     lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * step + cap / 2));
     box = { w: Math.min(widest, max) + 26, h: (lines.length - 1) * step + cap + 24 };
   }
+  if (bare && art?.layout !== "repeat") return;
   const inBox = (x: number, y: number, pad: number) => box.w > 0 && Math.abs(x) < box.w / 2 + pad && Math.abs(y) < box.h / 2 + pad;
 
   ctx.fillStyle = colour;
@@ -524,13 +571,13 @@ export function drawSwatch(canvas: HTMLCanvasElement, pattern: PatternId, sole: 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-/* ───────────────────────── logos ───────────────────────── */
+/* ───────────────────────── pictures ───────────────────────── */
 
 const STITCH = { w: 0.088, h: 0.08 }; // cm, one knitted stitch
 const PX = 88; // patch artwork, pixels per cm
 
-/** The size of a logo with its patch, in cm. */
-function logoBox(l: Logo): { w: number; h: number } {
+/** The size of a picture with its patch, in cm. */
+function pictureBox(l: Picture): { w: number; h: number } {
   const w = l.width, h = l.width * l.ratio;
   if (l.method === "stitched") return { w, h };
   switch (l.patch.shape) {
@@ -541,8 +588,8 @@ function logoBox(l: Logo): { w: number; h: number } {
   }
 }
 
-/** A logo as knitted stitches: blocky at the edges, lined up with the sock. */
-function stitched(l: Logo): { canvas: HTMLCanvasElement; w: number; h: number } {
+/** A picture as knitted stitches: blocky at the edges, lined up with the sock. */
+function stitched(l: Picture, art: HTMLCanvasElement): { canvas: HTMLCanvasElement; w: number; h: number } {
   const a = (l.rotate * Math.PI) / 180, w = l.width, h = l.width * l.ratio;
   const bw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), bh = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
   const cols = Math.max(2, Math.ceil(bw / STITCH.w)), rows = Math.max(2, Math.ceil(bh / STITCH.h));
@@ -551,7 +598,7 @@ function stitched(l: Logo): { canvas: HTMLCanvasElement; w: number; h: number } 
   bctx.translate(big.width / 2, big.height / 2);
   bctx.scale(4 / STITCH.w, 4 / STITCH.h);
   bctx.rotate(a);
-  bctx.drawImage(l.art, -w / 2, -h / 2, w, h);
+  bctx.drawImage(art, -w / 2, -h / 2, w, h);
   const [small, ctx] = makeCanvas(cols, rows);
   ctx.drawImage(big, 0, 0, cols, rows);
   const px = ctx.getImageData(0, 0, cols, rows);
@@ -577,8 +624,8 @@ function threadTile(ctx: CanvasRenderingContext2D, dark: string, light: string, 
 }
 
 /** An embroidered patch: the colours, and how high each bit stands off the sock. */
-function patchArt(l: Logo): { colour: HTMLCanvasElement; relief: HTMLCanvasElement } {
-  const box = logoBox(l), W = box.w * PX, H = box.h * PX, w = l.width * PX, h = w * l.ratio;
+function patchArt(l: Picture, art: HTMLCanvasElement): { colour: HTMLCanvasElement; relief: HTMLCanvasElement } {
+  const box = pictureBox(l), W = box.w * PX, H = box.h * PX, w = l.width * PX, h = w * l.ratio;
   const { shape, fill, edge } = l.patch;
   const RIM = 0.26 * PX;
   const layer = (paint: (ctx: CanvasRenderingContext2D) => void) => {
@@ -611,9 +658,9 @@ function patchArt(l: Logo): { colour: HTMLCanvasElement; relief: HTMLCanvasEleme
     }
     ctx.closePath();
   };
-  /* the logo's own outline, grown by this much */
+  /* the picture's own outline, grown by this much */
   const grown = (ctx: CanvasRenderingContext2D, by: number, colour: string) => {
-    const flat = tint(l.art, colour);
+    const flat = tint(art, colour);
     for (let i = 0; i < 28; i++) {
       const a = (i / 28) * Math.PI * 2;
       ctx.drawImage(flat, -w / 2 + Math.cos(a) * by, -h / 2 + Math.sin(a) * by, w, h);
@@ -642,7 +689,7 @@ function patchArt(l: Logo): { colour: HTMLCanvasElement; relief: HTMLCanvasEleme
     ctx.restore();
   };
   const logo = layer((ctx) => {
-    ctx.drawImage(l.art, -w / 2, -h / 2 + lift, w, h);
+    ctx.drawImage(art, -w / 2, -h / 2 + lift, w, h);
     threads(ctx, "rgba(0,0,0,0.17)", "rgba(255,255,255,0.13)", 1);
   });
   const colour = layer((ctx) => {
@@ -675,7 +722,7 @@ function turned(img: HTMLCanvasElement, w: number, h: number, degrees: number): 
   Lays artwork on the wrap in strips. The sock gets narrower towards the ankle, so each
   strip is stretched to suit. That way a circle still looks round on the sock.
 */
-function lay(ctx: CanvasRenderingContext2D, W: number, H: number, l: Logo, img: HTMLCanvasElement, w: number, h: number, strips: number, smooth: boolean) {
+function lay(ctx: CanvasRenderingContext2D, W: number, H: number, l: Picture, img: HTMLCanvasElement, w: number, h: number, strips: number, smooth: boolean) {
   const cm = h / strips;
   const half = strips / 2;
   /* step out from the middle both ways, so the centre stays where it was put */
@@ -697,14 +744,60 @@ function lay(ctx: CanvasRenderingContext2D, W: number, H: number, l: Logo, img: 
   ctx.restore();
 }
 
-const mirroredLogo = (logo: Logo): Logo => ({ ...logo, u: 1 - logo.u, rotate: -logo.rotate });
+type Copy = Picture & { flipped?: boolean };
 
-/** The logo, plus its twin on the other side unless the two would run into each other. */
-function logoCopies(logo: Logo): Logo[] {
-  if (!logo.both) return [logo];
-  const box = logoBox(logo);
-  const apart = Math.abs(((2 * logo.u + 0.5) % 1) - 0.5) * scaleAt(logo.u, logo.s).cmPerU;
-  return apart < Math.max(box.w, box.h) ? [logo] : [logo, mirroredLogo(logo)];
+/** The picture, plus its twin on the other side unless the two would run into each other. */
+function copies(p: Picture): Copy[] {
+  if (!p.both) return [p];
+  const box = pictureBox(p), a = (p.rotate * Math.PI) / 180;
+  const wide = Math.abs(box.w * Math.cos(a)) + Math.abs(box.h * Math.sin(a));
+  const apart = Math.abs(((2 * p.u + 0.5) % 1) - 0.5) * scaleAt(p.u, p.s).cmPerU;
+  return apart < wide ? [p] : [p, { ...p, u: 1 - p.u, rotate: -p.rotate, flipped: p.flip }];
+}
+
+/** Knitted pictures are part of the sock, so patches always sit on top of them. */
+const stacked = (list: Picture[]) => [...list.filter((p) => p.method === "stitched"), ...list.filter((p) => p.method === "patch")];
+
+interface Print { colour: HTMLCanvasElement; relief: HTMLCanvasElement | null; w: number; h: number; strips: number }
+const prints = new WeakMap<HTMLCanvasElement, Map<string, Print>>();
+
+/** A picture made ready for the sock. The last few are kept, so moving one does not redo them all. */
+function print(l: Copy): Print {
+  const key = JSON.stringify([l.width, l.ratio, l.rotate, l.ink, l.method, l.method === "patch" && l.patch, !!l.flipped]);
+  let kept = prints.get(l.art);
+  if (!kept) prints.set(l.art, (kept = new Map()));
+  const old = kept.get(key);
+  if (old) return old;
+  let art = l.ink ? tint(l.art, l.ink) : l.art;
+  if (l.flipped) {
+    const [c, ctx] = makeCanvas(art.width, art.height);
+    ctx.scale(-1, 1);
+    ctx.drawImage(art, -art.width, 0);
+    art = c;
+  }
+  let made: Print;
+  if (l.method === "patch") {
+    const box = pictureBox(l), { colour, relief } = patchArt(l, art);
+    const at = turned(colour, box.w, box.h, l.rotate);
+    made = { colour: at.canvas, relief: turned(relief, box.w, box.h, l.rotate).canvas, w: at.w, h: at.h, strips: 72 };
+  } else {
+    const knit = stitched(l, art);
+    made = { colour: knit.canvas, relief: null, w: knit.w, h: knit.h, strips: knit.canvas.height };
+  }
+  if (kept.size > 5) kept.clear();
+  kept.set(key, made);
+  return made;
+}
+
+/** A small picture of the artwork for the list. */
+export function drawThumb(canvas: HTMLCanvasElement, p: Pick<Picture, "art" | "ink">, back: string) {
+  const ctx = canvas.getContext("2d")!, { width: W, height: H } = canvas;
+  const art = p.ink ? tint(p.art, p.ink) : p.art;
+  const k = Math.min((W * 0.84) / art.width, (H * 0.8) / art.height);
+  ctx.fillStyle = back;
+  ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(art, (W - art.width * k) / 2, (H - art.height * k) / 2, art.width * k, art.height * k);
 }
 
 /* ───────────────────────── the wrap ───────────────────────── */
@@ -765,7 +858,7 @@ function heelPath(ctx: CanvasRenderingContext2D, W: number, H: number) {
 }
 
 /**
-  The knitted colours and logo, laid flat. Left to right is once round the sock, with
+  The knitted colours and pictures, laid flat. Left to right is once round the sock, with
   the back in the middle. Pass a relief canvas to get the height of any patch too.
 */
 export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d: Design, relief?: CanvasRenderingContext2D) {
@@ -807,78 +900,79 @@ export function drawWrap(ctx: CanvasRenderingContext2D, W: number, H: number, d:
     relief.fillRect(0, 0, W, H);
   }
 
-  if (d.logo) {
-    const patch = d.logo.method === "patch" ? patchArt(d.logo) : null;
-    const box = logoBox(d.logo);
-    for (const l of logoCopies(d.logo)) {
-      if (patch) {
-        const at = turned(patch.colour, box.w, box.h, l.rotate);
-        lay(ctx, W, H, l, at.canvas, at.w, at.h, 72, true);
-        if (relief) lay(relief, W, H, l, turned(patch.relief, box.w, box.h, l.rotate).canvas, at.w, at.h, 72, true);
-      } else {
-        const knit = stitched(l);
-        lay(ctx, W, H, l, knit.canvas, knit.w, knit.h, knit.canvas.height, false);
-      }
+  for (const p of stacked(d.pictures))
+    for (const l of copies(p)) {
+      const { colour, relief: high, w, h, strips } = print(l);
+      lay(ctx, W, H, l, colour, w, h, strips, !!high);
+      if (relief && high) lay(relief, W, H, l, high, w, h, strips, true);
     }
-  }
   ctx.restore();
 }
 
-/** True when a spot on the sock is on the logo. Returns which copy was hit. */
-export function hitLogo(logo: Logo | null, u: number, s: number): "main" | "mirror" | null {
-  if (!logo) return null;
-  const box = logoBox(logo);
-  const test = (l: Logo) => {
-    const { cmPerU, cmPerS } = scaleAt(l.u, l.s);
-    const du = ((((u - l.u) % 1) + 1.5) % 1) - 0.5;
-    const x = du * cmPerU, y = (s - l.s) * cmPerS;
-    const a = (-l.rotate * Math.PI) / 180;
-    const pad = 0.35;
-    return Math.abs(x * Math.cos(a) - y * Math.sin(a)) < box.w / 2 + pad && Math.abs(x * Math.sin(a) + y * Math.cos(a)) < box.h / 2 + pad;
-  };
-  const i = logoCopies(logo).findIndex(test);
-  return i === 0 ? "main" : i === 1 ? "mirror" : null;
+/** The picture at a spot on the sock, the top one if they overlap. Mirror means its twin on the other side. */
+export function hitPicture(list: Picture[], u: number, s: number): { picture: Picture; mirror: boolean } | null {
+  for (const picture of stacked(list).reverse()) {
+    const box = pictureBox(picture);
+    const i = copies(picture).findIndex((l) => {
+      const { cmPerU, cmPerS } = scaleAt(l.u, l.s);
+      const du = ((((u - l.u) % 1) + 1.5) % 1) - 0.5;
+      const x = du * cmPerU, y = (s - l.s) * cmPerS;
+      const a = (-l.rotate * Math.PI) / 180;
+      const pad = 0.35;
+      return Math.abs(x * Math.cos(a) - y * Math.sin(a)) < box.w / 2 + pad && Math.abs(x * Math.sin(a) + y * Math.cos(a)) < box.h / 2 + pad;
+    });
+    if (i >= 0) return { picture, mirror: i === 1 };
+  }
+  return null;
 }
 
 /* ───────────────────────── words ───────────────────────── */
 
 /** Every colour in the design, with the name we give it on the factory sheet. */
 export function swatches(d: Design): Array<[string, string]> {
-  const { rings, grip, logo } = d;
+  const { rings, grip } = d;
   const used = rings.colours.slice(0, rings.count);
   const same = used.every((c) => c === used[0]);
-  const hasCentre = grip.art ? grip.art.layout === "centre" : grip.text.some((t) => t.trim());
+  const bare = grip.pattern === "none" && !grip.art;
+  const hasCentre = grip.art ? grip.art.layout === "centre" : !bare && grip.text.some((t) => t.trim());
   return [
     ...PARTS.map((p): [string, string] => [p.label, d.colours[p.key]]),
     ...(rings.count ? (same ? [["Rings", used[0]] as [string, string]] : used.map((c, i): [string, string] => [`Ring ${i + 1}`, c])) : []),
-    ["Grip", grip.colour],
+    ...(bare ? [] : [["Grip", grip.colour] as [string, string]]),
     ...(hasCentre && grip.textColour && grip.textColour !== grip.colour ? [["Grip middle", grip.textColour] as [string, string]] : []),
     ...(d.size.show ? [["Size mark", sizeInk(d)] as [string, string]] : []),
-    ...(logo?.method === "patch" ? [["Patch", logo.patch.fill] as [string, string], ["Patch edge", logo.patch.edge] as [string, string]] : []),
   ];
 }
 
 /** Everything about the design that is not a colour. */
 export function details(d: Design): string[] {
-  const { rings, grip, logo } = d;
+  const { rings, grip } = d;
   const label = <T extends { id: string; label: string }>(list: readonly T[], id: string) => list.find((x) => x.id === id)!.label;
   const out: string[] = [];
+  if (d.base) out.push(`Started from: ${d.base}`);
   out.push(rings.count ? `Rings: ${rings.count}, each ${rings.width.toFixed(1)} cm wide${rings.count > 1 ? ` with ${rings.gap.toFixed(1)} cm between` : ""}` : "Rings: none");
   const { art } = grip;
   const text = grip.text.map((t) => t.trim()).filter(Boolean).join(" / ");
   if (art) out.push(`Custom grip: ${art.file.name}, ${label(ART_LAYOUTS, art.layout).toLowerCase()}, size ${art.size}%${art.rotate ? `, turned ${art.rotate} degrees` : ""} (adds ${money(CUSTOM_GRIP_EXTRA)} a pair)`);
   if (art?.layout !== "fill" && art?.layout !== "repeat")
     out.push(
-      grip.pattern === "nine2five"
+      grip.pattern === "none"
+        ? `Grip pattern: ${art ? "none, only their own design" : "no grip on this sock"}`
+        : grip.pattern === "nine2five"
         ? "Grip pattern: Nine2Five (our current mould)"
         : `Grip pattern: ${label(PATTERNS, grip.pattern)}, size ${grip.size}%, spacing ${grip.spacing}%, thickness ${grip.weight}%, angle ${grip.angle} degrees`,
     );
-  if (art?.layout !== "fill" && (grip.pattern !== "nine2five" || art) && grip.cover !== "full") out.push(`Grip covers: ${label(COVERS, grip.cover).toLowerCase()}`);
-  if (!art || art.layout === "repeat") out.push(`Sole text: ${text || "none"}${text && grip.textSize !== 100 ? `, size ${grip.textSize}%` : ""}`);
-  if (logo) {
-    const how = logo.method === "patch" ? `embroidered patch, ${label(PATCH_SHAPES, logo.patch.shape).toLowerCase()}` : "stitched in";
-    out.push(`Logo: ${logo.file.name}, ${how}, about ${logo.width.toFixed(1)} cm wide on the preview${logo.rotate ? `, turned ${logo.rotate} degrees` : ""}${logo.both ? ", on both sides" : ""}`);
-  } else out.push("Logo: none");
+  if (art?.layout !== "fill" && (art?.layout === "repeat" || !["nine2five", "none"].includes(grip.pattern)) && grip.cover !== "full") out.push(`Grip covers: ${label(COVERS, grip.cover).toLowerCase()}`);
+  if (art ? art.layout === "repeat" : grip.pattern !== "none") out.push(`Sole text: ${text || "none"}${text && grip.textSize !== 100 ? `, size ${grip.textSize}%` : ""}`);
+  if (!d.pictures.length) out.push("Images: none");
+  d.pictures.forEach((p, i) => {
+    const how = p.method === "patch" ? `embroidered patch, ${label(PATCH_SHAPES, p.patch.shape).toLowerCase()}, ${p.patch.fill.toUpperCase()} with ${p.patch.edge.toUpperCase()} edge` : "stitched in";
+    const what = p.file ? p.file.name : `our ${p.name} artwork`;
+    out.push(
+      `Image ${i + 1}: ${what}${p.ink ? ` in ${p.ink.toUpperCase()}` : ""}, ${how}, about ${p.width.toFixed(1)} cm wide on the preview` +
+        `${p.rotate ? `, turned ${p.rotate} degrees` : ""}${copies(p).length > 1 ? (p.flip ? ", mirrored on the other side" : ", on both sides") : ""}`,
+    );
+  });
   out.push(d.size.show ? "Size on the foot: yes, above the toe, each size with its own number" : "Size on the foot: no");
   return out;
 }
@@ -969,16 +1063,23 @@ export function drawSheet(d: Design, views: SheetViews | null, team: string, ord
   /* details */
   const dx = 2390;
   text("DETAILS", dx, 1690, 34, 700);
-  let y = 1746;
-  for (const line of details(d)) {
-    let row = "";
-    for (const word of line.split(" ")) {
-      const next = row ? `${row} ${word}` : word;
-      ctx.font = `500 28px ${font}`;
-      if (row && ctx.measureText(next).width > 800) { text(row, dx, y, 28, 500); y += 37; row = word; } else row = next;
+  /* a busy design gets smaller writing, so it always fits */
+  for (let size = 28; size >= 13; size--) {
+    ctx.font = `500 ${size}px ${font}`;
+    const rows: Array<{ t: string; y: number }> = [];
+    let y = 1746;
+    for (const line of details(d)) {
+      let row = "";
+      for (const word of line.split(" ")) {
+        const next = row ? `${row} ${word}` : word;
+        if (row && ctx.measureText(next).width > 800) { rows.push({ t: row, y }); y += size * 1.32; row = word; } else row = next;
+      }
+      rows.push({ t: row, y });
+      y += size * 1.78;
     }
-    text(row, dx, y, 28, 500);
-    y += 50;
+    if (y > 2265 && size > 13) continue;
+    rows.forEach((r) => text(r.t, dx, r.y, size, 500));
+    break;
   }
   text("Preview only. Final colours, sizes and grip are confirmed with you before anything is made.   nine2five.nz", 3190, 2290, 26, 500, GREY, "right");
   return canvas;

@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { drawGrip, drawWrap, gripHeight, GRIP_UNITS, hitLogo, type Design } from "./sock-art";
+import { drawGrip, drawWrap, gripHeight, GRIP_UNITS, hitPicture, type Design } from "./sock-art";
 import { fineShape, HEEL_REACH, RIBS, SOLE_REACH, sockShape, type SockShape } from "./sock-shape";
 
 export type View = "design" | "grip";
@@ -17,7 +17,8 @@ const SOLE_PIVOT = new THREE.Vector3(12.5, 2.2, 0.3);
 const FOV = 26;
 
 /* polar is the tilt from straight up, azimuth is measured the way OrbitControls does */
-const ANGLES: Record<Fixed, { polar: number; azimuth: number; target: THREE.Vector3; fitW: number; fitH: number }> = {
+interface Shot { polar: number; azimuth: number; target: THREE.Vector3; fitW: number; fitH: number }
+const ANGLES: Record<Fixed, Shot> = {
   hero: { polar: 1.24, azimuth: Math.PI - 0.5, target: PIVOT, fitW: 27.5, fitH: 29 },
   left: { polar: 1.36, azimuth: Math.PI - 0.12, target: PIVOT, fitW: 28, fitH: 29 },
   right: { polar: 1.36, azimuth: 0.12, target: PIVOT, fitW: 28, fitH: 29 },
@@ -27,7 +28,8 @@ const ANGLES: Record<Fixed, { polar: number; azimuth: number; target: THREE.Vect
 };
 
 export interface SceneEvents {
-  onLogoMove(u: number, s: number): void;
+  onPick(id: string): void; // a picture on the sock was pressed
+  onMove(id: string, u: number, s: number): void;
   onSpin(): void; // the person turned the sock by hand
 }
 
@@ -59,7 +61,8 @@ export class SockScene {
   private visible = true;
   private last = 0;
   private calm: boolean;
-  private drag: { du: number; ds: number; mirror: boolean } | null = null;
+  private drag: { id: string; du: number; ds: number; mirror: boolean } | null = null;
+  private grab = false;
   private wrapKey = "";
   private gripKey = "";
   private wrapPending = false;
@@ -185,7 +188,7 @@ export class SockScene {
     host.addEventListener("wheel", wheel, { capture: true });
     this.cleanups.push(() => host.removeEventListener("wheel", wheel, { capture: true }));
 
-    this.bindLogoDrag();
+    this.bindPictureDrag();
 
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(host);
@@ -195,7 +198,7 @@ export class SockScene {
 
     this.update(design);
     this.resize();
-    this.place("hero");
+    this.place(ANGLES.hero);
     this.raf = requestAnimationFrame(this.tick);
   }
 
@@ -203,12 +206,12 @@ export class SockScene {
 
   update(design: Design) {
     this.design = design;
-    const { grip, logo: l } = design;
+    const { grip } = design;
     this.uniforms.uGripColour.value.set(grip.colour);
     this.uniforms.uGripText.value.set(grip.textColour ?? grip.colour);
     this.liningMat.color.set(design.colours.cuff);
     this.insideMat.color.set(design.colours.body).multiplyScalar(0.16);
-    const wrapKey = JSON.stringify([design.colours, design.rings, design.size, l && [l.img.src.length, l.file.name, l.file.size, l.u, l.s, l.width, l.rotate, l.both, l.method, l.patch]]);
+    const wrapKey = JSON.stringify([design.colours, design.rings, design.size, design.pictures.map((p) => ({ ...p, img: 0, art: 0, file: 0 }))]);
     if (wrapKey !== this.wrapKey) {
       this.wrapKey = wrapKey;
       this.wrapPending = true; // painted once per frame, however fast the slider moves
@@ -226,7 +229,7 @@ export class SockScene {
   private paint() {
     if (this.wrapPending) {
       // the patch relief is only full size while there is a patch to show
-      const patch = this.design.logo?.method === "patch";
+      const patch = this.design.pictures.some((p) => p.method === "patch");
       const w = patch ? this.wrap.width : 1, h = patch ? this.wrap.height : 1;
       if (this.relief.width !== w) {
         this.relief.width = w;
@@ -253,8 +256,7 @@ export class SockScene {
     return Math.max(a.fitH / 2 / t, a.fitW / 2 / (t * aspect)) + 5;
   }
 
-  private place(angle: Fixed) {
-    const a = ANGLES[angle];
+  private place(a: Shot) {
     this.controls.target.copy(a.target);
     this.camera.position.copy(a.target).add(new THREE.Vector3().setFromSphericalCoords(this.fit(a, this.camera.aspect), a.polar, a.azimuth));
     this.camera.lookAt(a.target);
@@ -272,13 +274,17 @@ export class SockScene {
     if (view === this.view && view === "grip") return;
     this.view = view;
     this.controls.autoRotate = this.spin && view === "design";
-    this.glide(angle);
+    this.glide(ANGLES[angle]);
   }
 
-  /** Swings the camera round to a set angle. */
-  glide(angle: Fixed) {
-    const a = ANGLES[angle];
-    if (this.calm) { this.place(angle); return; }
+  /** Swings round to the side of the sock where something was put. */
+  showSpot(u: number) {
+    this.view = "design";
+    this.glide({ ...ANGLES.hero, polar: 1.32, azimuth: Math.PI / 2 + u * Math.PI * 2 });
+  }
+
+  private glide(a: Shot) {
+    if (this.calm) { this.place(a); return; }
     const from = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
     let az = a.azimuth;
     while (az - from.theta > Math.PI) az -= Math.PI * 2;
@@ -360,7 +366,7 @@ export class SockScene {
     this.renderer.render(this.scene, cam);
   }
 
-  /* ── dragging the logo on the sock ── */
+  /* ── dragging pictures on the sock ── */
 
   private ray = new THREE.Raycaster();
 
@@ -372,34 +378,40 @@ export class SockScene {
     return hit?.uv ? { u: hit.uv.x, s: 1 - hit.uv.y } : null;
   }
 
-  private bindLogoDrag() {
+  /** Whether a press on a picture moves it. Otherwise it turns the sock like anywhere else. */
+  setGrab(on: boolean) {
+    this.grab = on;
+    if (!on) this.renderer.domElement.style.cursor = "grab";
+  }
+
+  private bindPictureDrag() {
     const el = this.renderer.domElement;
     const down = (e: PointerEvent) => {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (!this.grab || !e.isPrimary || e.button !== 0) return;
       const at = this.pick(e.clientX, e.clientY);
-      const l = this.design.logo;
-      const hit = at && hitLogo(l, at.u, at.s);
-      if (!at || !l || !hit) return;
-      e.stopImmediatePropagation(); // keep the sock still while the logo moves
+      const hit = at && hitPicture(this.design.pictures, at.u, at.s);
+      if (!at || !hit) return;
+      e.stopImmediatePropagation(); // keep the sock still while the picture moves
       el.setPointerCapture(e.pointerId);
-      const mirror = hit === "mirror";
-      this.drag = { du: (mirror ? 1 - at.u : at.u) - l.u, ds: at.s - l.s, mirror };
+      const { picture: p, mirror } = hit;
+      this.drag = { id: p.id, du: (mirror ? 1 - at.u : at.u) - p.u, ds: at.s - p.s, mirror };
+      this.events.onPick(p.id);
       this.move = null;
       el.style.cursor = "move";
       if (this.spin) this.events.onSpin();
     };
     const move = (e: PointerEvent) => {
       if (!this.drag) {
-        if (e.pointerType === "mouse" && !e.buttons && this.design.logo) {
+        if (this.grab && e.pointerType === "mouse" && !e.buttons) {
           const at = this.pick(e.clientX, e.clientY);
-          el.style.cursor = at && hitLogo(this.design.logo, at.u, at.s) ? "move" : "grab";
+          el.style.cursor = at && hitPicture(this.design.pictures, at.u, at.s) ? "move" : "grab";
         }
         return;
       }
       const at = this.pick(e.clientX, e.clientY);
       if (!at) return;
       const u = (this.drag.mirror ? 1 - at.u : at.u) - this.drag.du;
-      this.events.onLogoMove(((u % 1) + 1) % 1, THREE.MathUtils.clamp(at.s - this.drag.ds, 0.03, 0.95));
+      this.events.onMove(this.drag.id, ((u % 1) + 1) % 1, THREE.MathUtils.clamp(at.s - this.drag.ds, 0.03, 0.95));
     };
     const up = () => { this.drag = null; el.style.cursor = "grab"; };
     // Capture on the parent runs before OrbitControls sees the event.
