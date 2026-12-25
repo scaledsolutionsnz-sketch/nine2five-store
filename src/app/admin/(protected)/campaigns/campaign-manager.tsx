@@ -48,6 +48,22 @@ export function CampaignManager({
   const [body, setBody] = useState("");
   const [segment, setSegment] = useState<CampaignSegment>("all");
   const [preview, setPreview] = useState(false);
+  const [testTo, setTestTo] = useState("");
+  const [testing, setTesting] = useState<string | null>(null);
+
+  async function sendTest(id: string) {
+    if (!testTo.trim()) { toast.error("Type the email to send the test to"); return; }
+    setTesting(id);
+    const res = await fetch(`/api/admin/campaigns/${id}/test`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ to: testTo.trim() }),
+    });
+    const data = await res.json().catch(() => ({ error: "The test did not send" }));
+    setTesting(null);
+    if (data.error) { toast.error(data.error); return; }
+    toast.success(`Test sent to ${data.to}`);
+  }
 
   const segmentCounts: Record<CampaignSegment, number> = {
     all: customerCount,
@@ -375,6 +391,33 @@ export function CampaignManager({
                   </button>
                 )}
               </div>
+
+              {/* One test copy, to one address */}
+              {c.status === "draft" && (
+                <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid rgba(255,255,255,0.06)", display: "flex", gap: 10 }}>
+                  <input
+                    type="email"
+                    aria-label="Email for the test"
+                    placeholder="Your email, for a test"
+                    value={testTo}
+                    onChange={(e) => setTestTo(e.target.value)}
+                    style={{ ...darkInput, maxWidth: 300 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => sendTest(c.id)}
+                    disabled={testing === c.id}
+                    style={{
+                      height: 40, padding: "0 16px", borderRadius: 9999, flexShrink: 0,
+                      background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.14)",
+                      color: "#ffffff", fontSize: 13, fontWeight: 600, cursor: "pointer",
+                      opacity: testing === c.id ? 0.5 : 1,
+                    }}
+                  >
+                    {testing === c.id ? "Sending" : "Send test"}
+                  </button>
+                </div>
+              )}
 
               {/* Engagement stats */}
               {isSent && (

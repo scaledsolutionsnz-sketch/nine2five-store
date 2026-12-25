@@ -61,6 +61,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         body: campaign.body_html,
       }),
       text: campaignText({
+        email: c.email,
         firstName: c.first_name,
         body: campaign.body_html,
       }),
