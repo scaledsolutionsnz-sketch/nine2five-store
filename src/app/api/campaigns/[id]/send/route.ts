@@ -3,8 +3,8 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { Resend } from "resend";
 import { campaignHtml, campaignText } from "@/lib/emails/campaign";
 import { pastCustomerRecipients } from "@/lib/campaign-segments";
+import { CAMPAIGN_FROM, REPLY_TO } from "@/lib/email";
 
-const FROM = "Nine2Five <hello@nine2five.nz>";
 const BATCH_SIZE = 100;
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -44,13 +44,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const resend = new Resend(process.env.RESEND_API_KEY!);
   let totalSent = 0;
+  let lastError = "";
 
   // Send in batches of BATCH_SIZE
   for (let i = 0; i < customers.length; i += BATCH_SIZE) {
     const batch = customers.slice(i, i + BATCH_SIZE);
 
     const emails = batch.map((c) => ({
-      from: FROM,
+      from: CAMPAIGN_FROM,
+      replyTo: REPLY_TO,
       to: c.email,
       subject: campaign.subject,
       html: campaignHtml({
@@ -68,12 +70,18 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }));
 
     try {
-      await resend.batch.send(emails);
+      // Resend hands failures back as `error`, it does not throw them.
+      const { error } = await resend.batch.send(emails);
+      if (error) throw new Error(error.message);
       totalSent += batch.length;
     } catch (err) {
+      lastError = err instanceof Error ? err.message : "Unknown error";
       console.error("Resend batch error:", err);
     }
   }
+
+  // Nothing went out: keep it as a draft and say why.
+  if (totalSent === 0) return NextResponse.json({ error: `Nothing was sent. ${lastError}` }, { status: 502 });
 
   await serviceClient
     .from("email_campaigns")

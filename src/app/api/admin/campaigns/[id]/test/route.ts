@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createServiceClient } from "@/lib/supabase/server";
 import { campaignHtml, campaignText } from "@/lib/emails/campaign";
-
-const FROM = "Nine2Five <hello@nine2five.nz>";
+import { CAMPAIGN_FROM, REPLY_TO } from "@/lib/email";
 
 /**
  * Sends one test copy of a campaign to one address. The campaign stays a draft.
@@ -26,7 +25,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
   const resend = new Resend(process.env.RESEND_API_KEY!);
   const { error } = await resend.emails.send({
-    from: FROM,
+    from: CAMPAIGN_FROM,
+    replyTo: REPLY_TO,
     to,
     subject: `Test: ${campaign.subject}`,
     html: campaignHtml({ campaignId: id, email: to, firstName, subject: campaign.subject, body: campaign.body_html }),
