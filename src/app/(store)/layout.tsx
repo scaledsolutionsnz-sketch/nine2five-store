@@ -4,7 +4,6 @@ import { Nav } from "@/components/layout/nav";
 import { AffiliateTracker } from "@/components/storefront/affiliate-tracker";
 import { VisitorTracker } from "@/components/storefront/visitor-tracker";
 import { Pixels } from "@/components/analytics/pixels";
-import { KoruIntro } from "@/components/storefront/koru-intro";
 import { AuthHashRedirect } from "@/components/storefront/auth-hash-redirect";
 import { boxingDayOn, shippingNotice } from "@/lib/shipping-notice";
 import { Edge } from "@/components/wave/waves";
@@ -37,7 +36,6 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
   return (
     <div className="store">
       <AuthHashRedirect />
-      <KoruIntro />
       <Pixels
         metaPixelId={META_PIXEL_ID}
         ga4Id={process.env.NEXT_PUBLIC_GA4_ID ?? null}
