@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { Resend } from "resend";
 import { campaignHtml, campaignText } from "@/lib/emails/campaign";
-import { pastCustomerRecipients } from "@/lib/campaign-segments";
+import { loyalCustomerRecipients, pastCustomerRecipients } from "@/lib/campaign-segments";
 import { CAMPAIGN_FROM, REPLY_TO } from "@/lib/email";
 
 const BATCH_SIZE = 100;
@@ -37,7 +37,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
   // 'all' — no filter
 
-  const customers = segment === "past_customers"
+  const customers = segment === "loyal"
+    ? await loyalCustomerRecipients(serviceClient)
+    : segment === "past_customers"
     ? await pastCustomerRecipients(serviceClient)
     : (await query).data;
   if (!customers?.length) return NextResponse.json({ error: "No customers in segment" }, { status: 400 });

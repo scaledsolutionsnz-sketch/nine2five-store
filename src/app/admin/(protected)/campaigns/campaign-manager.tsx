@@ -13,6 +13,7 @@ const SEGMENTS: { value: CampaignSegment; label: string; desc: string }[] = [
   { value: "subscribed", label: "Subscribed only",     desc: "Customers who opted in to marketing" },
   { value: "high_value", label: "High-value ($100+)",  desc: "Customers with lifetime spend over $100" },
   { value: "past_customers", label: "Past customers", desc: "Subscribed customers who have ordered before" },
+  { value: "loyal", label: "Loyal customers", desc: "Subscribed, 3 or more orders, none in the last week" },
 ];
 
 const darkInput: React.CSSProperties = {
@@ -34,12 +35,14 @@ export function CampaignManager({
   subscribedCount,
   highValueCount,
   pastCustomerCount,
+  loyalCount,
 }: {
   initialCampaigns: EmailCampaign[];
   customerCount: number;
   subscribedCount: number;
   highValueCount: number;
   pastCustomerCount: number;
+  loyalCount: number;
 }) {
   const [campaigns, setCampaigns] = useState(initialCampaigns);
   const [creating, setCreating] = useState(false);
@@ -70,6 +73,7 @@ export function CampaignManager({
     subscribed: subscribedCount,
     high_value: highValueCount,
     past_customers: pastCustomerCount,
+    loyal: loyalCount,
   };
 
   async function createCampaign() {
